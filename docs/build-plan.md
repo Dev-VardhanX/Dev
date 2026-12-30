@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 1 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 2 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
 
 ## How to work through a phase
 
@@ -23,9 +23,9 @@ Preserve the mesh, eye tracking, drag, release and tap response. Before changing
 | [SoftMesh.ts](../src/physics/SoftMesh.ts) | Portrait deformation |
 | [avatarShader.ts](../src/shaders/avatarShader.ts) and [assets](../public/assets/) | Portrait rendering, eye textures, masks and configuration |
 
-## Phase 1 — Hero · ready for review
+## Phase 1 — Hero · complete
 
-The desktop hero uses the existing portrait with a sky-blue background, a rounded white heading, gold stars and a handwritten drag prompt. Narrow screens move the draft intro above the title. The production build passes. Touch gestures on a physical phone and scrolling into the next section still need checking.
+The desktop hero uses the existing portrait with a sky-blue background, a rounded white heading, gold stars and a handwritten drag prompt. Narrow screens move the draft intro above the title. The production build passes. Touch gestures on a physical phone still need checking.
 
 - Turn the demo into the first screen of a scrolling page. Add the sky-blue background, oversized heading behind the portrait and bottom-left [introduction](content.md). Keep the demo hint and debug panel out of the normal visitor view.
 - Remove the page-wide scroll and touch restrictions in the stylesheet and restore browser zoom in the viewport tag. Limit gesture handling to the portrait interaction. Allow vertical swipes through the hero.
@@ -33,7 +33,9 @@ The desktop hero uses the existing portrait with a sky-blue background, a rounde
 
 **Ready for review when** the heading and intro are readable, the portrait still follows and stretches correctly after resize, and visitors can scroll past it. Use temporary overflow during testing if needed. Leave the clouds for phase 2.
 
-## Phase 2 — First cloud transition
+## Phase 2 — First cloud transition · ready for review
+
+[The Three.js divider](../src/clouds.ts) uses two toy planes, three birds and layered cloud banks. Scroll position drives the paths, wings and propellers. Reduced motion holds a still composition. The divider height is set in [style.css](../src/style.css).
 
 Build one reusable decorative divider with adjustable height and artwork positions. Give clouds gentle scroll-linked movement and let a small plane and birds travel among them. Keep decorations out of the keyboard and screen reader flow.
 

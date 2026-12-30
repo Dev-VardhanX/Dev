@@ -528,3 +528,13 @@ function animate(now: number): void {
 
   frame = requestAnimationFrame(animate);
 }
+
+const divider = document.querySelector<HTMLElement>('.cloud-transition');
+if (divider) {
+  const preload = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    preload.disconnect();
+    import('./clouds').then(({ mountSky }) => mountSky(divider));
+  }, { rootMargin: '200px' });
+  preload.observe(divider);
+}

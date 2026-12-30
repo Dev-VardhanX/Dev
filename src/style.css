@@ -369,3 +369,20 @@ h1 {
   .cue { display: none; }
 }
 
+
+.cloud-transition {
+  position: relative;
+  height: max(440px, 100svh);
+  pointer-events: none;
+  background:
+    linear-gradient(transparent, #8acdff 40%, #a6dcff 74%, #e1f6ff),
+    radial-gradient(ellipse 90% 108svh at 50% 5svh, var(--bg-center), var(--bg-mid) 58%, var(--bg-edge));
+}
+
+.cloud-transition canvas {
+  position: absolute;
+  width: 100%;
+  height: 120%;
+  bottom: 0;
+  display: block;
+}

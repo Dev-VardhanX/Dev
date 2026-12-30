@@ -4,7 +4,7 @@ Based on the idea draft dated 31 December 2026.
 
 Devardhan is an Android developer. The portfolio should feel like a playful trip through a blue sky. Visitors meet Devardhan through an interactive portrait, scroll past clouds to explore his experience, skills and projects, then leave a colored dot on a shared whiteboard.
 
-**Current state** — The stretchy portrait and cursor-following eyes are already implemented. The hero is ready for review. The cloud transition is still pending.
+**Current state** — The stretchy portrait and cursor-following eyes are already implemented. The hero and first cloud transition are implemented. The next planned section is achievements and experience.
 
 - [Build plan](build-plan.md) covers the implementation order and checks for each phase.
 - [Content and decisions](content.md) tracks what Devardhan will supply and which ideas are provisional.
