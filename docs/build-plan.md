@@ -1,0 +1,88 @@
+# Build plan
+
+[Portfolio overview](README.md) · [Content and decisions](content.md)
+
+**Phase 1 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+
+## How to work through a phase
+
+1. Read the section brief and check which decisions are still open. Use clearly labeled samples where content is missing.
+2. Build just that section and its connection to the previous one. Keep the existing Vite, TypeScript and Three.js setup. Use HTML and CSS for readable content and controls.
+3. Run `npm run dev` for visual checks. Try desktop, a narrow viewport, keyboard navigation, touch scrolling and reduced motion where relevant. Recheck the portrait and previously completed sections.
+4. Run `npm run build` for the TypeScript check and production build. Use `npm run preview` to inspect the built page.
+5. Record the result, remaining placeholders and any decisions in these docs. Review the section with Devardhan before starting the next phase.
+
+## Phase 0 — Existing portrait · complete
+
+Preserve the mesh, eye tracking, drag, release and tap response. Before changing the layout, try these interactions in the demo as a baseline. The D key opens the debug controls.
+
+| Existing code | Responsibility |
+| --- | --- |
+| [index.html](../index.html) and [style.css](../src/style.css) | Full-screen canvas, hint, debug UI and page styles |
+| [main.ts](../src/main.ts) | Three.js scene, sizing, pointer events and animation |
+| [SoftMesh.ts](../src/physics/SoftMesh.ts) | Portrait deformation |
+| [avatarShader.ts](../src/shaders/avatarShader.ts) and [assets](../public/assets/) | Portrait rendering, eye textures, masks and configuration |
+
+## Phase 1 — Hero · ready for review
+
+The desktop hero uses the existing portrait with a sky-blue background, a rounded white heading, gold stars and a handwritten drag prompt. Narrow screens move the draft intro above the title. The production build passes. Touch gestures on a physical phone and scrolling into the next section still need checking.
+
+- Turn the demo into the first screen of a scrolling page. Add the sky-blue background, oversized heading behind the portrait and bottom-left [introduction](content.md). Keep the demo hint and debug panel out of the normal visitor view.
+- Remove the page-wide scroll and touch restrictions in the stylesheet and restore browser zoom in the viewport tag. Limit gesture handling to the portrait interaction. Allow vertical swipes through the hero.
+- Size the renderer and camera from the hero container. Keep pointer mapping and debug coordinates aligned with the canvas after scrolling and resizing. Pause unnecessary rendering while offscreen.
+
+**Ready for review when** the heading and intro are readable, the portrait still follows and stretches correctly after resize, and visitors can scroll past it. Use temporary overflow during testing if needed. Leave the clouds for phase 2.
+
+## Phase 2 — First cloud transition
+
+Build one reusable decorative divider with adjustable height and artwork positions. Give clouds gentle scroll-linked movement and let a small plane and birds travel among them. Keep decorations out of the keyboard and screen reader flow.
+
+**Ready for review when** scrolling in either direction feels natural, nothing covers the intro or creates horizontal scrolling, and reduced motion produces a composed still scene.
+
+## Phase 3 — Achievements and experience
+
+Render a single row from sample certificate records. Aim for about five visible cards on desktop. Repeat the row as needed for a seamless, slow left-to-right loop. Keep repeated copies out of the accessibility tree and tab order. Provide a pause control and a manually scrollable row for reduced motion.
+
+**Ready for review when** the loop runs through a full repeat without a jump or gap, visitors can pause to read, and every distinct card is reachable on a small screen.
+
+## Phase 4 — Short cloud break
+
+Reuse the divider at a much shorter height with a different arrangement of clouds, birds and a plane.
+
+**Ready for review when** the break reads as a quick transition and the artwork clears the moving cards.
+
+## Phase 5 — Skills
+
+Keep Android Development, AI/ML and Web Development visible together as compact buttons on the left. Start with Android Development selected. Try a pinboard of clay tiles on the right. Update the tiles and selected button together. On narrow screens, try the buttons above the board.
+
+**Ready for review when** all three choices work with keyboard, touch and mouse, the selection is clear without relying on color, and switching categories with different item counts keeps the layout stable.
+
+## Phase 6 — Clouds before projects
+
+Reuse the divider with a fresh cloud arrangement. Adjust spacing to lead from the skills board into the projects heading.
+
+**Ready for review when** the divider works with each skills category and leaves the board controls unobstructed.
+
+## Phase 7 — Projects
+
+Try one large card per project. Include a screenshot area, title, short description, technology list and any available links. Stack the image and text on phones. Test with two sample records of different lengths.
+
+**Ready for review when** visitors can scan each project, long titles wrap cleanly, and missing screenshots or links leave no broken images or dead controls.
+
+## Phase 8 — Mark wall interaction
+
+Build the whiteboard with a color picker, dot placement, undo and a count. Start with local demo state and label it clearly. Store positions as fractions of board width and height so marks stay in place on resize. Try one active mark per visitor. Undo removes only that mark and allows another placement.
+
+**Ready for review when** placing, undoing and replacing a dot changes the count by +1, −1 and +1. Check edges, resizing, touch and keyboard placement. Demo dots should remain untouched.
+
+## Phase 9 — Shared mark storage
+
+Decide how to recognize returning visitors and what the counter represents before choosing a backend. Add persistent storage and operations to load the board, save a mark and undo the visitor’s own mark. Validate colors and positions, enforce ownership on the server and handle repeated submissions. Keep demo records separate.
+
+**Ready for review when** two browser sessions see the same saved board after reload, neither can undo the other’s mark, and failed saves or retries leave the count accurate.
+
+## Phase 10 — Content and release review
+
+Resolve the [open decisions](content.md). If new sections are chosen, give each a separate build and review phase. Replace samples with approved content, omit empty optional fields and verify links. Check the whole scroll sequence on desktop and phone, including zoom, reduced motion, keyboard focus and portrait performance.
+
+**Ready for release when** the production build passes, no sample claims or demo marks remain, and the shared wall works across sessions.

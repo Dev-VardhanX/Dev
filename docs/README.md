@@ -1,0 +1,29 @@
+# Devardhan’s portfolio
+
+Based on the idea draft dated 31 December 2026.
+
+Devardhan is an Android developer. The portfolio should feel like a playful trip through a blue sky. Visitors meet Devardhan through an interactive portrait, scroll past clouds to explore his experience, skills and projects, then leave a colored dot on a shared whiteboard.
+
+**Current state** — The stretchy portrait and cursor-following eyes are already implemented. The hero is ready for review. The cloud transition is still pending.
+
+- [Build plan](build-plan.md) covers the implementation order and checks for each phase.
+- [Content and decisions](content.md) tracks what Devardhan will supply and which ideas are provisional.
+
+## The scroll experience
+
+| Section | What the visitor sees and does |
+| --- | --- |
+| Hero | A pink-clad portrait against sky blue, with a large “Portfolio” behind it. The eyes follow the cursor. Dragging stretches the portrait. A short introduction sits at bottom left. |
+| Clouds | Soft clouds drift as the visitor scrolls. Small, rounded planes and birds pass between them. |
+| Achievements and experience | A single row of hackathon and other certificate cards moves slowly from left to right in a continuous loop. About five cards fit across a desktop screen. |
+| Short cloud break | A brief return to the same sky, planes and birds. |
+| Skills | Three compact choices stay visible on the left. Selecting one changes the board on the right. |
+| Clouds | Another cluster of clouds leads into the work. |
+| Projects | Visitors can see what each project does, how it looks and what it was built with. |
+| Mark wall | Visitors choose any color, place a dot on a whiteboard, undo it or place it again. A count shows participation. |
+
+## Design direction
+
+Use the portrait as the reference for the rest of the artwork. Repeat its soft shapes, rounded edges and gentle shadows on clouds, cards and controls. Keep text crisp and give screenshots and certificates enough room to read. Motion should respond to the visitor without making them wait for content or taking control of scrolling.
+
+Design for desktop first. Test narrow screens during each phase so the phone layout can evolve alongside the desktop version. Keep the draft order until Devardhan decides whether to move projects earlier.
