@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 3 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 4 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
 
 ## How to work through a phase
 
@@ -37,7 +37,7 @@ The desktop hero uses the existing portrait with a sky-blue background, a rounde
 
 [The Three.js divider](../src/clouds.ts) was redesigned with a custom seamless marshmallow-cloud shader, overlapping the hero bottom edge so the flat chest cut stays hidden across desktop, laptop, and phone viewports. Clouds, two glossy toy propeller planes (with feathered dissolving vapor trails), and three pastel birds drift, bob, and loop continuously on their own without scroll or cursor coupling. Reduced motion holds a calm composed frame. Committed and pushed at `a30a55f`.
 
-## Phase 3 — Achievements and experience · ready for review
+## Phase 3 — Achievements and experience · complete
 
 Seven fictional [sample certificates](../src/data/achievements.ts) hang from a line with wooden clips. Each has a visible Sample label. The [gallery](../src/achievements.ts) and [styles](../src/achievements.css) keep about five certificates visible on desktop.
 
@@ -47,11 +47,9 @@ Seven fictional [sample certificates](../src/data/achievements.ts) hang from a l
 - The production build passed. Browser checks covered desktop and phone layouts, rightward motion, manual wrapping, pause and resume, drag and the preview.
 - Replace sample records with approved certificate images, results, dates and optional links. Separate experience entries are still undecided.
 
-## Phase 4 — Short cloud break
+## Phase 4 — Short cloud break · ready for review
 
-Reuse the divider at a much shorter height with a different arrangement of clouds, birds and a plane.
-
-**Ready for review when** the break reads as a quick transition and the artwork clears the moving cards.
+The divider below the certificate controls reuses the phase 2 scene at half height. The flight directions are mirrored. The original automatic motion and reduced-motion behavior are shared by both dividers. The production build passed and the new band clears the controls in desktop and phone-width previews.
 
 ## Phase 5 — Skills
 

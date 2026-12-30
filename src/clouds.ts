@@ -378,6 +378,7 @@ interface VaporSprite {
 }
 
 export function mountSky(host: HTMLElement) {
+  const compact = host.classList.contains('cloud-transition--short');
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -699,13 +700,17 @@ export function mountSky(host: HTMLElement) {
   }
 
   new ResizeObserver(() => {
-    width = renderer.domElement.clientWidth;
-    height = renderer.domElement.clientHeight;
-    overlapPx = Math.max(0, -(parseFloat(getComputedStyle(host).marginTop) || 0));
+    const { clientWidth, clientHeight } = renderer.domElement;
+    // Show a wider stretch of the same sky in the half-height divider.
+    // Only the camera uses scene units. Keep the drawing buffer at display size.
+    const unitsPerPixel = compact ? 2 : 1;
+    width = clientWidth * unitsPerPixel;
+    height = clientHeight * unitsPerPixel;
+    overlapPx = compact ? height * 0.25 : Math.max(0, -parseFloat(getComputedStyle(host).marginTop));
     camera.right = width;
     camera.bottom = -height;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
+    renderer.setSize(clientWidth, clientHeight, false);
     renderAt(reduced.matches ? 0 : elapsed);
   }).observe(host);
 

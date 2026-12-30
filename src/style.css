@@ -373,7 +373,8 @@ h1 {
 .cloud-transition {
   position: relative;
   z-index: 3;
-  height: clamp(235px, 31svh, 330px);
+  --sky-height: clamp(235px, 31svh, 330px);
+  height: var(--sky-height);
   margin-top: clamp(-78px, -7.8svh, -50px);
   overflow: hidden;
   pointer-events: none;
@@ -398,7 +399,17 @@ h1 {
 
 @media (max-width: 600px) {
   .cloud-transition {
-    height: clamp(210px, 28svh, 255px);
+    --sky-height: clamp(210px, 28svh, 255px);
     margin-top: -42px;
   }
+}
+
+.cloud-transition--short {
+  height: calc(var(--sky-height) / 2);
+  margin-top: 0;
+  background-color: #c9eaff;
+}
+
+.cloud-transition--short canvas {
+  transform: scaleX(-1);
 }

@@ -531,15 +531,15 @@ function animate(now: number): void {
   frame = requestAnimationFrame(animate);
 }
 
-const divider = document.querySelector<HTMLElement>('.cloud-transition');
-if (divider) {
-  const preload = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    preload.disconnect();
+const preloadSky = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue;
+    const divider = entry.target;
+    preloadSky.unobserve(divider);
     import('./clouds').then(({ mountSky }) => mountSky(divider));
-  }, { rootMargin: '200px' });
-  preload.observe(divider);
-}
+  }
+}, { rootMargin: '200px' });
+document.querySelectorAll('.cloud-transition').forEach(divider => preloadSky.observe(divider));
 
 const achievementsSection = document.querySelector<HTMLElement>('.achievements');
 if (achievementsSection) {
