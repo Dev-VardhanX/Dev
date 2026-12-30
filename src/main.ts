@@ -1,3 +1,4 @@
+import { mountWall } from './wall';
 import { mountProjects } from './projects';
 import './style.css';
 import { mountSkills } from './skills';
@@ -553,3 +554,6 @@ if (skillsSection) mountSkills(skillsSection);
 
 const projectsSection = document.querySelector<HTMLElement>('.projects');
 if (projectsSection) mountProjects(projectsSection);
+
+const wall = document.querySelector<HTMLElement>('.wall');
+if (wall) mountWall(wall);

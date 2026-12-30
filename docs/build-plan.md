@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 7 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 8 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
 
 ## How to work through a phase
 
@@ -61,17 +61,17 @@ The [sample skills](../src/data/skills.ts) are fictional. Replace the examples w
 
 The divider after Skills reuses the phase 2 models and automatic motion. The pink plane flies above the gold plane, the birds start in a staggered formation, and the foreground and distant clouds have new positions. Browser checks covered all three skills categories and the phone layout.
 
-## Phase 7 — Projects · ready for review
+## Phase 7 — Projects · complete
 
 [Sprout and Pocket Forecast](../src/data/projects.ts) are fictional. Their technology lists describe the sample Android concepts. Each card links to a full-size SVG screen and a [browser demo](../public/projects/demo.html) built with HTML, SVG and JavaScript. Replace the examples with real projects and links before release.
 
 Show one project at a time. Previous and next buttons cycle through the list. All projects opens a thumbnail chooser for direct selection. The page scrolls normally at all times outside the chooser. Temporary tests with ten records verified direct selection and a single project display on desktop and phone.
 
-## Phase 8 — Mark wall interaction
+## Phase 8 — Mark wall interaction · ready for review
 
-Build the whiteboard with a color picker, dot placement, undo and a count. Start with local demo state and label it clearly. Store positions as fractions of board width and height so marks stay in place on resize. Try one active mark per visitor. Undo removes only that mark and allows another placement.
+The [demo wall](../src/wall.ts) starts with 30 fixed sample dots. Pick a preset or custom color and click or tap the board. Keyboard users can move the preview with the arrow keys and press Enter. Undo removes only the visitor’s dot. Positions use fractions of the board dimensions.
 
-**Ready for review when** placing, undoing and replacing a dot changes the count by +1, −1 and +1. Check edges, resizing, touch and keyboard placement. Demo dots should remain untouched.
+The count includes the samples and one optional local mark. The browser stores that mark under `portfolio.demo-mark.v1` when local storage is available. No data is sent to a server. Browser checks covered the 30 → 31 → 30 → 31 sequence, custom color, reload, resizing, corner placement and keyboard controls. Physical touch input remains untested.
 
 ## Phase 9 — Shared mark storage
 
