@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 740" width="360" height="740">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#625aba"/><stop offset=".48" stop-color="#ec9bbd"/><stop offset=".69" stop-color="#ffcc8c"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbd1"/><stop offset="1" stop-color="#ffb351"/></linearGradient>
+    <path id="star" fill="#fffadb" d="M0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0Q0 0 0-7"/>
+    <g id="tiny"><circle r="13" fill="url(#sun)"/><path d="M-19 11q-4-9 4-10 6-15 17-3 14-2 10 13" fill="#fff5f0"/></g>
+    <g id="tree"><path d="M0 0l-15 36h7l-13 27h42L8 36h7Z"/></g>
+  </defs>
+  <rect width="360" height="740" fill="url(#sky)"/>
+  <g fill="#fff" font-family="Arial, sans-serif" font-weight="bold">
+    <text x="26" y="31" font-size="14">6:20</text>
+    <path d="M285 30v-5h3v5zm5 0v-8h3v8zm5 0V19h3v11zm5 0V16h3v14z"/>
+    <rect x="312" y="19" width="22" height="11" rx="3"/>
+    <g text-anchor="middle">
+      <text x="180" y="91" font-size="24" id="city">Bengaluru</text>
+      <g id="prev"><circle cx="45" cy="82" r="22" fill="#ffffff33"/><path d="M49 75l-8 7 8 7" fill="none" stroke="white" stroke-width="3"/></g>
+      <g id="next"><circle cx="315" cy="82" r="22" fill="#ffffff33"/><path d="M311 75l8 7-8 7" fill="none" stroke="white" stroke-width="3"/></g>
+      <text id="temperature" x="185" y="214" font-size="108" letter-spacing="-6">24°</text>
+      <text id="condition" x="180" y="251" font-size="19">Partly cloudy</text>
+      <text id="range" x="180" y="281" font-size="15" font-weight="normal">High 28°   ·   Low 18°</text>
+    </g>
+  </g>
+  <use href="#star" x="56" y="150"/><use href="#star" x="92" y="315"/><use href="#star" x="283" y="214"/><use href="#star" x="311" y="293"/>
+  <circle cx="180" cy="406" r="98" fill="#ffe9a6" opacity=".18"/>
+  <circle cx="180" cy="406" r="79" fill="url(#sun)"/>
+  <path d="M0 370Q25 326 49 352Q89 342 96 367Q129 365 145 376H0M360 354Q337 336 315 349Q269 327 245 362H360" fill="#ffe5d6"/>
+  <path d="M0 395Q74 372 174 445Q242 370 360 399V560H0" fill="#c479a2"/>
+  <path d="M0 427Q68 405 186 461T360 418V600H0" fill="#915e9b"/>
+  <path d="M0 462Q104 506 180 479T360 438V610H0" fill="#624981"/>
+  <g fill="#3a3364"><use href="#tree" x="22" y="410"/><use href="#tree" x="59" y="440"/><use href="#tree" x="303" y="424"/><use href="#tree" x="340" y="396"/>
+    <path d="M0 455Q178 520 360 445V740H0"/></g>
+  <g font-family="Arial, sans-serif" fill="#fff" font-weight="bold">
+    <text x="26" y="541" font-size="19">This evening</text><text x="257" y="541" font-size="12">LOCAL TIME</text>
+    <g text-anchor="middle" font-size="15">
+      <rect x="20" y="562" width="70" height="122" rx="26" fill="#ffffff22"/>
+      <text x="55" y="593">Now</text><text x="138" y="593">7 pm</text><text x="222" y="593">8 pm</text><text x="305" y="593">9 pm</text>
+      <use href="#tiny" x="55" y="625"/><use href="#tiny" x="138" y="625"/>
+      <path d="M224 610a15 15 0 1 0 11 22q-17 0-11-22M307 610a15 15 0 1 0 11 22q-17 0-11-22" fill="#ffdf9a"/>
+      <text id="hour0" x="55" y="667">24°</text><text id="hour1" x="138" y="667">23°</text><text id="hour2" x="222" y="667">22°</text><text id="hour3" x="305" y="667">21°</text>
+    </g>
+  </g>
+  <rect x="123" y="717" width="114" height="5" rx="3" fill="white"/>
+</svg>

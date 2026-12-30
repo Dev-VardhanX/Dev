@@ -1,3 +1,4 @@
+import { mountProjects } from './projects';
 import './style.css';
 import { mountSkills } from './skills';
 import * as THREE from 'three';
@@ -549,3 +550,6 @@ if (achievementsSection) {
 
 const skillsSection = document.querySelector<HTMLElement>('.skills');
 if (skillsSection) mountSkills(skillsSection);
+
+const projectsSection = document.querySelector<HTMLElement>('.projects');
+if (projectsSection) mountProjects(projectsSection);

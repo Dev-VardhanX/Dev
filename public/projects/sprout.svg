@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 740" width="360" height="740">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f9ffe9"/><stop offset=".75" stop-color="#d6f4c7"/>
+    </linearGradient>
+    <radialGradient id="leaf" cx=".35" cy=".24" r=".78"><stop stop-color="#b5ec67"/><stop offset="1" stop-color="#4caa58"/></radialGradient>
+    <radialGradient id="body" cx=".38" cy=".25" r=".75"><stop stop-color="#ffffcf"/><stop offset="1" stop-color="#f4c779"/></radialGradient>
+    <g id="flower">
+      <path d="M0 0v18" stroke="#518f53" stroke-width="3"/>
+      <path d="M0 0v-8M0 0l8-2M0 0l5 6M0 0l-5 6M0 0l-8-2" stroke="#fffde3" stroke-width="9" stroke-linecap="round"/>
+      <circle r="5" fill="#ffb83f"/>
+    </g>
+  </defs>
+  <rect width="360" height="740" fill="url(#sky)"/>
+  <g fill="#214b36" font-family="Arial, sans-serif" font-weight="bold">
+    <text x="26" y="31" font-size="14">9:41</text>
+    <path d="M285 30v-5h3v5zm5 0v-8h3v8zm5 0V19h3v11zm5 0V16h3v14z"/>
+    <rect x="312" y="19" width="22" height="11" rx="3"/>
+    <text x="24" y="87" font-size="28" letter-spacing="-1">Sprout</text>
+    <rect x="263" y="58" width="73" height="34" rx="17" fill="#dfefbe"/>
+    <path d="M280 80q-10-12 11-15 0 15-11 15" fill="#61a43b"/>
+    <text x="296" y="81" font-size="16" id="points">120</text>
+    <g text-anchor="middle">
+      <text x="180" y="147" font-size="13" letter-spacing="3">FOCUS TIME</text>
+      <text x="177" y="227" font-size="84" letter-spacing="-5" id="time">25:00</text>
+      <text x="180" y="263" font-size="16" font-weight="normal" id="message">Grow a little, one session at a time.</text>
+    </g>
+  </g>
+  <path fill="#b7e398" d="M0 387Q83 331 208 410T360 363V599H0Z"/>
+  <path fill="#92d584" d="M0 460Q172 459 360 351V600H0Z"/>
+  <path fill="#80c979" d="M0 494Q178 406 360 482V600H0Z"/>
+  <use href="#flower" x="46" y="425"/><use href="#flower" x="315" y="456"/>
+  <use href="#flower" x="282" y="496"/><use href="#flower" x="68" y="507"/>
+  <ellipse cx="180" cy="480" rx="90" ry="13" fill="#417a42" opacity=".32"/>
+  <path d="M180 400Q171 345 203 324" fill="none" stroke="#538e3e" stroke-width="10"/>
+  <path fill="url(#leaf)" d="M178 362Q124 371 112 310Q171 303 178 362M181 349Q188 279 258 298Q252 352 181 349"/>
+  <ellipse cx="180" cy="420" rx="80" ry="66" fill="url(#body)"/>
+  <g fill="#483827"><ellipse cx="150" cy="415" rx="6" ry="9"/><ellipse cx="210" cy="415" rx="6" ry="9"/></g>
+  <path d="M170 425q10 14 20 0" fill="none" stroke="#483827" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#f89a83"><ellipse cx="132" cy="432" rx="11" ry="6"/><ellipse cx="228" cy="432" rx="11" ry="6"/></g>
+  <rect x="0" y="538" rx="38" width="360" height="250" fill="#fffef4"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">
+    <g id="start"><rect x="26" y="566" width="308" height="62" rx="31" fill="#246444"/><text id="action" x="180" y="604" fill="white" font-size="19">Start focus</text></g>
+    <g id="reset"><rect x="100" y="640" width="160" height="49" rx="24" fill="#eef5de"/><text x="180" y="671" fill="#26523c" font-size="16">Reset timer</text></g>
+  </g>
+  <rect x="123" y="717" width="114" height="5" rx="3" fill="#214b36"/>
+</svg>

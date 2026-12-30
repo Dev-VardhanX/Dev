@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sample app · Devardhan</title>
+  <style>
+    body { margin:0; min-height:100svh; background:#e5f5ff; color:#183c63; font:600 16px system-ui; display:grid; justify-items:center; align-content:center; gap:18px; }
+    a { color:inherit; padding:10px; }
+    main { width:min(90vw, 38svh, 390px); aspect-ratio:360/740; position:relative; background:#fff; border:7px solid #25354c; border-radius:36px; overflow:hidden; box-shadow:0 16px 32px #34506b33; }
+    svg { width:100%; height:100%; display:block; }
+    button { position:absolute; border:0; background:none; cursor:pointer; border-radius:40px; }
+    button:focus-visible { outline:3px solid #f25f92; }
+    p { margin:0; padding-bottom:12px; }
+  </style>
+</head>
+<body>
+  <a href="../#projects">← Back to projects</a>
+  <main></main>
+  <p></p>
+  <script type="module">
+    const forecast = location.search === '?forecast';
+    const app = document.querySelector('main');
+    const response = await fetch(forecast ? './forecast.svg' : './sprout.svg');
+    const screen = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
+    app.append(screen);
+    document.querySelector('p').textContent = forecast ? 'Pocket Forecast · Sample weather' : 'Sprout · Sample timer';
+    function write(id, text) { document.getElementById(id).textContent = text; }
+    function control(name, x, y, w, h, click) {
+      const button = document.createElement('button');
+      button.setAttribute('aria-label', name);
+      Object.assign(button.style, { left:x/3.6+'%', top:y/7.4+'%', width:w/3.6+'%', height:h/7.4+'%' });
+      button.onclick = click;
+      app.append(button);
+      return button;
+    }
+    if (forecast) {
+      const cities = [['Bengaluru',24,'Partly cloudy'], ['Mumbai',29,'Hazy sunset'], ['Shimla',14,'Clear evening']];
+      let city = 0;
+      function change(delta) {
+        city = (city + delta + cities.length) % cities.length;
+        const [name,temp,description] = cities[city];
+        write('city',name);
+        write('temperature',temp+'°');
+        write('condition',description);
+        write('range','High '+(temp+4)+'°   ·   Low '+(temp-6)+'°');
+        for (let i=0;i<4;i++) write('hour'+i,(temp-i)+'°');
+      }
+      control('Previous city',18,55,54,54,()=>change(-1));
+      control('Next city',288,55,54,54,()=>change(1));
+    } else {
+      let left = 1500, end, interval, points = 120;
+      function display() {
+        write('time',[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':'));
+        const label = interval ? 'Pause' : left && left < 1500 ? 'Resume' : 'Start focus';
+        start.setAttribute('aria-label',label);
+        write('action',label);
+      }
+      function pause() { clearInterval(interval); interval = undefined; }
+      function tick() {
+        left = Math.max(0,Math.ceil((end-Date.now())/1000));
+        if (!left) {
+          pause();
+          points += 25;
+          write('points',points);
+          write('message','Session complete! +25 leaves');
+        }
+        display();
+      }
+      const start = control('Start focus',26,566,308,62,()=>{
+        if (interval) pause();
+        else {
+          left ||= 1500;
+          write('message','Grow a little, one session at a time.');
+          end = Date.now()+left*1000;
+          interval = setInterval(tick,250);
+        }
+        display();
+      });
+      control('Reset timer',100,640,160,49,()=>{
+        pause(); left = 1500; display();
+        write('message','Grow a little, one session at a time.');
+      });
+    }
+  </script>
+</body>
+</html>
