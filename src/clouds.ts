@@ -378,6 +378,7 @@ interface VaporSprite {
 }
 
 export function mountSky(host: HTMLElement) {
+  const projects = host.classList.contains('cloud-transition--projects');
   const compact = host.classList.contains('cloud-transition--short');
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
@@ -435,7 +436,7 @@ export function mountSky(host: HTMLElement) {
     scene.add(group);
     clouds.push({
       group,
-      start: (i + 0.32) / frontCount,
+      start: (i + (projects ? 0.87 : 0.32)) / frontCount,
       yOffset: 22 + (i % 2 === 0 ? -4 : 6),
       z: -240 + (i % 3) * 32,
       scaleMul: 0.92 + (i % 3) * 0.10,
@@ -449,7 +450,13 @@ export function mountSky(host: HTMLElement) {
 
   // Layer 3: Soft translucent distant sky clouds floating lazily down in the blue sky corridor
   const wisps: CloudInstance[] = [];
-  const wispSpecs: Array<[number, number, number, number, 0 | 1 | 2, 1 | -1]> = [
+  type CloudSpec = [number, number, number, number, 0 | 1 | 2, 1 | -1];
+  const wispSpecs: CloudSpec[] = projects ? [
+    [0.09, 0.56, 0.77, 8, 1, -1],
+    [0.38, 0.76, 0.65, 9, 2,  1],
+    [0.70, 0.68, 1.04, 7, 0, -1],
+    [0.94, 0.51, 0.63, 8, 2,  1],
+  ] : [
     [0.18, 0.62, 0.88, 9.5, 2,  1],
     [0.54, 0.72, 0.74, 7.2, 0, -1],
     [0.82, 0.58, 0.94, 8.8, 1,  1],
@@ -473,7 +480,12 @@ export function mountSky(host: HTMLElement) {
 
   // Layer 4: Subtle lower foreground cloud tufts softly grounding the bottom corners
   const fgClouds: CloudInstance[] = [];
-  const fgSpecs: Array<[number, number, number, number, 0 | 1 | 2, 1 | -1]> = [
+  const fgSpecs: CloudSpec[] = projects ? [
+    [0.17, 1.01, 0.92, 14, 0, -1],
+    [0.54, 1.04, 0.72, 18, 1,  1],
+    [0.76, 1.03, 0.85, 16, 2, -1],
+    [0.90, 1.01, 0.66, 15, 1,  1],
+  ] : [
     [0.08, 1.03, 0.72, 15.5, 2,  1],
     [0.44, 1.06, 0.64, 18.0, 0, -1],
     [0.84, 1.02, 0.76, 14.5, 1,  1],
@@ -532,6 +544,16 @@ export function mountSky(host: HTMLElement) {
     { start: 0.22, yFrac: 0.79, z: 360, sizeMul: 0.40, speed: 46, dir:  1 as const, bobAmp: 0.032, bobFreq: 1.32, flapFreq: 11.2, phase: 1.7 },
     { start: 0.68, yFrac: 0.57, z: 300, sizeMul: 0.36, speed: 58, dir: -1 as const, bobAmp: 0.028, bobFreq: 1.66, flapFreq: 12.2, phase: 3.1 },
   ];
+
+  // Swap the planes' altitudes and stagger the birds across the open sky.
+  const pinkLane = projects ? 0.54 : 0.70;
+  const goldLane = projects ? 0.79 : 0.57;
+  if (projects) {
+    const positions = [[0.43, 0.68], [0.35, 0.56], [0.14, 0.80]];
+    birdSpecs.forEach((bird, i) => {
+      [bird.start, bird.yFrac] = positions[i];
+    });
+  }
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0;
@@ -596,8 +618,9 @@ export function mountSky(host: HTMLElement) {
     const pinkMarginRight = planeSize * 3.0 + (pinkTrail.length - 1) * pinkLag * pinkSpeed;
     const pinkSpan = width + pinkMarginLeft + pinkMarginRight;
     const pinkBob = (time: number) =>
-      height * (0.70 + 0.036 * Math.sin(time * 1.05) + 0.014 * Math.sin(time * 0.48 + 1.1));
-    const pinkX = -pinkMarginLeft + wrap(0.32 * pinkSpan + t * pinkSpeed, pinkSpan);
+      height * (pinkLane + 0.036 * Math.sin(time * 1.05) + 0.014 * Math.sin(time * 0.48 + 1.1));
+    const pinkStart = projects ? pinkMarginLeft + width * 0.65 : 0.32 * pinkSpan;
+    const pinkX = -pinkMarginLeft + wrap(pinkStart + t * pinkSpeed, pinkSpan);
     const pinkY = pinkBob(t);
     const pinkSlope = (pinkBob(t + 0.06) - pinkBob(t - 0.06)) / (0.12 * pinkSpeed);
     place(pinkPlane.body, pinkX, pinkY, 260, planeSize, 1);
@@ -615,7 +638,7 @@ export function mountSky(host: HTMLElement) {
       mesh.material.opacity = 0.72 * Math.pow(1 - u, 1.25) * (0.88 + 0.12 * Math.sin(t * 2.4 + u * 8.0));
     }
 
-    // Smaller sunny-gold airplane gliding right -> left slightly higher
+    // Smaller sunny-gold airplane gliding right -> left
     const goldSize = planeSize * 0.66;
     const goldSpeed = 30;
     const goldLag = 0.24;
@@ -623,8 +646,9 @@ export function mountSky(host: HTMLElement) {
     const goldMarginLeft = goldSize * 3.0 + (goldTrail.length - 1) * goldLag * goldSpeed;
     const goldSpan = width + goldMarginLeft + goldMarginRight;
     const goldBob = (time: number) =>
-      height * (0.57 + 0.028 * Math.sin(time * 0.88 + 2.2));
-    const goldX = width + goldMarginRight - wrap(0.28 * goldSpan + t * goldSpeed, goldSpan);
+      height * (goldLane + 0.028 * Math.sin(time * 0.88 + 2.2));
+    const goldStart = projects ? goldMarginRight + width * 0.52 : 0.28 * goldSpan;
+    const goldX = width + goldMarginRight - wrap(goldStart + t * goldSpeed, goldSpan);
     const goldY = goldBob(t);
     const goldSlope = (goldBob(t + 0.06) - goldBob(t - 0.06)) / (0.12 * goldSpeed);
     place(goldPlane.body, goldX, goldY, 150, goldSize, -1);
@@ -706,7 +730,7 @@ export function mountSky(host: HTMLElement) {
     const unitsPerPixel = compact ? 2 : 1;
     width = clientWidth * unitsPerPixel;
     height = clientHeight * unitsPerPixel;
-    overlapPx = compact ? height * 0.25 : Math.max(0, -parseFloat(getComputedStyle(host).marginTop));
+    overlapPx = compact || projects ? height * 0.25 : Math.max(0, -parseFloat(getComputedStyle(host).marginTop));
     camera.right = width;
     camera.bottom = -height;
     camera.updateProjectionMatrix();

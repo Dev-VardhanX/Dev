@@ -413,3 +413,8 @@ h1 {
 .cloud-transition--short canvas {
   transform: scaleX(-1);
 }
+
+.cloud-transition--projects {
+  margin-top: 0;
+  background-color: #c8eaff;
+}

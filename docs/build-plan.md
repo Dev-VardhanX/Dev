@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 5 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 6 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
 
 ## How to work through a phase
 
@@ -51,17 +51,15 @@ Seven fictional [sample certificates](../src/data/achievements.ts) hang from a l
 
 The divider below the certificate controls reuses the phase 2 scene at half height. The flight directions are mirrored. The original automatic motion and reduced-motion behavior are shared by both dividers. The production build passed and the new band clears the controls in desktop and phone-width previews.
 
-## Phase 5 — Skills · ready for review
+## Phase 5 — Skills · complete
 
 The [pinboard](../src/skills.ts) defaults to Android Development. Selecting AI/ML or Web Development changes the six pinned clay tiles. A check mark identifies the current choice. The controls move above the board at 880px and below.
 
 The [sample skills](../src/data/skills.ts) are fictional. Replace the examples with confirmed skills and remove the sample tape when the content is approved. Icons come from Simple Icons. The production build passed. Browser checks covered category changes, keyboard selection and phone-width layout.
 
-## Phase 6 — Clouds before projects
+## Phase 6 — Clouds before projects · ready for review
 
-Reuse the divider with a fresh cloud arrangement. Adjust spacing to lead from the skills board into the projects heading.
-
-**Ready for review when** the divider works with each skills category and leaves the board controls unobstructed.
+The divider after Skills reuses the phase 2 models and automatic motion. The pink plane flies above the gold plane, the birds start in a staggered formation, and the foreground and distant clouds have new positions. Browser checks covered all three skills categories and the phone layout.
 
 ## Phase 7 — Projects
 
