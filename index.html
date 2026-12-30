@@ -126,7 +126,7 @@
       <p class="wall-instruction" id="mark-instruction">Pick a color, then tap anywhere on the board.</p>
       <p class="wall-instruction" id="keyboard-tip">Move with the arrow keys. Press Enter to place your dot.</p>
       <div class="wall-frame">
-        <button class="wall-board" type="button" aria-label="Place your dot" aria-describedby="mark-instruction keyboard-tip">
+        <button class="wall-board" type="button" disabled aria-label="Place your dot" aria-describedby="mark-instruction keyboard-tip">
           <span class="wall-target" aria-hidden="true"></span>
         </button>
         <div class="wall-tools">
@@ -141,8 +141,9 @@
           </button>
         </div>
       </div>
-      <p class="wall-total" role="status"></p>
-      <p class="wall-note">Demo wall · Sample dots and your mark in this browser only</p>
+      <p class="wall-total" role="status">Loading marks…</p>
+      <p class="wall-error" role="alert" hidden></p>
+      <p class="wall-note">Shared wall · One active mark per browser</p>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

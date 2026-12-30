@@ -6,27 +6,8 @@ const colors = {
   Mint: '#2fbd8d', Sky: '#319cff', Violet: '#9165ec',
 };
 const palette = Object.values(colors);
-const storageKey = 'portfolio.demo-mark.v1';
-
-// Fixed sample positions keep the background identical after a reload.
-const samples: Mark[] = [
-  [7, 24, 4], [14, 64, 0], [18, 33, 2], [26, 18, 3], [32, 54, 5],
-  [41, 25, 0], [48, 76, 4], [52, 15, 2], [59, 37, 3], [63, 66, 1],
-  [70, 23, 5], [78, 55, 4], [87, 19, 0], [94, 46, 3], [90, 76, 2],
-  [6, 83, 5], [23, 84, 1], [38, 87, 3], [74, 83, 0], [82, 34, 1],
-  [9, 48, 3], [25, 43, 4], [44, 57, 2], [55, 86, 5], [68, 46, 2],
-  [83, 88, 3], [33, 32, 1], [16, 12, 5], [58, 56, 0], [29, 71, 2],
-].map(([x, y, color]) => ({ x: x / 100, y: y / 100, color: palette[color] }));
-
-function loadMark(): Mark | null {
-  try {
-    const mark = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
-    if (mark && Number.isFinite(mark.x) && Number.isFinite(mark.y) &&
-        mark.x >= 0 && mark.x <= 1 && mark.y >= 0 && mark.y <= 1 &&
-        /^#[0-9a-f]{6}$/i.test(mark.color)) return mark;
-  } catch { /* Storage can be unavailable in private browsing. */ }
-  return null;
-}
+type SavedMark = Mark & { id: number; mine: 0 | 1 };
+type Snapshot = { marks: SavedMark[]; count: number };
 
 export function mountWall(wall: HTMLElement) {
   const board = wall.querySelector<HTMLButtonElement>('.wall-board')!;
@@ -36,8 +17,12 @@ export function mountWall(wall: HTMLElement) {
   const instruction = wall.querySelector<HTMLElement>('.wall-instruction')!;
   const total = wall.querySelector<HTMLElement>('.wall-total')!;
   const prompt = instruction.textContent;
-  let mine = loadMark();
-  let color = mine?.color ?? palette[0];
+  const error = wall.querySelector<HTMLElement>('.wall-error')!;
+  let mine: SavedMark | undefined;
+  let color = palette[0];
+  let ready = false;
+  let saving = false;
+  let request: AbortController | undefined;
   let cursor = { x: .5, y: .5 };
 
   const buttons = Object.entries(colors).map(([name, value]) => {
@@ -75,33 +60,80 @@ export function mountWall(wall: HTMLElement) {
     board.append(node);
     return node;
   }
-  samples.forEach(dot);
-  const visitor = dot(mine ?? { ...cursor, color });
-  visitor.classList.add('visitor');
-
-  function render() {
-    visitor.hidden = !mine;
-    board.disabled = !!mine;
+  const nodes = new Map<number, HTMLElement>();
+  function controls() {
+    const locked = !ready || saving;
+    board.disabled = locked || !!mine;
     board.setAttribute('aria-label', mine ? 'Your dot is on the board' : 'Place your dot');
-    undo.disabled = !mine;
-    picker.disabled = !!mine;
-    buttons.forEach(button => button.disabled = !!mine);
-    if (mine) {
-      position(visitor, mine);
-      visitor.style.setProperty('--paint', mine.color);
-    }
-    instruction.textContent = mine ? 'Your dot is on the board. Undo to place it again.' : prompt;
-    total.textContent = (samples.length + Number(!!mine)) + (mine ? ' marks, including yours' : ' marks');
-    position(target, cursor);
+    undo.disabled = locked || !mine;
+    picker.disabled = saving || !!mine;
+    buttons.forEach(button => button.disabled = picker.disabled);
   }
 
-  function save(mark: Mark | null) {
-    mine = mark;
+  function render({ marks, count }: Snapshot) {
+    const ids = new Set(marks.map(mark => mark.id));
+    for (const [id, node] of nodes) {
+      if (!ids.has(id)) {
+        node.remove();
+        nodes.delete(id);
+      }
+    }
+    for (const mark of marks) {
+      const node = nodes.get(mark.id) ?? dot(mark);
+      node.classList.toggle('visitor', !!mark.mine);
+      nodes.set(mark.id, node);
+    }
+    mine = marks.find(mark => mark.mine);
+    if (mine) selectColor(mine.color);
+    instruction.textContent = mine ? 'Your dot is on the board. Undo to place it again.' : prompt;
+    const label = count + (count === 1 ? ' mark' : ' marks') + (mine ? ', including yours' : '');
+    if (total.textContent !== label) total.textContent = label;
+    ready = true;
+  }
+
+  async function sync(change?: Mark | null, keyboard = false) {
+    const writing = change !== undefined;
+    if (saving || (!writing && request)) return;
+    if (writing && (!ready || (change === null ? !mine : !!mine))) return;
+    // A late background refresh must never overwrite a newer save response.
+    request?.abort();
+    const controller = new AbortController();
+    request = controller;
+    saving = writing;
+    controls();
     try {
-      if (mine) localStorage.setItem(storageKey, JSON.stringify(mine));
-      else localStorage.removeItem(storageKey);
-    } catch { /* Keep the wall interactive in memory. */ }
-    render();
+      const response = await fetch(change === null ? '/api/marks/' + mine!.id : '/api/marks', {
+        method: !writing ? 'GET' : change ? 'POST' : 'DELETE',
+        headers: { 'X-Mark-Wall': '1', 'Content-Type': 'application/json' },
+        body: change ? JSON.stringify(change) : undefined,
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          error.textContent = 'Enable cookies and reload to leave a mark.';
+          error.hidden = false;
+          return;
+        }
+        throw new Error('Wall unavailable');
+      }
+      const data: Snapshot = await response.json();
+      if (controller.signal.aborted) return;
+      render(data);
+      error.hidden = true;
+    } catch {
+      if (controller.signal.aborted) return;
+      ready = false;
+      total.textContent = 'Reconnecting…';
+      error.textContent = writing ? 'Could not confirm the change. Checking the wall again.' : 'The wall is offline. Retrying shortly.';
+      error.hidden = false;
+    } finally {
+      if (request === controller) {
+        request = undefined;
+        saving = false;
+        controls();
+        if (keyboard && ready) (mine ? undo : board).focus({ preventScroll: true });
+      }
+    }
   }
 
   // Keep the entire dot inside the drawing area, including after resizing.
@@ -126,14 +158,20 @@ export function mountWall(wall: HTMLElement) {
     position(target, cursor);
   };
   board.onclick = event => {
-    if (mine) return;
     const keyboard = event.detail === 0;
-    save({ ...(keyboard ? cursor : point(event)), color });
-    if (keyboard) undo.focus({ preventScroll: true });
+    void sync({ ...(keyboard ? cursor : point(event)), color }, keyboard);
   };
-  undo.onclick = event => {
-    save(null);
-    if (!event.detail) board.focus({ preventScroll: true });
-  };
-  render();
+  undo.onclick = event => void sync(null, !event.detail);
+  position(target, cursor);
+  let visible = false;
+  function refresh() {
+    if (visible && !document.hidden) void sync();
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refresh();
+  }, { rootMargin: '200px' }).observe(wall);
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('pageshow', refresh);
+  setInterval(refresh, 4000);
 }

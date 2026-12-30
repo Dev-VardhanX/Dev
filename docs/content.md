@@ -21,7 +21,7 @@ Keep the ellipsis in the preview until the final line is supplied.
 | Projects | Selected projects, screenshots, descriptions, technologies, repository and live links where available | Use “Sample project 01” and “Sample project 02” with image placeholders. Leave URLs empty. |
 | Contact | Public email, LinkedIn and GitHub URLs | Omit links until supplied. |
 | About and education | Bio and education details if included | Leave both sections out of the first draft. |
-| Mark wall | Final prompt and count wording | Label local marks and their count as a demo. |
+| Mark wall | Final prompt and count wording | Show the shared count of active marks. |
 
 ## Decisions still open
 
@@ -34,4 +34,4 @@ Keep the ellipsis in the preview until the final line is supplied.
 | Which certificates and projects should appear? | Wait for Devardhan’s selection and wording. |
 | How should skills and projects look? | Try clay tiles on a pinboard and one large card per project. |
 | How should phones work? | Try tap-to-wobble with free vertical scrolling, controls above the skills board and stacked project cards. Review the portrait gesture on a real phone. |
-| How should marks persist? | Prototype locally first. Choose storage, visitor identity and undo rules before connecting the shared board. A browser-based count measures participating browsers and can count one person more than once. Use “marks” until the count can support a stronger claim. |
+| How should returning visitors be recognized? | One active mark per anonymous browser cookie. Cross-device identity would require an account or another identity mechanism. |

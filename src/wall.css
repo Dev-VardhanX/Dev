@@ -60,8 +60,8 @@
 }
 .wall .wall-board:enabled { cursor: crosshair; }
 .wall-dot, .wall-target {
-  left: var(--x);
-  top: var(--y);
+  left: clamp(17px, var(--x), 100% - 17px);
+  top: clamp(17px, var(--y), 100% - 17px);
   position: absolute;
   pointer-events: none;
   width: clamp(15px,1.6vw,22px);
@@ -80,8 +80,6 @@
   outline: 2px dashed #28577c;
   outline-offset: 3px;
   z-index: 1;
-  left: clamp(17px, var(--x), 100% - 17px);
-  top: clamp(17px, var(--y), 100% - 17px);
 }
 .wall-target { opacity: 0; }
 .wall-board:enabled:focus-visible .wall-target { opacity: .8; }
@@ -162,3 +160,5 @@
   .wall-dot.visitor { animation: mark-pop .28s ease-out; }
   @keyframes mark-pop { from { scale: .4; } 65% { scale: 1.18; } }
 }
+
+.wall-error { font-weight: 700; color: #772342; }

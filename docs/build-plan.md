@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 8 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 9 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
 
 ## How to work through a phase
 
@@ -67,17 +67,13 @@ The divider after Skills reuses the phase 2 models and automatic motion. The pin
 
 Show one project at a time. Previous and next buttons cycle through the list. All projects opens a thumbnail chooser for direct selection. The page scrolls normally at all times outside the chooser. Temporary tests with ten records verified direct selection and a single project display on desktop and phone.
 
-## Phase 8 — Mark wall interaction · ready for review
+## Phase 8 — Mark wall interaction · complete
 
-The [demo wall](../src/wall.ts) starts with 30 fixed sample dots. Pick a preset or custom color and click or tap the board. Keyboard users can move the preview with the arrow keys and press Enter. Undo removes only the visitor’s dot. Positions use fractions of the board dimensions.
+The [wall](../src/wall.ts) supports a preset or custom color, pointer placement and undo. Keyboard users can move with arrow keys and place with Enter. The original local demo was retired in phase 9.
 
-The count includes the samples and one optional local mark. The browser stores that mark under `portfolio.demo-mark.v1` when local storage is available. No data is sent to a server. Browser checks covered the 30 → 31 → 30 → 31 sequence, custom color, reload, resizing, corner placement and keyboard controls. Physical touch input remains untested.
+## Phase 9 — Shared mark storage · ready for review
 
-## Phase 9 — Shared mark storage
-
-Decide how to recognize returning visitors and what the counter represents before choosing a backend. Add persistent storage and operations to load the board, save a mark and undo the visitor’s own mark. Validate colors and positions, enforce ownership on the server and handle repeated submissions. Keep demo records separate.
-
-**Ready for review when** two browser sessions see the same saved board after reload, neither can undo the other’s mark, and failed saves or retries leave the count accurate.
+The [server](../server/wall.mjs) stores marks in SQLite and uses an anonymous cookie for ownership. See [running the mark wall](mark-wall.md) for setup, limitations and testing. Tests covered independent visitors, concurrent submissions, validation, undo isolation, stale retries and persistence on restart. Browser checks covered the count, reload and replacement. Public deployment is still pending.
 
 ## Phase 10 — Content and release review
 
