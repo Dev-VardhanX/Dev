@@ -372,17 +372,33 @@ h1 {
 
 .cloud-transition {
   position: relative;
-  height: max(440px, 100svh);
+  z-index: 3;
+  height: clamp(235px, 31svh, 330px);
+  margin-top: clamp(-78px, -7.8svh, -50px);
+  overflow: hidden;
   pointer-events: none;
-  background:
-    linear-gradient(transparent, #8acdff 40%, #a6dcff 74%, #e1f6ff),
-    radial-gradient(ellipse 90% 108svh at 50% 5svh, var(--bg-center), var(--bg-mid) 58%, var(--bg-edge));
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 23%,
+    rgba(155, 214, 255, 0.48) 35%,
+    #9ad5ff 55%,
+    #c7e9ff 82%,
+    #eaf7ff 100%
+  );
 }
 
 .cloud-transition canvas {
   position: absolute;
+  inset: 0;
   width: 100%;
-  height: 120%;
-  bottom: 0;
+  height: 100%;
   display: block;
+}
+
+@media (max-width: 600px) {
+  .cloud-transition {
+    height: clamp(210px, 28svh, 255px);
+    margin-top: -42px;
+  }
 }
