@@ -20,6 +20,7 @@
   <p></p>
   <script type="module">
     const forecast = location.search === '?forecast';
+    document.querySelector('a').href = '../?project=' + (forecast ? 'forecast' : 'sprout') + '#projects';
     const app = document.querySelector('main');
     const response = await fetch(forecast ? './forecast.svg' : './sprout.svg');
     const screen = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;

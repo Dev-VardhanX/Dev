@@ -19,7 +19,7 @@ Devardhan is an Android developer. The portfolio should feel like a playful trip
 | Short cloud break | A brief return to the same sky, planes and birds. |
 | Skills | Three compact choices stay visible on the left. Selecting one changes the board on the right. |
 | Clouds | Another cluster of clouds leads into the work. |
-| Projects | Visitors can see what each project does, how it looks and what it was built with. |
+| Projects | Browse one project at a time or open All projects to choose by thumbnail and name. Each project includes a demo, screenshot and technologies. |
 | Mark wall | Visitors choose any color, place a dot on a whiteboard, undo it or place it again. A count shows participation. |
 
 ## Design direction

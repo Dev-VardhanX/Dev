@@ -65,7 +65,7 @@ The divider after Skills reuses the phase 2 models and automatic motion. The pin
 
 [Sprout and Pocket Forecast](../src/data/projects.ts) are fictional. Their technology lists describe the sample Android concepts. Each card links to a full-size SVG screen and a [browser demo](../public/projects/demo.html) built with HTML, SVG and JavaScript. Replace the examples with real projects and links before release.
 
-The cards alternate image placement on desktop and stack on phones. Browser checks covered both layouts, full screenshots, timer controls, city selection and return navigation.
+Show one project at a time. Previous and next buttons cycle through the list. All projects opens a thumbnail chooser for direct selection. The page scrolls normally at all times outside the chooser. Temporary tests with ten records verified direct selection and a single project display on desktop and phone.
 
 ## Phase 8 — Mark wall interaction
 
