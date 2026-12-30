@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 2 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 3 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
 
 ## How to work through a phase
 
@@ -33,19 +33,19 @@ The desktop hero uses the existing portrait with a sky-blue background, a rounde
 
 **Ready for review when** the heading and intro are readable, the portrait still follows and stretches correctly after resize, and visitors can scroll past it. Use temporary overflow during testing if needed. Leave the clouds for phase 2.
 
-## Phase 2 — First cloud transition · ready for review
+## Phase 2 — First cloud transition · complete
 
-[The Three.js divider](../src/clouds.ts) uses two toy planes, three birds and layered cloud banks. Scroll position drives the paths, wings and propellers. Reduced motion holds a still composition. The divider height is set in [style.css](../src/style.css).
+[The Three.js divider](../src/clouds.ts) was redesigned with a custom seamless marshmallow-cloud shader, overlapping the hero bottom edge so the flat chest cut stays hidden across desktop, laptop, and phone viewports. Clouds, two glossy toy propeller planes (with feathered dissolving vapor trails), and three pastel birds drift, bob, and loop continuously on their own without scroll or cursor coupling. Reduced motion holds a calm composed frame. Committed and pushed at `a30a55f`.
 
-Build one reusable decorative divider with adjustable height and artwork positions. Give clouds gentle scroll-linked movement and let a small plane and birds travel among them. Keep decorations out of the keyboard and screen reader flow.
+## Phase 3 — Achievements and experience · ready for review
 
-**Ready for review when** scrolling in either direction feels natural, nothing covers the intro or creates horizontal scrolling, and reduced motion produces a composed still scene.
+Seven fictional [sample certificates](../src/data/achievements.ts) hang from a line with wooden clips. Each has a visible Sample label. The [gallery](../src/achievements.ts) and [styles](../src/achievements.css) keep about five certificates visible on desktop.
 
-## Phase 3 — Achievements and experience
-
-Render a single row from sample certificate records. Aim for about five visible cards on desktop. Repeat the row as needed for a seamless, slow left-to-right loop. Keep repeated copies out of the accessibility tree and tab order. Provide a pause control and a manually scrollable row for reduced motion.
-
-**Ready for review when** the loop runs through a full repeat without a jump or gap, visitors can pause to read, and every distinct card is reachable on a small screen.
+- Cards move right at 22 pixels per second and wrap offscreen. Each certificate has one keyboard stop.
+- Hover or focus to pause, drag to browse, or use the previous, pause and next buttons. Select a certificate to enlarge it. Escape closes the preview.
+- Reduced motion uses native horizontal scrolling with snap points.
+- The production build passed. Browser checks covered desktop and phone layouts, rightward motion, manual wrapping, pause and resume, drag and the preview.
+- Replace sample records with approved certificate images, results, dates and optional links. Separate experience entries are still undecided.
 
 ## Phase 4 — Short cloud break
 

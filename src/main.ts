@@ -9,6 +9,8 @@ import {
   type EyeTuneState,
   type PastelPreset,
 } from './debug/DebugOverlay';
+import { SAMPLE_ACHIEVEMENTS } from './data/achievements';
+import { mountAchievements } from './achievements';
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
 const debugCanvas = document.getElementById('debug-canvas') as HTMLCanvasElement;
@@ -537,4 +539,9 @@ if (divider) {
     import('./clouds').then(({ mountSky }) => mountSky(divider));
   }, { rootMargin: '200px' });
   preload.observe(divider);
+}
+
+const achievementsSection = document.querySelector<HTMLElement>('.achievements');
+if (achievementsSection) {
+  mountAchievements(achievementsSection, SAMPLE_ACHIEVEMENTS);
 }

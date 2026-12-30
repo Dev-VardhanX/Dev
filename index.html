@@ -35,6 +35,27 @@
         <aside id="debug-panel" class="debug-panel hidden" aria-label="Debug controls"></aside>
       </section>
       <div class="cloud-transition" aria-hidden="true"></div>
+      <section class="achievements" id="achievements" aria-labelledby="achievements-title">
+        <h2 id="achievements-title">Achievements <span>&amp; Experience</span></h2>
+        <div id="achievements-viewport" class="achievements-viewport">
+          <ul class="achievements-track" aria-label="Certificates"></ul>
+        </div>
+        <div class="gallery-controls">
+          <button type="button" data-action="previous" aria-label="Previous certificate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>
+          </button>
+          <button type="button" data-action="toggle" aria-label="Pause certificates">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M7 5l11 7-11 7z"/></svg>
+          </button>
+          <button type="button" data-action="next" aria-label="Next certificate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <dialog class="certificate-view" aria-label="Certificate preview">
+          <button type="button" aria-label="Close preview" autofocus>×</button>
+          <div class="preview-paper"></div>
+        </dialog>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
