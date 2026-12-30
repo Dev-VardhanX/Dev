@@ -1,4 +1,5 @@
 import './style.css';
+import { mountSkills } from './skills';
 import * as THREE from 'three';
 import { DEFAULT_PHYSICS_PARAMS, SoftMesh, type PhysicsParams } from './physics/SoftMesh';
 import { createAvatarMaterial, type EyeConfigFile } from './shaders/avatarShader';
@@ -545,3 +546,6 @@ const achievementsSection = document.querySelector<HTMLElement>('.achievements')
 if (achievementsSection) {
   mountAchievements(achievementsSection, SAMPLE_ACHIEVEMENTS);
 }
+
+const skillsSection = document.querySelector<HTMLElement>('.skills');
+if (skillsSection) mountSkills(skillsSection);

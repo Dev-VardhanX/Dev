@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 4 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 5 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
 
 ## How to work through a phase
 
@@ -47,15 +47,15 @@ Seven fictional [sample certificates](../src/data/achievements.ts) hang from a l
 - The production build passed. Browser checks covered desktop and phone layouts, rightward motion, manual wrapping, pause and resume, drag and the preview.
 - Replace sample records with approved certificate images, results, dates and optional links. Separate experience entries are still undecided.
 
-## Phase 4 — Short cloud break · ready for review
+## Phase 4 — Short cloud break · complete
 
 The divider below the certificate controls reuses the phase 2 scene at half height. The flight directions are mirrored. The original automatic motion and reduced-motion behavior are shared by both dividers. The production build passed and the new band clears the controls in desktop and phone-width previews.
 
-## Phase 5 — Skills
+## Phase 5 — Skills · ready for review
 
-Keep Android Development, AI/ML and Web Development visible together as compact buttons on the left. Start with Android Development selected. Try a pinboard of clay tiles on the right. Update the tiles and selected button together. On narrow screens, try the buttons above the board.
+The [pinboard](../src/skills.ts) defaults to Android Development. Selecting AI/ML or Web Development changes the six pinned clay tiles. A check mark identifies the current choice. The controls move above the board at 880px and below.
 
-**Ready for review when** all three choices work with keyboard, touch and mouse, the selection is clear without relying on color, and switching categories with different item counts keeps the layout stable.
+The [sample skills](../src/data/skills.ts) are fictional. Replace the examples with confirmed skills and remove the sample tape when the content is approved. Icons come from Simple Icons. The production build passed. Browser checks covered category changes, keyboard selection and phone-width layout.
 
 ## Phase 6 — Clouds before projects
 

@@ -1,0 +1,197 @@
+.skills {
+  background: linear-gradient(#eaf7ff, #c8eaff);
+  padding: clamp(80px, 9vw, 150px) 0;
+  color: #183c63;
+}
+
+.skills-layout {
+  margin: auto;
+  width: min(88%, 1160px);
+  display: grid;
+  grid-template-columns: 31fr 60fr;
+  gap: 9%;
+  align-items: center;
+}
+
+.skills h2 {
+  margin: 0 0 .6em;
+  font: 600 clamp(50px, 5.6vw, 86px)/1 Fredoka, sans-serif;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+
+.skills h2 span {
+  display: inline-block;
+  font: 600 1.14em/.9 Caveat, cursive;
+  transform: rotate(-9deg);
+  position: relative;
+}
+
+.skills h2 span::after {
+  content: '';
+  position: absolute;
+  inset: 105% -10% auto 5%;
+  height: .12em;
+  border-top: .065em solid #ff88aa;
+  border-radius: 50%;
+}
+
+.skills-options {
+  display: grid;
+  gap: 18px;
+}
+
+.skills-options button {
+  display: flex;
+  align-items: center;
+  gap: .72em;
+  padding: 1em 1.1em;
+  border: none;
+  border-radius: 1.18em;
+  background: linear-gradient(#fffefa, #fff9ee);
+  box-shadow: inset 0 3px 4px white, 0 5px #c2daea, 0 10px 16px #1b659719;
+  color: inherit;
+  text-align: left;
+  font: 550 clamp(15px, 1.44vw, 20px)/1.15 Fredoka, sans-serif;
+  cursor: pointer;
+  transition: transform .2s;
+}
+.skills-options svg {
+  width: 1.32em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skills-options button[aria-pressed=true] {
+  background: linear-gradient(#ffd1de, #ffa8c0);
+  box-shadow: inset 0 3px 4px #fff4f7, 0 5px #ed849f, 0 11px 16px #a12e581c;
+  color: #522740;
+}
+
+.skills-options button[aria-pressed=true]::after {
+  content: '';
+  width: .4em;
+  height: .75em;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 .15em .15em 0;
+  transform: translateY(-12%) rotate(45deg);
+  margin-left: auto;
+}
+
+.skills-options button:hover { transform: translateY(-2px); }
+.skills-options button:active { transform: translateY(3px); }
+.skills-options button:focus-visible { outline: 3px solid #165782; outline-offset: 6px; }
+
+.skill-board {
+  position: relative;
+  container-type: inline-size;
+  padding: 3%;
+  border-radius: 6% / 8%;
+  background: linear-gradient(150deg,#fffdf4,#ffe8bc);
+  box-shadow: inset 2px 4px 5px white, inset -2px -5px 7px #e7ab6052,
+              0 7px #e5ae73, 0 11px 0 #d69e65, 0 26px 32px #245f8629;
+}
+
+.sample-tape {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 1%;
+  transform: translate(-50%,-50%) rotate(-3deg);
+  padding: .22em .92em;
+  background: repeating-linear-gradient(120deg,#ffccdaee 0 8px,#ffd8e3ee 8px 16px);
+  box-shadow: 0 3px 5px #753d2524;
+  font: 600 max(16px, 4.3cqw)/1 Caveat, cursive;
+}
+
+.board-star {
+  width: 11%;
+  position: absolute;
+  bottom: -4%;
+  right: -3%;
+  transform: rotate(15deg);
+  filter: drop-shadow(0 4px #f49d3f) drop-shadow(0 6px 4px #7f451e45);
+}
+
+#skills-list {
+  margin: 0;
+  list-style: none;
+  border-radius: 3.5cqw;
+  background-color: #e8b77f;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.37' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.38' filter='url(%23grain)' d='M0 0h150v150H0z'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
+  box-shadow: inset 2px 5px 10px #87502677, 0 2px white;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 25cqw);
+  gap: 6cqw 5cqw;
+  padding: 8cqw 6cqw 6cqw;
+}
+
+#skills-list li {
+  --clay: #f2e5ff;
+  --pin: #ff6687;
+  --tilt: -4deg;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1.8cqw;
+  padding: 2cqw .6cqw 0;
+  border-radius: 4cqw;
+  position: relative;
+  text-align: center;
+  font: 540 3cqw/1.08 Fredoka, sans-serif;
+  background: linear-gradient(145deg,#ffffff69,transparent), var(--clay);
+  box-shadow: inset .4cqw .5cqw 1cqw #fffc, inset -.4cqw -.6cqw .8cqw #74411a12,
+              0 .7cqw color-mix(in srgb, var(--clay), #734024 23%), .4cqw 1.65cqw 1.5cqw #7c3d2044;
+  transform: rotate(var(--tilt));
+  animation: pin-tile .33s ease-out backwards;
+}
+
+#skills-list li:nth-child(2) { --clay: #ddf1ff; --pin: #ffa820; --tilt: 2deg; }
+#skills-list li:nth-child(3) { --clay: #dcf8e1; --pin: #638cfd; --tilt: -3deg; }
+#skills-list li:nth-child(4) { --clay: #fff0b9; --pin: #5596ff; --tilt: 3deg; }
+#skills-list li:nth-child(5) { --clay: #d1f5f5; --tilt: -2deg; }
+#skills-list li:nth-child(6) { --clay: #ffdfe8; --pin: #ffa820; --tilt: 4deg; }
+
+#skills-list li::before {
+  content: '';
+  position: absolute;
+  top: -1.4cqw;
+  width: 3.6cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #fffc, transparent 40%), var(--pin);
+  box-shadow: inset -.3cqw -.45cqw .7cqw #6c1b3845, .25cqw .5cqw .5cqw #53240c50;
+}
+#skills-list svg { width: 10cqw; filter: drop-shadow(0 .35cqw .1cqw #3332592b); }
+
+@keyframes pin-tile {
+  from { opacity: 0; transform: translateY(-1.5cqw) scale(.92) rotate(0); }
+}
+
+@media (max-width: 880px) {
+  .skills-layout { display: flex; flex-direction: column; gap: 52px; max-width: 620px; }
+  .skills h2 { text-align: center; }
+  .skills-menu, .skill-board { width: 100%; }
+  .skills-options { grid-template-columns: 1.3fr 1fr 1.3fr; gap: 10px; }
+  .skills-options button { flex-direction: column; justify-content: center; text-align: center; padding: 12px 2px; font-size: clamp(12px, 3vw, 16px); gap: 6px; position: relative; }
+  .skills-options button[aria-pressed=true]::after { position: absolute; top: 12px; right: 12px; }
+}
+
+@media (max-width: 500px) {
+  #skills-list { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 32cqw); }
+  #skills-list li { font-size: 4.3cqw; }
+  #skills-list svg { width: 13cqw; }
+  #skills-list li::before { width: 5cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #skills-list li { animation: none; }
+  .skills-options button { transition: none; }
+}

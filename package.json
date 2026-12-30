@@ -12,6 +12,7 @@
     "@fontsource-variable/fredoka": "^6.0.1",
     "@fontsource-variable/nunito": "^6.0.2",
     "@fontsource/caveat": "^6.0.2",
+    "simple-icons": "^16.42.0",
     "three": "^0.175.0"
   },
   "devDependencies": {
