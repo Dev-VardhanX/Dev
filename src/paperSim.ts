@@ -317,7 +317,9 @@ export class PaperClothesline {
       if (!a || !a.w || !a.h) return;
       const resized = Math.abs(b.w - a.w) > .1;
       const vx = resized ? 0 : THREE.MathUtils.clamp((a.x - b.lastX) / dt, -900, 900);
-      const vy = resized ? 0 : THREE.MathUtils.clamp((a.y - b.lastY) / dt, -900, 900);
+      // Matter reports velocity per 60 Hz tick, excluding sticky stage travel.
+      const verticalSpeed = a.flex ? a.flex.body.velocity.y * 60 : (a.y - b.lastY) / dt;
+      const vy = resized ? 0 : THREE.MathUtils.clamp(verticalSpeed, -900, 900);
       b.lastX = a.x;
       b.lastY = a.y;
       b.w = a.w;

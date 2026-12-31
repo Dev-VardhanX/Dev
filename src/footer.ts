@@ -1,3 +1,4 @@
+import { carryWithStage, insideStage, measureStage } from './projectMotion';
 import { LOOSE_MASK, type LooseLine } from './looseLine';
 import './footer.css';
 import Matter from 'matter-js';
@@ -543,6 +544,8 @@ function createToyPhysics(config: ToyBlockConfig, x: number, y: number, scale: n
 }
 
 export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: PencilDrawBridge): void {
+  const stage = document.querySelector<HTMLElement>('.showcase-stage');
+  let stagePosition = stage && measureStage(stage);
   const arena = footer.querySelector<HTMLElement>('.clay-arena')!;
   // Reparent arena to <body> so shapes can travel across the ENTIRE website!
   document.body.append(arena);
@@ -754,8 +757,8 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
 
   function renderStickers(): void {
     for (const s of stickers) {
-      if (s.stickyHost && !s.moved) {
-        // Unmoved Projects stickers live inside the sticky frame — positioned relative to it for zero lag!
+      if (s.stickyHost) {
+        // Placed stickers share the sticky frame, even after being dragged.
         const lx = s.localCx - s.width * 0.5;
         const ly = s.localCy - s.height * 0.5;
         s.el.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) rotate(${s.angle.toFixed(4)}rad)`;
@@ -770,7 +773,7 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
 
   function syncStickyStickerBodies(): void {
     for (const s of stickers) {
-      if (!s.stickyHost || s.moved) continue;
+      if (!s.stickyHost) continue;
       const hr = s.stickyHost.getBoundingClientRect();
       const cx = hr.left + window.scrollX + s.localCx;
       const cy = hr.top + window.scrollY + s.localCy;
@@ -852,7 +855,7 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
       e.stopPropagation();
 
       // If still anchored inside sticky .showcase-frame, reparent to full-page arena BEFORE pointer capture!
-      if (sticker.stickyHost && !sticker.moved) {
+      if (sticker.stickyHost) {
         const liveRect = sticker.el.getBoundingClientRect();
         const docCx = liveRect.left + window.scrollX + liveRect.width * 0.5;
         const docCy = liveRect.top + window.scrollY + liveRect.height * 0.5;
@@ -1016,11 +1019,17 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
       } else {
         const halfW = s.width * 0.45;
         const halfH = s.height * 0.45;
+        if (s.stickyHost) {
+          s.localCx = clamp(s.localCx, halfW, Math.max(halfW, s.stickyHost.clientWidth - halfW));
+          s.localCy = clamp(s.localCy, halfH, Math.max(halfH, s.stickyHost.clientHeight - halfH));
+          continue;
+        }
         const nx = clamp(s.body.position.x, halfW, Math.max(halfW, docW - halfW));
         const ny = clamp(s.body.position.y, halfH, Math.max(halfH, docH - halfH));
         Matter.Body.setPosition(s.body, { x: nx, y: ny });
       }
     }
+    syncStickyStickerBodies();
     renderStickers();
   }
 
@@ -1162,6 +1171,15 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
       activeSticker.el.classList.remove('is-held');
       if (activePointerId !== null) {
         try { activeSticker.el.releasePointerCapture(activePointerId); } catch { /* ignore */ }
+      }
+      // Determine the host at drop time, regardless of where the charm began.
+      if (stage && insideStage(measureStage(stage), activeSticker.body.position.y)) {
+        const rect = stage.getBoundingClientRect();
+        activeSticker.localCx = activeSticker.body.position.x - window.scrollX - rect.left;
+        activeSticker.localCy = activeSticker.body.position.y - window.scrollY - rect.top;
+        activeSticker.stickyHost = stage;
+        activeSticker.el.classList.add('clay-sticker--anchored');
+        stage.append(activeSticker.el);
       }
       activeSticker = null;
       activePointerId = null;
@@ -1473,13 +1491,14 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
         scrollDelta = Math.ceil((dragClientY - (window.innerHeight - EDGE_SCROLL_ZONE)) * 0.22);
       }
       if (scrollDelta !== 0) {
-        window.scrollBy(0, scrollDelta);
+        window.scrollBy({ top: scrollDelta, behavior: 'instant' });
         updateDragPoint();
         solidsDirty = true;
       }
     }
 
     if (solidsDirty) {
+      syncProjectMotion();
       syncSolids();
     }
 
@@ -1522,7 +1541,16 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
     }
   }
 
+  function syncProjectMotion() {
+    if (!stage || !stagePosition) return;
+    const current = measureStage(stage);
+    if (carryWithStage(stagePosition, current, items.map(item => item.body), line)) renderItems();
+    stagePosition = current;
+    syncStickyStickerBodies();
+  }
+
   function handleResize(): void {
+    stagePosition = stage && measureStage(stage);
     const m = measureDocBounds();
     const widthChanged = Math.abs(m.width - docW) >= 2;
     const heightChanged = Math.abs(m.height - docH) >= 2;
@@ -1588,7 +1616,7 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
     'scroll',
     () => {
       solidsDirty = true;
-      syncStickyStickerBodies();
+      syncProjectMotion();
       if (activeItem || activeSticker) updateDragPoint();
       if (!reduced.matches && anyShapeActiveOrNearViewport()) startLoop();
     },

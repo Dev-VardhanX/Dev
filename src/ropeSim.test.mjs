@@ -1,4 +1,5 @@
 import { PaperFlex, windAngle } from './paperFlex.ts';
+import { carryWithStage } from './projectMotion.ts';
 import Matter from 'matter-js';
 import { LooseLine, LOOSE_MASK } from './looseLine.ts';
 import test from 'node:test';
@@ -14,6 +15,47 @@ function setup(width) {
   });
   return rope;
 }
+
+test('Projects carries falling shapes and the whole clothesline without adding momentum', () => {
+  const rope = setup(1000);
+  rope.setBounds(-1200, 5000);
+  rope.startDrag(500, 35);
+  rope.moveDrag(600, 360);
+  rope.endDrag();
+  assert.ok(rope.bothDetached);
+  const line = new LooseLine();
+  line.wake = () => {};
+  const ts = [.14, .32, .5, .68, .86];
+  line.update(rope, 1000, ts.map(() => ({ w: 145, h: 105, pegLength: 14, pegAngle: 0 })), ts);
+  const engine = Matter.Engine.create();
+  const toy = Matter.Bodies.circle(20, 1300, 12);
+  const outside = Matter.Bodies.circle(20, 2500, 12);
+  Matter.Composite.add(engine.world, [toy, line.group]);
+  Matter.Engine.update(engine, 1000 / 120);
+  const before = { top: 1000, height: 712, offset: 0 };
+  const after = { ...before, top: 1324, offset: 324 };
+  const bodies = Matter.Composite.allBodies(engine.world);
+  const positions = bodies.map(b => b.position.y);
+  const speeds = bodies.map(b => b.velocity.y);
+  const nodes = rope.nodes.map(n => n.y);
+  const check = delta => {
+    bodies.forEach((b, i) => {
+      assert.ok(Math.abs(b.position.y - positions[i] - delta) < 1e-6);
+      assert.equal(b.velocity.y, speeds[i]);
+    });
+    rope.nodes.forEach((n, i) => assert.ok(Math.abs(n.y - nodes[i] - delta) < 1e-6));
+    assert.equal(outside.position.y, 2500);
+  };
+  carryWithStage(before, after, [toy, outside], line);
+  check(324);
+  carryWithStage(after, before, [toy, outside], line);
+  check(0);
+  Matter.Engine.update(engine, 1000 / 120);
+  assert.ok(toy.velocity.y > speeds[bodies.indexOf(toy)]);
+  Matter.Body.setPosition(toy, { x: 20, y: 900 });
+  carryWithStage(before, after, [toy]);
+  assert.equal(toy.position.y, 900);
+});
 
 function run(rope, seconds, fps = 60) {
   for (let i = 0; i < seconds * fps; i++) {

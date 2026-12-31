@@ -26,6 +26,23 @@ export class LooseLine {
 
   get active() { return this.points.length > 0; }
 
+  // The assembly crosses the sticky stage as a unit. Translating individual
+  // links would stretch the rope across the screen at the section boundary.
+  get centerY() {
+    if (this.rope?.grip) return this.points[this.rope.grip.index].position.y;
+    return this.sheets.reduce((sum, sheet) => sum + sheet.body.position.y, 0) / this.sheets.length;
+  }
+
+  translateY(dy: number) {
+    if (!this.rope) return;
+    Composite.translate(this.group, { x: 0, y: dy });
+    if (this.handle) this.handle.pointA.y += dy;
+    for (const n of this.rope.nodes) {
+      n.y += dy;
+      n.py += dy;
+    }
+  }
+
   clear() {
     Composite.clear(this.group, false);
     this.points = [];

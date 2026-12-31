@@ -3,6 +3,11 @@ html:has(.showcase-track) {
   scroll-snap-type: y proximity;
 }
 
+/* Let edge dragging cross card snap points in either direction. */
+html:has(.clay-arena .is-held) {
+  scroll-snap-type: none;
+}
+
 .projects {
   position: relative;
   background: #a5daff;
