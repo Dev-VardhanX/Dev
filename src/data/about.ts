@@ -45,9 +45,6 @@ export interface ContributionDay {
 export interface GitHubActivity {
   updatedAt: number;
   totalContributions: number;
-  longestStreak: number;
-  repos: number;
-  stars: number;
   days: ContributionDay[];
 }
 

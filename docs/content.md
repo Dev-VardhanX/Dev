@@ -18,7 +18,7 @@ The About cards use [Dev-VardhanX on GitHub](https://github.com/Dev-VardhanX) an
 
 Run `npm run build` and `npm start` with Node 24. The [profile service](../server/profiles.mjs) also runs with Vite development and preview. It fetches both public profiles on startup and every 15 minutes without credentials. Open pages check `/api/profiles/github` and `/api/profiles/leetcode` every five minutes.
 
-GitHub supplies the public calendar, daily color levels and repository data. The streak covers the displayed calendar. Stars are summed across owned public repositories. LeetCode supplies solved questions by difficulty, rank and calendar streak. Acceptance is accepted submissions divided by all submissions.
+GitHub supplies the public calendar and daily color levels. The total includes all contributions shown on the calendar. LeetCode supplies solved questions by difficulty, rank and calendar streak. Acceptance is accepted submissions divided by all submissions.
 
 Each source keeps its last successful response in `profiles.sqlite` under `WALL_DATA_DIR` (default `.wall-data`). Keep this directory persistent. If the public calendar markup or LeetCode query changes, check the server logs for refresh failures. After 30 minutes the affected card shows its last update time. With no saved data the card keeps its profile link and shows an availability message.
 

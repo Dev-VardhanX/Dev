@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createProfiles, parseCalendar, parseLeetCode } from './profiles.mjs';
 
-test('calendar matches tooltips by id and calculates streaks in date order', () => {
+test('calendar matches tooltips by id and returns days in date order', () => {
   const html = Array.from({ length: 365 }, (_, i) => {
     const date = new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10);
     const text = ['1 contribution', '12 contributions', 'No contributions', '2 contributions'][i] ?? 'No contributions';
@@ -14,7 +14,6 @@ test('calendar matches tooltips by id and calculates streaks in date order', () 
   }).reverse().join('');
   const calendar = parseCalendar(html);
   assert.equal(calendar.totalContributions, 15);
-  assert.equal(calendar.longestStreak, 2);
   assert.equal(calendar.days[1].count, 12);
   assert.throws(() => parseCalendar(html.replace('12 contributions', 'unknown')));
   assert.throws(() => parseCalendar(''));

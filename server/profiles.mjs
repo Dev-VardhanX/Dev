@@ -34,32 +34,13 @@ export function parseCalendar(html) {
   if (days.length < 365 || days.length > 372 || days.some((day, i) =>
     i && Date.parse(day.dateIso) - Date.parse(days[i-1].dateIso) !== 86400000
   )) throw new Error('Incomplete contribution calendar');
-  let totalContributions = 0, longestStreak = 0, streak = 0;
-  for (const day of days) {
-    totalContributions += day.count;
-    streak = day.count ? streak + 1 : 0;
-    longestStreak = Math.max(longestStreak, streak);
-  }
-  return { days, totalContributions, longestStreak };
-}
-
-async function repositories() {
-  let repos = 0, stars = 0;
-  for (let page = 1; ; page++) {
-    const url = `https://api.github.com/users/${github}/repos?type=owner&per_page=100&page=${page}`;
-    const list = await (await request(url)).json();
-    repos += list.length;
-    for (const repo of list) stars += count(repo.stargazers_count);
-    if (list.length < 100) return { repos, stars };
-  }
+  const totalContributions = days.reduce((sum, day) => sum + day.count, 0);
+  return { days, totalContributions };
 }
 
 async function loadGitHub() {
-  const [activity, stats] = await Promise.all([
-    request(`https://github.com/users/${github}/contributions`).then(r => r.text()).then(parseCalendar),
-    repositories(),
-  ]);
-  return { ...activity, ...stats };
+  const response = await request('https://github.com/users/' + github + '/contributions');
+  return parseCalendar(await response.text());
 }
 
 export function parseLeetCode({ data }) {

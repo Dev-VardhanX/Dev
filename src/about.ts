@@ -384,11 +384,7 @@ function buildGitHubCard(stats?: GitHubActivity, message = loading): HTMLElement
   titleRow.append(iconBox, titleCopy);
 
   const right = el('div', 'gh-head-right');
-  const makeStat = (label: string, value: string, sky = false) => {
-    const pill = el('span', sky ? 'gh-stat-pill gh-stat-pill--sky' : 'gh-stat-pill');
-    pill.append(el('strong', undefined, value), document.createTextNode(` ${label}`));
-    return pill;
-  };
+
   const link = el('a', 'about-ext-link', 'GitHub');
   link.href = githubUrl;
   link.target = '_blank';
@@ -399,13 +395,10 @@ function buildGitHubCard(stats?: GitHubActivity, message = loading): HTMLElement
     head.append(titleRow, link);
     return pending(card, head, message);
   }
-  right.append(
-    makeStat('contributions', stats.totalContributions.toLocaleString()),
-    makeStat('longest streak', `${stats.longestStreak}d`, true),
-    makeStat('repos', String(stats.repos), true),
-    makeStat('stars', String(stats.stars), true),
-    link
-  );
+  const total = stats.totalContributions.toLocaleString();
+  const pill = el('span', 'gh-stat-pill');
+  pill.append(el('strong', undefined, total), document.createTextNode(' contributions'));
+  right.append(pill, link);
   head.append(titleRow, right);
 
   const scroll = el('div', 'gh-scroll');
@@ -439,7 +432,6 @@ function buildGitHubCard(stats?: GitHubActivity, message = loading): HTMLElement
   const readout = el('p', 'gh-readout');
   readout.setAttribute('aria-live', 'polite');
 
-  const total = stats.totalContributions.toLocaleString();
   function showDefaultReadout() {
     readout.textContent = '';
     readout.append(
