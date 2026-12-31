@@ -190,8 +190,13 @@ function buildLeetCodeCard(stats?: LeetCodeStats, message = loading): HTMLElemen
   const r = 74;
   const circ = 2 * Math.PI * r;
   const strokeW = 26;
-  // Round caps add `strokeW` total length per slice; reserve extra room so caps never collide.
-  const gapPx = strokeW + 9;
+  // Reserve every gap first. A small slice can be shorter than its round
+  // caps, so scale the remaining strokes to fit the ring after clamping.
+  const slices = difficulties.filter(stat => stat.solved > 0);
+  const gapPx = slices.length > 1 ? strokeW + 9 : 0;
+  const available = circ - slices.length * gapPx;
+  const lengths = slices.map(stat => Math.max(4, circ * stat.solved / totalSolved - gapPx));
+  const lengthSum = lengths.reduce((sum, length) => sum + length, 0);
 
   // Recessed cream-sky track ring beneath the slices
   svg.append(
@@ -269,9 +274,8 @@ function buildLeetCodeCard(stats?: LeetCodeStats, message = loading): HTMLElemen
   // Wrap slices in an SVG group rotated -90deg around (100, 100) so CSS never overrides the pivot.
   const sliceGroup = svgEl('g', { transform: `rotate(-90 ${cx} ${cy})` });
   let offset = 0;
-  for (const stat of difficulties) {
-    if (!stat.solved) continue;
-    const segLen = Math.max(4, (stat.solved / Math.max(1, totalSolved)) * circ - gapPx);
+  for (const [index, stat] of slices.entries()) {
+    const segLen = available * (lengths[index] / lengthSum);
     const circle = svgEl('circle', {
       cx,
       cy,
@@ -298,7 +302,7 @@ function buildLeetCodeCard(stats?: LeetCodeStats, message = loading): HTMLElemen
     });
     sliceMap.set(stat.id, circle);
     sliceGroup.append(circle);
-    offset += (stat.solved / Math.max(1, totalSolved)) * circ;
+    offset += segLen + gapPx;
   }
   svg.append(sliceGroup);
 
