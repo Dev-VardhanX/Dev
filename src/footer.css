@@ -1,0 +1,177 @@
+/* Matte Clay Physics Footer — frameless full-width sky floor covering heading & play area */
+.clay-footer {
+  position: relative;
+  min-height: clamp(540px, 72svh, 690px);
+  padding: clamp(36px, 5vw, 64px) 0 env(safe-area-inset-bottom);
+  background: linear-gradient(180deg, #a5daff 0%, #92d0ff 56%, #82c6ff 100%);
+  color: #183c63;
+  text-align: center;
+  overflow: clip;
+}
+
+.clay-footer-head {
+  position: relative;
+  z-index: 1;
+  padding-inline: clamp(16px, 4vw, 40px);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.clay-footer-heading {
+  margin: 0;
+  font: 600 clamp(30px, 4.4vw, 56px)/1.08 Fredoka, sans-serif;
+  letter-spacing: -0.025em;
+  color: #183c63;
+}
+
+.clay-footer-heading span {
+  position: relative;
+  display: inline-block;
+  font: 600 1.24em/0.92 Caveat, cursive;
+  transform: rotate(-4deg);
+}
+
+.clay-footer-heading span::after {
+  content: '';
+  position: absolute;
+  inset: 98% -4% auto 0;
+  height: 0.14em;
+  border-top: 0.065em solid #ff85a6;
+  border-radius: 50%;
+}
+
+.clay-footer-hint {
+  margin: 10px auto 0;
+  font: 700 clamp(14px, 1.4vw, 17px)/1.35 Nunito, sans-serif;
+  color: rgba(24, 60, 99, 0.86);
+}
+
+/* Full-footer physics zone — shapes can fly and stack right over & above "Let's connect" */
+.clay-arena {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Draggable matte clay shape links */
+.clay-shape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  color: inherit;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+  user-select: none;
+  cursor: pointer;
+  z-index: 2;
+  filter: drop-shadow(0 10px 16px rgba(18, 56, 98, 0.16));
+}
+
+.clay-shape.is-held {
+  z-index: 10;
+  filter: drop-shadow(0 16px 24px rgba(18, 56, 98, 0.24));
+}
+
+.clay-toy {
+  cursor: var(--cursor-grab, grab);
+}
+
+.clay-toy.is-held {
+  cursor: var(--cursor-grabbing, grabbing);
+}
+
+.clay-link {
+  z-index: 3;
+}
+
+.clay-link.is-held {
+  z-index: 10;
+}
+
+.clay-shape--poly {
+  pointer-events: none;
+}
+
+.clay-shape--poly .clay-poly-hit {
+  pointer-events: visiblePainted;
+}
+
+.clay-shape:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 0 #165782) drop-shadow(0 0 6px #165782) drop-shadow(0 10px 14px rgba(18, 56, 98, 0.2));
+}
+
+.clay-shape-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.clay-shape-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+.clay-shape-content svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.clay-shape--circle {
+  color: #261f5d;
+}
+
+.clay-shape--triangle {
+  color: #13472c;
+  pointer-events: none;
+}
+
+.clay-shape--triangle .clay-shape-content {
+  transform: translateY(15%);
+  gap: 5px;
+}
+
+.clay-shape--square {
+  color: #593500;
+}
+
+.clay-shape--pill {
+  color: #5f1a38;
+}
+
+.clay-shape--pill .clay-shape-content {
+  flex-direction: row;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .clay-footer {
+    min-height: clamp(470px, 66svh, 560px);
+  }
+}

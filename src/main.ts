@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { mountWall } from './wall';
+import { mountFooter } from './footer';
 import { mountCursor } from './cursor';
 import { mountProjects } from './projects';
 import './style.css';
@@ -578,5 +579,8 @@ if (projectsSection) mountProjects(projectsSection);
 
 const wall = document.querySelector<HTMLElement>('.wall');
 if (wall) mountWall(wall);
+
+const footer = document.querySelector<HTMLElement>('.clay-footer');
+if (footer) mountFooter(footer);
 
 mountCursor();
