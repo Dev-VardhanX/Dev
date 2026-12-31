@@ -41,19 +41,13 @@
   grid-column: 1 / -1;
 }
 
-.about-tape {
-  position: absolute;
-  z-index: 2;
-  left: clamp(20px, 2.5vw, 34px);
-  top: 0;
-  transform: translateY(-54%) rotate(-3deg);
-  padding: 0.2em 0.8em;
-  background: repeating-linear-gradient(120deg, #ffccdaf0 0 8px, #ffd8e3f0 8px 16px);
-  box-shadow: 0 3px 6px #6f352524;
-  color: #4d263b;
-  font: 600 clamp(12.5px, 1.05vw, 14.5px)/1 var(--font-ui);
-  white-space: nowrap;
-  pointer-events: none;
+.about-email {
+  display: inline-block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  color: #18639b;
+  font: 500 13px/1.4 var(--font-ui);
+  text-underline-offset: 3px;
 }
 
 /* --- Profile & Education card --- */
@@ -165,6 +159,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.about-edu li:first-child {
+  grid-column: 1 / -1;
 }
 
 .about-edu li {

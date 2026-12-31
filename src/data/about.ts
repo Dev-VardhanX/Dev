@@ -7,10 +7,7 @@ export interface EducationEntry {
 }
 
 export interface AboutProfile {
-  isSample: true;
   name: string;
-  initials: string;
-  handle: string;
   role: string;
   location: string;
   bio: string;
@@ -48,33 +45,33 @@ export interface GitHubActivity {
   days: ContributionDay[];
 }
 
-/**
- * Sample placeholder data for layout & visual review.
- * Swap these values with Dev Vardhan's real bio and education later.
- */
 export const ABOUT_PROFILE: AboutProfile = {
-  isSample: true,
   name: 'Dev Vardhan',
-  initials: 'DV',
-  handle: '@dev-vardhan',
   role: 'Android Developer & CS Student',
   location: 'India',
-  bio: 'I love turning curious ideas into playful Android apps with Kotlin and Jetpack Compose, exploring AI/ML on the side, and sneaking tactile motion into every corner of the UI.',
-  tags: ['Kotlin & Compose', 'AI / ML', 'Creative UI'],
+  bio: 'I build Android apps and study computer science at RKGIT in Ghaziabad, where I specialize in AI and machine learning.',
+  tags: ['Android', 'AI / ML', 'Web Development'],
   education: [
     {
-      degree: 'B.Tech in Computer Science & Engineering',
-      school: 'Northbridge Institute of Technology',
-      period: '2023 – 2027',
-      detail: 'CGPA 8.7 / 10 · Sample',
+      degree: 'B.Tech. in Computer Science and Engineering (AI & ML)',
+      school: 'Raj Kumar Goel Institute of Technology (RKGIT), Ghaziabad · Affiliated with AKTU',
+      period: 'Expected graduation 2029',
+      detail: '8.68 CPI',
       accent: '#58b4f2',
     },
     {
-      degree: 'Senior Secondary (Class XII · PCM)',
-      school: 'Sunrise Public School',
-      period: '2021 – 2023',
-      detail: '93.4% Aggregate · Sample',
+      degree: 'Class XII · CBSE',
+      school: 'T.R.S. Public School, Atroli, Hapur',
+      period: '2024',
+      detail: '71.8%',
       accent: '#ff87a8',
+    },
+    {
+      degree: 'Class X · CBSE',
+      school: 'T.R.S. Public School, Atroli, Hapur',
+      period: '2022',
+      detail: '90.7%',
+      accent: '#46c88a',
     },
   ],
 };

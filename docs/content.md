@@ -29,8 +29,8 @@ Each source keeps its last successful response in `profiles.sqlite` under `WALL_
 | Achievements and experience | Certificate or event title, issuer, date, participation or result, image and optional credential link. Ask for role and dates if separate experience entries are wanted. | Use numbered sample cards with varied title lengths and blank image areas. |
 | Skills | Skill names grouped under each category, preferred order and any icons | Use sample tile names and vary the number per category. |
 | Projects | Selected projects, screenshots, descriptions, technologies, repository and live links where available | Use “Sample project 01” and “Sample project 02” with image placeholders. Leave URLs empty. |
-| Contact | Public email, LinkedIn and resume | GitHub is connected. |
-| About and education | Bio and education details if included | Leave both sections out of the first draft. |
+| Contact | Resume | GitHub, LinkedIn and the public email are connected. |
+| About and education | Optional bio revisions | The profile lists the B.Tech. program and both CBSE qualifications. |
 | Mark wall | Final prompt and count wording | Show the shared count of active marks. |
 
 ## Decisions still open

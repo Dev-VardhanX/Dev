@@ -1,4 +1,4 @@
-import { githubUrl } from './profiles';
+import { githubUrl, linkedinUrl, publicEmail } from './profiles';
 
 export type FooterShapeKind = 'circle' | 'triangle' | 'square' | 'pill';
 
@@ -11,10 +11,7 @@ export interface FooterLinkConfig {
   ariaLabel: string;
 }
 
-/**
- * Replace these placeholder URLs with your real profile, email, and resume links.
- * Both the physics clay shapes and the plain text links below use this single object.
- */
+// Replace the resume placeholder when the PDF is available.
 export const FOOTER_LINKS: readonly FooterLinkConfig[] = [
   {
     id: 'github',
@@ -28,17 +25,17 @@ export const FOOTER_LINKS: readonly FooterLinkConfig[] = [
     id: 'linkedin',
     label: 'LinkedIn',
     shape: 'triangle',
-    href: 'https://www.linkedin.com/in/your-username',
+    href: linkedinUrl,
     external: true,
-    ariaLabel: 'LinkedIn profile (placeholder link)',
+    ariaLabel: 'Dev Vardhan on LinkedIn',
   },
   {
     id: 'email',
     label: 'Email',
     shape: 'square',
-    href: 'mailto:hello@example.com',
+    href: `mailto:${publicEmail}`,
     external: false,
-    ariaLabel: 'Send email (placeholder address)',
+    ariaLabel: `Email Dev Vardhan at ${publicEmail}`,
   },
   {
     id: 'resume',

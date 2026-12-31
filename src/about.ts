@@ -1,5 +1,5 @@
 import './about.css';
-import { github, githubUrl, leetcode, leetcodeUrl } from './data/profiles';
+import { github, githubUrl, leetcode, leetcodeUrl, publicEmail } from './data/profiles';
 import {
   type GitHubActivity,
   type LeetCodeStats,
@@ -43,10 +43,6 @@ function buildProfileCard(): HTMLElement {
   const card = el('article', 'about-card about-card--profile');
   card.setAttribute('aria-label', 'Profile and education');
 
-  if (ABOUT_PROFILE.isSample) {
-    card.append(el('span', 'about-tape', 'Sample data'));
-  }
-
   const head = el('div', 'about-profile-head');
   const photo = el('img', 'about-photo');
   photo.src = '/assets/avatar_original.png';
@@ -55,9 +51,12 @@ function buildProfileCard(): HTMLElement {
   photo.decoding = 'async';
 
   const nameGroup = el('div', 'about-name-group');
+  const email = el('a', 'about-email', publicEmail);
+  email.href = `mailto:${publicEmail}`;
   nameGroup.append(
     el('h3', 'about-name', ABOUT_PROFILE.name),
-    el('p', 'about-role', `${ABOUT_PROFILE.role} · ${ABOUT_PROFILE.location}`)
+    el('p', 'about-role', `${ABOUT_PROFILE.role} · ${ABOUT_PROFILE.location}`),
+    email
   );
   head.append(photo, nameGroup);
 
