@@ -1,11 +1,11 @@
 .achievements {
   padding: clamp(32px, 6svh, 80px) 0 clamp(64px, 11svh, 150px);
-  background: linear-gradient(180deg, #a5daff 0%, #96d1ff 52%, #a5daff 100%);
+  background: var(--section-sky);
   color: #183c63;
 }
 
 .achievements h2 {
-  margin: 0 0 1.1em;
+  margin-bottom: 1em;
   text-align: center;
 }
 
@@ -246,7 +246,7 @@
 .certificate-view a { display: block; color: white; text-align: center; margin-top: 16px; }
 
 @media (max-width: 620px) {
-  .achievements h2 { width: 9em; max-width: 100%; margin-inline: auto; }
+  .achievements h2 { width: 9.5em; max-width: 100%; margin-inline: auto; }
   .achievements-viewport { --step: min(77vw, 310px); }
 }
 

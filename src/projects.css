@@ -5,7 +5,7 @@ html:has(.showcase-track) {
 
 .projects {
   position: relative;
-  background: linear-gradient(180deg, #a5daff 0%, #96d1ff 52%, #a5daff 100%);
+  background: #a5daff;
   color: #183c63;
   overflow-x: clip;
 }
@@ -31,6 +31,7 @@ html:has(.showcase-track) {
 }
 
 .showcase-stage {
+  background: var(--section-sky);
   position: sticky;
   top: max(0px, calc((100svh - var(--stage-height)) / 2));
   display: flex;
@@ -217,6 +218,10 @@ html:has(.showcase-track) {
 }
 
 .fan-card-art.is-phone {
+  background:
+    radial-gradient(circle, #ffffff90 1.45px, transparent 1.7px) center / 18px 18px,
+    radial-gradient(ellipse at 50% 120%, #fff9, transparent 79%),
+    var(--card-art-bg);
   display: grid;
   place-items: center;
 }

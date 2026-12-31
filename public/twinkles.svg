@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 600" fill="white">
+  <defs>
+    <path id="glow" d="M0-21Q3-3 17 0Q3 3 0 21Q-3 3-17 0Q-3-3 0-21"/>
+    <g id="pair">
+      <use href="#glow"/>
+      <use href="#glow" transform="translate(22 -19) scale(.44)" fill="#fff4af"/>
+    </g>
+  </defs>
+  <g opacity=".88">
+    <use href="#pair" x="138" y="113"/>
+    <use href="#pair" x="1335" y="379"/>
+    <use href="#glow" x="39" y="315"/>
+    <use href="#glow" x="1168" y="88"/>
+    <use href="#glow" x="274" y="503"/>
+    <circle cx="1253" cy="115" r="5"/><circle cx="208" cy="160" r="4"/>
+    <circle cx="79" cy="420" r="6"/><circle cx="1302" cy="507" r="5"/>
+  </g>
+  <g stroke="#fff" fill="none" stroke-linecap="round" stroke-width="3" stroke-dasharray="7 11" opacity=".55">
+    <path d="M-10 200C166 204 83 52 55 154S244 240 347 66"/>
+    <path d="M1450 475C1218 578 1239 411 1280 455S1232 579 1082 514"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 .wall {
   padding: clamp(36px, 4vw, 64px) 0 max(36px, env(safe-area-inset-bottom));
-  background: #a5daff;
+  background: var(--section-sky);
   text-align: center;
   color: #183c63;
 }
@@ -34,7 +34,7 @@
   height: clamp(250px, 40svh, 470px);
   position: relative;
   border-radius: 20px;
-  background: #fff;
+  background: radial-gradient(circle, #d9e6f4 1.1px, transparent 1.4px) center / 22px 22px, white;
   box-shadow: inset 1px 4px 9px #75503738, 0 2px white;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -127,7 +127,7 @@
 .wall-undo svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .wall-undo:disabled, .wall-palette:has(:disabled) { opacity: .6; }
 .wall-total { margin: 42px 0 6px; font: 550 24px/1.2 var(--font-ui); }
-.wall-note { margin: 0 auto; width: 90%; font-weight: 700; font-size: 14px; }
+.wall-note { margin: 0 auto; width: 90%; font-weight: 500; font-size: 14px; color: #325b80; }
 #keyboard-tip, .wall:has(.wall-board:focus-visible) #mark-instruction { display: none; }
 .wall:has(.wall-board:focus-visible) #keyboard-tip { display: block; }
 @media (max-width: 640px) {

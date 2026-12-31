@@ -46,15 +46,18 @@ function buildProfileCard(): HTMLElement {
   }
 
   const head = el('div', 'about-profile-head');
-  const monogram = el('div', 'about-monogram', ABOUT_PROFILE.initials);
-  monogram.setAttribute('aria-hidden', 'true');
+  const photo = el('img', 'about-photo');
+  photo.src = '/assets/avatar_original.png';
+  photo.alt = '';
+  photo.loading = 'lazy';
+  photo.decoding = 'async';
 
   const nameGroup = el('div', 'about-name-group');
   nameGroup.append(
     el('h3', 'about-name', ABOUT_PROFILE.name),
     el('p', 'about-role', `${ABOUT_PROFILE.role} · ${ABOUT_PROFILE.location}`)
   );
-  head.append(monogram, nameGroup);
+  head.append(photo, nameGroup);
 
   const bio = el('p', 'about-bio', ABOUT_PROFILE.bio);
 

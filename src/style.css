@@ -1,4 +1,8 @@
 :root {
+  --section-sky:
+    url('/twinkles.svg') center / min(100%, 1540px) auto no-repeat,
+    radial-gradient(ellipse 70% 50% at 50% 50%, #dbf4ffab, transparent),
+    linear-gradient(#a5daff, #89caff 45%, #93d1ff 72%, #a5daff);
   --font-ui: Fredoka, sans-serif;
   --ink: #2c2836;
   --ink-soft: rgba(44, 40, 54, 0.56);
@@ -230,16 +234,66 @@ body {
   font-family: var(--font-ui);
 }
 
+.about, .achievements, .skills, .wall, .clay-footer {
+  scroll-margin-top: max(54px, calc(env(safe-area-inset-top) + 44px));
+}
+
+/* A cut-paper title and a different little clay charm for each chapter. */
 h2 {
-  margin: 0;
-  font: 600 clamp(2.125rem, 4.65vw, 4.25rem)/1.1 var(--font-ui);
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding-inline: 1.18em .72em;
+  color: #194577;
+  font: 650 clamp(2.125rem, 4.65vw, 4.25rem)/1.1 var(--font-ui);
   letter-spacing: -.035em;
   text-wrap: balance;
+  -webkit-text-stroke: .125em #fffefa;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 .052em #b4dbfb) drop-shadow(0 .094em .075em #2a659032);
 }
 
 h2 span {
   display: inline-block;
   transform: rotate(-3deg);
+}
+
+#achievements-title { --charm: 20%; }
+#skills-title { --charm: 40%; }
+#projects-title { --charm: 60%; }
+#wall-title { --charm: 80%; }
+#footer-title { --charm: 100%; }
+
+h2::before, h2::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+
+h2::before {
+  left: -.16em;
+  width: 1.28em;
+  aspect-ratio: 1;
+  background: url('./keepsakes.svg') var(--charm, 0%) center / 600% auto no-repeat;
+  transform: translateY(-50%);
+}
+
+h2::after {
+  right: 0;
+  width: .57em;
+  height: .66em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46'%3E%3Cpath d='M6 18 14 4M16 27l19-7M17 38l12 4' fill='none' stroke='%23fffefa' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: translateY(-85%);
+}
+
+@media (max-width: 400px) {
+  h2 { font-size: clamp(1.7rem, 8.6vw, 2.125rem); }
+}
+
+@media (forced-colors: active) {
+  h2 { -webkit-text-stroke: 0; filter: none; }
 }
 
 .hero {

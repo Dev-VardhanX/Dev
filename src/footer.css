@@ -3,7 +3,10 @@
   position: relative;
   min-height: clamp(540px, 72svh, 690px);
   padding: clamp(36px, 5vw, 64px) 0 env(safe-area-inset-bottom);
-  background: linear-gradient(180deg, #a5daff 0%, #92d0ff 56%, #82c6ff 100%);
+  background:
+    url('./cloud-bank.svg') bottom center / max(680px, 65%) auto repeat-x,
+    url('/twinkles.svg') center / min(100%, 1540px) auto no-repeat,
+    linear-gradient(#a5daff, #92d0ff 56%, #82c6ff);
   color: #183c63;
   text-align: center;
   overflow-x: clip;
@@ -20,7 +23,7 @@
 
 
 .clay-footer-hint {
-  margin: 10px auto 0;
+  margin: 20px auto 0;
   font: 500 clamp(14px, 1.4vw, 17px)/1.35 var(--font-ui);
   color: rgba(24, 60, 99, 0.86);
 }
