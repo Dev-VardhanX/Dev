@@ -4,7 +4,7 @@ Based on the idea draft dated 31 December 2026.
 
 Dev Vardhan is an Android developer. The portfolio should feel like a playful trip through a blue sky. Visitors meet Dev Vardhan through an interactive portrait, scroll past clouds to explore his experience, skills and projects, then leave a colored dot on a shared whiteboard.
 
-**Current state** — The stretchy portrait, cursor-following eyes, hero, autonomous cloud transition (Phase 2), and achievements and experience marquee (Phase 3, using clearly labeled sample certificate records) are implemented. The short cloud break leads into the sample skills pinboard. A full-height cloud divider leads to two sample projects with interactive previews. The [shared mark wall](mark-wall.md) stores one active mark per browser cookie in SQLite.
+**Current state** — The stretchy portrait, cursor-following eyes, hero, autonomous cloud transition (Phase 2), and interactive certificate clothesline (Phase 3, using clearly labeled sample certificate records) are implemented. The short cloud break leads into the sample skills pinboard. A full-height cloud divider leads to two sample projects with interactive previews. The [shared mark wall](mark-wall.md) stores one active mark per browser cookie in SQLite.
 
 - [Build plan](build-plan.md) covers the implementation order and checks for each phase.
 - [Content and decisions](content.md) tracks what Dev Vardhan will supply and which ideas are provisional.
@@ -15,7 +15,7 @@ Dev Vardhan is an Android developer. The portfolio should feel like a playful tr
 | --- | --- |
 | Hero | A pink-clad portrait against sky blue, with a large “Portfolio” behind it. The eyes follow the cursor. Dragging stretches the portrait. A short introduction sits at bottom left. |
 | Clouds | Fluffy clouds drift continuously on their own across the bottom edge of the portrait, with rounded toy planes and birds passing smoothly below. |
-| Achievements and experience | A single row of hackathon and other certificate cards moves slowly from left to right in a continuous loop. About five cards fit across a desktop screen. |
+| Achievements and experience | Five sample certificates hang from a draggable rope. Select a sheet to enlarge it. Pull the knots to unhook the line, then use Reattach rope to restore it. |
 | Short cloud break | A brief return to the same sky, planes and birds. |
 | Skills | Three compact choices stay visible on the left. Selecting one changes the board on the right. |
 | Clouds | Another cluster of clouds leads into the work. |

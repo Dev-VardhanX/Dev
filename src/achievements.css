@@ -2,14 +2,9 @@
   position: relative;
   z-index: 4;
   overflow-x: clip;
-  padding: clamp(32px, 6svh, 80px) 0 clamp(104px, 15svh, 190px);
+  padding: clamp(32px, 6svh, 80px) 0 80px;
   background: var(--section-sky);
   color: #183c63;
-}
-
-/* When detached, let the rope and certificates fall freely across the whole page below the clay toys & nav pill */
-.achievements.is-rope-detached {
-  z-index: 14;
 }
 
 .achievements h2 {
@@ -40,13 +35,27 @@
   position: relative;
   touch-action: pan-y pinch-zoom;
   user-select: none;
-  padding: 47px 0 36px;
+  padding: calc(30px + var(--peg, 17px)) 0 36px;
 }
 
 /* When live physics is active, let the rope stretch upward and papers fall onto the clouds below */
 .achievements.has-paper-mesh .achievements-viewport {
   overflow: visible;
+  padding-bottom: calc(var(--drop, 100px) + 36px);
 }
+
+.has-paper-mesh .achievements-viewport::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -80px;
+  height: 174px;
+  background: url('./cloud-bank.svg') center top / 720px 144px repeat-x;
+  mask-image: linear-gradient(black 54%, transparent 83%);
+  opacity: 0;
+  transition: opacity .35s;
+  pointer-events: none;
+}
+.is-rope-detached .achievements-viewport::after { opacity: 1; }
 
 .achievements-viewport::before {
   content: '';
@@ -211,7 +220,7 @@
   position: relative;
   display: block;
   width: 100%;
-  transform-origin: 50% -17px;
+  transform-origin: 50% calc(-1 * var(--peg, 17px));
   transform: rotate(var(--angle));
   transition: transform .28s ease-out;
   pointer-events: auto;
@@ -229,7 +238,6 @@
 }
 
 .achievements.is-rope-detached .achievements-track button {
-  touch-action: none;
   cursor: var(--cursor-grab, grab);
 }
 
@@ -252,18 +260,18 @@
 }
 
 .achievements-track button::before {
-  top: -34px;
-  width: 14px;
-  height: 51px;
+  top: calc(-2 * var(--peg, 17px));
+  width: calc(.82 * var(--peg, 17px));
+  height: calc(3 * var(--peg, 17px));
   border-radius: 3px;
   background: linear-gradient(90deg,#e0a468,#ffdda1 21%,#f7be77 81%,#c4844b 83%);
   box-shadow: inset 0 2px #ffebbf, inset 0 -3px #bd7944, 2px 4px 4px #44290038;
 }
 
 .achievements-track button::after {
-  top: -12px;
-  width: 16px;
-  height: 6px;
+  top: calc(-.7 * var(--peg, 17px));
+  width: var(--peg, 17px);
+  height: calc(.35 * var(--peg, 17px));
   border-radius: 2px;
   background: repeating-linear-gradient(#727880,#eee 1px,#75777c 3px);
 }
@@ -370,7 +378,8 @@
 
 .achievements-viewport .rope-reattach {
   position: absolute;
-  top: 8px;
+  top: 100%;
+  white-space: nowrap;
   left: 50%;
   transform: translateX(-50%);
   z-index: 8;
@@ -401,22 +410,6 @@
   box-shadow: 0 1px #d7b26d;
 }
 
-.achievements.is-rope-detached .rope-reattach {
-  position: fixed;
-  top: auto;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 30;
-}
-
-.achievements.is-rope-detached .rope-reattach:hover {
-  transform: translateX(-50%) translateY(-1px);
-}
-
-.achievements.is-rope-detached .rope-reattach:active {
-  transform: translateX(-50%) translateY(3px);
-}
 .achievements-viewport .rope-reattach svg {
   width: 18px;
   stroke: currentColor;

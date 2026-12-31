@@ -19,8 +19,7 @@ const layouts: Array<'waves' | 'classic' | 'sun'> = [
 ];
 
 const restAngles = [-2.5, 2, -1.2, 2.4, -1.8, 1.5, 2.2];
-const PEG_PIVOT_Y = 30; // Rope centerline inside .achievements-viewport (matches button transform-origin: 50% -17px)
-const PEG_PIVOT_DIST = 17; // Distance from rope center (30px) to card top edge (47px)
+const PEG_PIVOT_Y = 30;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string> = {}): SVGElementTagNameMap[K] {
@@ -202,7 +201,6 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   const preview = dialog.querySelector('.preview-paper')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Subtle clay pill chip floating in the clear sky between empty hooks only when detached
   const reattachBtn = document.createElement('button');
   reattachBtn.type = 'button';
   reattachBtn.className = 'rope-reattach';
@@ -216,20 +214,14 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   let frame = 0;
   let last = 0;
   let ropeDragId: number | null = null;
-  let lastPointerClientX = 0;
-  let lastPointerClientY = 0;
   let certRopeDrag: { id: number; index: number; startX: number; startY: number; moved: boolean } | undefined;
   let draggedCert = false;
-  let wasDetached = false;
-  let hasFallenOffSite = false;
-  const EDGE_SCROLL_ZONE = 96;
 
   // Fixed rope arc fractions & resting X positions for each certificate (single-rope static row)
   const ropeTs = records.map(() => 0.5);
   const restCenterX = records.map(() => 0);
 
-  let padTop = 120;
-  let padBottom = 260;
+
   let vpWidth = viewport.clientWidth || window.innerWidth;
   let certW = 228;
   let certH = certW / 1.42;
@@ -269,6 +261,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     });
     button.addEventListener('pointerdown', e => {
       if (reduced.matches || !e.isPrimary || e.button !== 0) return;
+      if (!paperSim || certRopeDrag || ropeDragId !== null) return;
+      button.setPointerCapture(e.pointerId);
       draggedCert = false;
       // Dragging any peg or certificate (> 5px) pulls & stretches the elastic rope; tapping opens the preview!
       certRopeDrag = { id: e.pointerId, index, startX: e.clientX, startY: e.clientY, moved: false };
@@ -291,8 +285,9 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       paperSim = new PaperClothesline(viewport, records, certPalettes, restAngles);
       viewport.append(ropeDom.svg);
       section.classList.add('has-paper-mesh');
-      layoutRowAndBounds();
-    } catch {
+    } catch (error) {
+      console.warn('Using static certificates because WebGL could not start.', error);
+      paperSim?.dispose();
       paperSim = null;
       ropeDom.svg.remove();
       section.classList.remove('has-paper-mesh');
@@ -306,10 +301,9 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     section.classList.remove('has-paper-mesh');
     buttons.forEach(btn => { btn.style.transform = ''; });
   }
-  mountPaperSim();
 
   const anchors: PaperAnchor[] = records.map(() => ({
-    x: 0, y: 0, w: 0, h: 0, ropeAngle: 0, freeFactor: 0, visible: true, pegAngle: 0,
+    x: 0, y: 0, w: 0, h: 0, ropeAngle: 0, grounded: false, pegAngle: 0, pegLength: 17,
   }));
 
   function layoutRowAndBounds() {
@@ -328,73 +322,40 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     const groupLeft = (vpWidth - groupW) * 0.5;
     const gapFrac = vpWidth < 620 ? 0.06 : 0.09;
 
-    certW = Math.max(54, slotW * (1 - gapFrac));
+    certW = slotW * (1 - gapFrac);
     certH = certW / 1.42;
 
+    const pegLength = Math.min(17, Math.max(8, certW * .14));
+    viewport.style.setProperty('--peg', pegLength + 'px');
     viewport.style.setProperty('--step', `${slotW.toFixed(2)}px`);
     viewport.style.setProperty('--card-pad', `${(slotW * gapFrac * 0.5).toFixed(2)}px`);
 
     for (let i = 0; i < items.length; i++) {
       const cx = groupLeft + (i + 0.5) * slotW;
       restCenterX[i] = cx;
+      anchors[i].pegLength = pegLength;
       ropeTs[i] = Math.max(0.04, Math.min(0.96, (cx - leftHookX) / span));
       // Static flexbox/grid placement; items stay pinned in order with zero wrap motion
       items[i].style.transform = '';
     }
 
-    const vpRect = viewport.getBoundingClientRect();
-    const vpDocTop = vpRect.top + window.scrollY;
-
-    // No bottom floor — detached rope & cards fall freely right past the bottom edge of the website!
-    padTop = 120;
-    padBottom = 260;
-
-    const topCeiling = rope.isDetached ? -vpDocTop + 18 : PEG_PIVOT_Y - 68;
+    // Leave a full paper height below the lowest peg and room for the reset control.
+    const drop = Math.min(144, Math.max(88, certH * .8));
+    viewport.style.setProperty('--drop', drop + 'px');
     rope.setAttachmentWeights(ropeTs);
     rope.configure({
       leftHookX,
       leftHookY: PEG_PIVOT_Y,
       rightHookX,
       rightHookY: PEG_PIVOT_Y,
-      floorY: Infinity,
-      topY: topCeiling,
+      floorY: PEG_PIVOT_Y + drop,
+      topY: 6,
       minX: 18,
       maxX: Math.max(180, vpWidth - 18),
     });
 
-    if (!rope.isDetached) {
-      ropeDom.svg.style.position = '';
-      ropeDom.svg.style.left = '';
-      ropeDom.svg.style.width = '';
-      ropeDom.svg.style.top = `${-padTop}px`;
-      ropeDom.svg.style.height = `${vpRect.height + padTop + padBottom}px`;
-      ropeDom.svg.setAttribute('viewBox', `0 ${-padTop} ${vpWidth} ${vpRect.height + padTop + padBottom}`);
-    }
-    paperSim?.setStageBounds(padTop, padBottom, Infinity);
-  }
-
-  function syncFreefallOverlay() {
-    const isDet = rope.isDetached;
-    const vpRect = viewport.getBoundingClientRect();
-    const winW = window.innerWidth;
-    const winH = window.innerHeight;
-
-    if (isDet) {
-      const vpDocTop = vpRect.top + window.scrollY;
-      rope.floorY = Infinity;
-      rope.topY = -vpDocTop + 18;
-      paperSim?.setStageBounds(padTop, padBottom, Infinity);
-
-      ropeDom.svg.style.position = 'fixed';
-      ropeDom.svg.style.left = '0';
-      ropeDom.svg.style.top = '0';
-      ropeDom.svg.style.width = `${winW}px`;
-      ropeDom.svg.style.height = `${winH}px`;
-      ropeDom.svg.setAttribute('viewBox', `${-vpRect.left} ${-vpRect.top} ${winW} ${winH}`);
-      paperSim?.setFreefallView(true, vpRect.left, vpRect.top, winW, winH);
-    } else {
-      paperSim?.setFreefallView(false, 0, 0, winW, winH);
-    }
+    ropeDom.svg.setAttribute('preserveAspectRatio', 'none');
+    ropeDom.svg.setAttribute('viewBox', `0 0 ${vpWidth} ${viewport.clientHeight}`);
   }
 
   function clientToRope(clientX: number, clientY: number): { x: number; y: number } {
@@ -406,21 +367,6 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     const isDet = rope.isDetached;
     section.classList.toggle('is-rope-detached', isDet);
     reattachBtn.hidden = !isDet;
-    if (isDet && !wasDetached) {
-      wasDetached = true;
-      hasFallenOffSite = false;
-      syncFreefallOverlay();
-    } else if (!isDet && wasDetached) {
-      wasDetached = false;
-      hasFallenOffSite = false;
-      layoutRowAndBounds();
-      paperSim?.setFreefallView(false, 0, 0, window.innerWidth, window.innerHeight);
-      renderRopeDom();
-      syncAnchorsFromRope();
-      paperSim?.update(1 / 60, anchors);
-      applyPegTransforms();
-      paperSim?.kickAll(0, -300);
-    }
   }
 
   function renderRopeDom() {
@@ -460,46 +406,23 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   }
 
   function syncAnchorsFromRope() {
-    const isDet = rope.isDetached;
-    const freeFactor = rope.bothDetached ? 1 : isDet ? 0.78 : 0;
-
     for (let i = 0; i < buttons.length; i++) {
       rope.sampleAt(ropeTs[i], ropeSample);
-      const prevAngle = anchors[i].pegAngle || 0;
-      anchors[i].x = ropeSample.x - PEG_PIVOT_DIST * Math.sin(prevAngle);
-      anchors[i].y = ropeSample.y + PEG_PIVOT_DIST * Math.cos(prevAngle);
+      anchors[i].x = ropeSample.x;
+      anchors[i].y = ropeSample.y;
       anchors[i].w = certW;
       anchors[i].h = certH;
       anchors[i].ropeAngle = ropeSample.angle;
-      anchors[i].freeFactor = freeFactor;
-      anchors[i].visible = true;
+      anchors[i].grounded = ropeSample.y >= rope.floorY - 1;
     }
   }
 
   function applyPegTransforms() {
     for (let i = 0; i < buttons.length; i++) {
-      rope.sampleAt(ropeTs[i], ropeSample);
-      const dx = ropeSample.x - restCenterX[i];
-      const dy = ropeSample.y - PEG_PIVOT_Y;
+      const dx = anchors[i].x - restCenterX[i];
+      const dy = anchors[i].y - PEG_PIVOT_Y;
       const deg = ((anchors[i].pegAngle || 0) * 180) / Math.PI;
       buttons[i].style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${deg.toFixed(2)}deg)`;
-    }
-  }
-
-  function applyEdgeAutoScroll() {
-    const activeDrag = ropeDragId !== null || Boolean(certRopeDrag?.moved);
-    if (!activeDrag || !rope.isDetached) return;
-    const vh = window.innerHeight;
-    let dy = 0;
-    if (lastPointerClientY < EDGE_SCROLL_ZONE) {
-      dy = -((EDGE_SCROLL_ZONE - lastPointerClientY) / EDGE_SCROLL_ZONE) * 18;
-    } else if (lastPointerClientY > vh - EDGE_SCROLL_ZONE) {
-      dy = ((lastPointerClientY - (vh - EDGE_SCROLL_ZONE)) / EDGE_SCROLL_ZONE) * 18;
-    }
-    if (Math.abs(dy) > 0.5) {
-      window.scrollBy(0, dy);
-      const p = clientToRope(lastPointerClientX, lastPointerClientY);
-      rope.moveDrag(p.x, p.y);
     }
   }
 
@@ -509,24 +432,11 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     last = now;
 
     if (paperSim) {
-      applyEdgeAutoScroll();
       rope.step(dtSec);
-      onDetachStateChanged();
-      if (rope.isDetached) syncFreefallOverlay();
       renderRopeDom();
       syncAnchorsFromRope();
       paperSim.update(dtSec, anchors);
       applyPegTransforms();
-
-      // Once both ends fall completely past the bottom of the website, pause rAF cleanly until reattached
-      const vpRect = viewport.getBoundingClientRect();
-      const docH = Math.max(document.documentElement.scrollHeight, window.innerHeight);
-      const offSiteLimitY = docH - (vpRect.top + window.scrollY) + 460;
-      if (rope.bothDetached && !rope.isDragging && rope.hasFallenOut(offSiteLimitY)) {
-        hasFallenOffSite = true;
-        frame = 0;
-        return;
-      }
 
       frame = requestAnimationFrame(tick);
       return;
@@ -537,7 +447,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   function sync() {
     cancelAnimationFrame(frame);
     frame = 0;
-    const active = visible || (rope.isDetached && !hasFallenOffSite) || ropeDragId !== null || Boolean(certRopeDrag);
+    const active = visible || ropeDragId !== null || Boolean(certRopeDrag);
     const needsLoop = active && !reduced.matches && !dialog.open && Boolean(paperSim);
     if (needsLoop) {
       last = performance.now();
@@ -546,13 +456,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   }
 
   reattachBtn.onclick = () => {
-    const vpRect = viewport.getBoundingClientRect();
-    const offscreen = vpRect.bottom < 40 || vpRect.top > window.innerHeight - 40;
     rope.reattachBoth();
     onDetachStateChanged();
-    if (offscreen) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
     sync();
   };
 
@@ -561,10 +466,11 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   dialog.onclose = sync;
 
   function beginRopeDrag(e: PointerEvent, explicitEnd?: RopeEnd) {
-    if (reduced.matches || !e.isPrimary || e.button !== 0 || !paperSim) return;
+    if (reduced.matches || !e.isPrimary || e.button !== 0 || !paperSim || certRopeDrag || ropeDragId !== null) return;
     e.stopPropagation();
     e.preventDefault();
     const p = clientToRope(e.clientX, e.clientY);
+    ropeDom.svg.setPointerCapture(e.pointerId);
     ropeDragId = e.pointerId;
     rope.startDrag(p.x, p.y, explicitEnd);
     ropeDom.svg.classList.add('is-dragging-rope');
@@ -597,7 +503,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   });
 
   viewport.onpointerenter = e => {
-    paperSim?.setPointer(e.clientX, e.clientY, 1 / 60);
+    paperSim?.setPointer(e.clientX, e.clientY);
     sync();
   };
   viewport.onpointerleave = () => {
@@ -606,10 +512,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   };
 
   window.addEventListener('pointermove', e => {
-    lastPointerClientX = e.clientX;
-    lastPointerClientY = e.clientY;
-    if (visible || rope.isDetached || ropeDragId !== null || certRopeDrag) {
-      paperSim?.setPointer(e.clientX, e.clientY, 1 / 60);
+    if (!dialog.open && (visible || ropeDragId !== null || certRopeDrag)) {
+      paperSim?.setPointer(e.clientX, e.clientY);
     }
 
     if (ropeDragId === e.pointerId) {
@@ -624,7 +528,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       if (!certRopeDrag.moved && dist >= 5) {
         certRopeDrag.moved = true;
         draggedCert = true;
-        const p = clientToRope(e.clientX, e.clientY);
+        const p = clientToRope(certRopeDrag.startX, certRopeDrag.startY);
         rope.startDragAtT(ropeTs[certRopeDrag.index], p.x, p.y);
         ropeDom.svg.classList.add('is-dragging-rope');
         section.classList.add('is-dragging-rope');
@@ -637,29 +541,23 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     }
   });
 
-  function release(e: PointerEvent) {
-    if (ropeDragId === e.pointerId) {
-      ropeDragId = null;
-      rope.endDrag();
-      ropeDom.svg.classList.remove('is-dragging-rope');
-      section.classList.remove('is-dragging-rope');
-      onDetachStateChanged();
-      sync();
-    }
-    if (certRopeDrag?.id === e.pointerId) {
-      if (certRopeDrag.moved) {
-        rope.endDrag();
-        ropeDom.svg.classList.remove('is-dragging-rope');
-        section.classList.remove('is-dragging-rope');
-        onDetachStateChanged();
-      }
-      certRopeDrag = undefined;
-      sync();
-    }
+  function release(e?: PointerEvent) {
+    if (e && ropeDragId !== e.pointerId && certRopeDrag?.id !== e.pointerId) return;
+    ropeDragId = null;
+    certRopeDrag = undefined;
+    rope.endDrag();
+    ropeDom.svg.classList.remove('is-dragging-rope');
+    section.classList.remove('is-dragging-rope');
+    if (!e || e.pointerType !== 'mouse') paperSim?.clearPointer();
+    onDetachStateChanged();
+    sync();
   }
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
+  viewport.addEventListener('lostpointercapture', release);
+  window.addEventListener('blur', () => release());
 
+  mountPaperSim();
   layoutRowAndBounds();
 
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(viewport);
@@ -677,11 +575,13 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   reduced.onchange = () => {
     viewport.scrollLeft = 0;
     if (reduced.matches) {
+      release();
       rope.reattachBoth();
       onDetachStateChanged();
       unmountPaperSim();
     } else {
       mountPaperSim();
+      layoutRowAndBounds();
       paperSim?.resize();
     }
     sync();

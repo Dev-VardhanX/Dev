@@ -39,12 +39,13 @@ The desktop hero uses the existing portrait with a sky-blue background, a rounde
 
 ## Phase 3 — Achievements and experience · complete
 
-Seven fictional [sample certificates](../src/data/achievements.ts) hang from a line with wooden clips. Each has a visible Sample label. The [gallery](../src/achievements.ts) and [styles](../src/achievements.css) keep about five certificates visible on desktop.
+Five fictional [sample certificates](../src/data/achievements.ts) hang from a line with wooden clips. Each has a visible Sample label. The [gallery](../src/achievements.ts) and [styles](../src/achievements.css) keep about five certificates visible on desktop.
 
-- Cards move right at 22 pixels per second and wrap offscreen. Each certificate has one keyboard stop.
-- Hover or focus to pause, drag to browse, or use the previous, pause and next buttons. Select a certificate to enlarge it. Escape closes the preview.
+- Pull a sheet or the line to stretch the [rope](../src/ropeSim.ts). Only dragging a knot can detach it. The line settles in the section, with room below the pegs for the full sheets. Drag a knot back to its hook, select an empty hook or use Reattach rope.
+- The [paper mesh](../src/paperSim.ts) swings about the clip and bends along strips of fixed length. Select a certificate to enlarge it. Escape closes the preview.
 - Reduced motion uses native horizontal scrolling with snap points.
-- The production build passed. Browser checks covered desktop and phone layouts, rightward motion, manual wrapping, pause and resume, drag and the preview.
+- Run `npm test` to check settling, reattachment, drag offsets and refresh rate independence.
+
 - Replace sample records with approved certificate images, results, dates and optional links. Separate experience entries are still undecided.
 
 ## Phase 4 — Short cloud break · complete

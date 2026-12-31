@@ -22,7 +22,7 @@ export interface RopeConfig {
   leftHookY: number;
   rightHookX: number;
   rightHookY: number;
-  floorY: number; // Use Infinity for endless free-fall off the website
+  floorY: number;
   topY: number;
   minX?: number;
   maxX?: number;
@@ -30,18 +30,11 @@ export interface RopeConfig {
 
 const NODE_COUNT = 30; // 0 = left knot, 29 = right knot (finer curve for silky whip waves)
 const LAST = NODE_COUNT - 1;
-const SUBSTEPS = 4;
-const CONSTRAINT_ITERS = 16;
+const STEP = 1 / 240;
+const CONSTRAINT_ITERS = 12;
 
-/**
- * Weighted Verlet clothesline rope with:
- * - Real per-node mass loading at certificate peg locations (authentic festoon sag & traveling waves)
- * - Soft 2-hop curvature constraints for graceful silky bends during whips and falls
- * - Perpendicular aerodynamic segment drag + traveling crosswind gusts
- * - Elastic stretch & recoil snap when detaching either end
- * - Endless free-fall right out the bottom of the website when both ends detach
- * - Graceful respawn drop-in when reattaching from far below
- */
+// Weighted Verlet chain. The lower stop is the height of a peg when its
+// suspended sheet touches the cloud bank, not the bottom of the document.
 export class RopeSimulation {
   public readonly nodes: RopeNode[] = [];
   public readonly nodeCount = NODE_COUNT;
@@ -50,7 +43,7 @@ export class RopeSimulation {
   public leftHookY = 30;
   public rightHookX = 1200;
   public rightHookY = 30;
-  public floorY = Infinity;
+  public floorY = 150;
   public topY = -120;
   public minX = 16;
   public maxX = 1400;
@@ -67,11 +60,9 @@ export class RopeSimulation {
   private dragIndex = -1;
   private dragTargetX = 0;
   private dragTargetY = 0;
-  private dragStartX = 0;
-  private dragStartY = 0;
-  private isDraggingEnd: RopeEnd | null = null;
-  private snapDetachCooldown = 0;
-
+  private grabOffsetX = 0;
+  private grabOffsetY = 0;
+  private accumulator = 0;
   private snapLeftFlash = 0;
   private snapRightFlash = 0;
 
@@ -100,13 +91,13 @@ export class RopeSimulation {
   public get nearLeftHook(): boolean {
     if (this.leftAttached) return false;
     const n = this.nodes[0];
-    return Math.hypot(n.x - this.leftHookX, n.y - this.leftHookY) < 82;
+    return Math.hypot(n.x - this.leftHookX, n.y - this.leftHookY) < 36;
   }
 
   public get nearRightHook(): boolean {
     if (this.rightAttached) return false;
     const n = this.nodes[LAST];
-    return Math.hypot(n.x - this.rightHookX, n.y - this.rightHookY) < 82;
+    return Math.hypot(n.x - this.rightHookX, n.y - this.rightHookY) < 36;
   }
 
   public get leftPulse(): number {
@@ -149,18 +140,17 @@ export class RopeSimulation {
     this.leftHookY = cfg.leftHookY;
     this.rightHookX = cfg.rightHookX;
     this.rightHookY = cfg.rightHookY;
-    this.floorY = cfg.floorY;
+    this.floorY = Number.isFinite(cfg.floorY) ? cfg.floorY : cfg.leftHookY + 120;
     this.topY = cfg.topY;
     this.minX = cfg.minX ?? Math.max(0, cfg.leftHookX - 24);
     this.maxX = cfg.maxX ?? cfg.rightHookX + 24;
 
     const newSpan = Math.max(120, this.rightHookX - this.leftHookX);
     this.restSpan = newSpan;
-    // Slight natural slack (~0.45%) creates lush organic festoon arcs between weighted pegs
-    this.segLen = (newSpan * 1.0045) / LAST;
+    this.segLen = (newSpan * 1.001) / LAST;
 
     if (!this.initialized) {
-      this.resetNodes(0, 0);
+      this.resetNodes();
       this.initialized = true;
       return;
     }
@@ -193,7 +183,7 @@ export class RopeSimulation {
     n.py = y;
   }
 
-  private resetNodes(dropOffsetY: number, dropVelY: number): void {
+  private resetNodes(): void {
     for (let i = 0; i < NODE_COUNT; i++) {
       const t = i / LAST;
       const x = this.leftHookX + (this.rightHookX - this.leftHookX) * t;
@@ -204,441 +194,204 @@ export class RopeSimulation {
         const d = t - ct;
         scallop += Math.exp(-(d * d) / 0.008) * 1.1;
       }
-      const y = this.leftHookY + baseSag + scallop + dropOffsetY * Math.sin(t * Math.PI);
+      const y = this.leftHookY + baseSag + scallop;
       const n = this.nodes[i];
       n.x = x;
       n.y = y;
       n.px = x;
-      n.py = y - dropVelY * Math.sin(t * Math.PI);
+      n.py = y;
     }
     this.pinNode(0, this.leftHookX, this.leftHookY);
     this.pinNode(LAST, this.rightHookX, this.rightHookY);
   }
 
-  public getAverageY(): number {
-    let sum = 0;
-    for (let i = 0; i < NODE_COUNT; i++) sum += this.nodes[i].y;
-    return sum / NODE_COUNT;
+  private grab(index: number, x: number, y: number) {
+    this.dragIndex = index;
+    const node = this.nodes[index];
+    this.grabOffsetX = node.x - x;
+    this.grabOffsetY = node.y - y;
+    this.dragTargetX = node.x;
+    this.dragTargetY = node.y;
   }
 
-  public hasFallenOut(limitY: number): boolean {
-    if (!this.bothDetached) return false;
-    for (let i = 0; i < NODE_COUNT; i++) {
-      if (this.nodes[i].y < limitY) return false;
+  public startDrag(x: number, y: number, end?: RopeEnd): void {
+    if (end) {
+      this.grab(end === 'left' ? 0 : LAST, x, y);
+      return;
     }
-    return true;
-  }
-
-  public startDrag(x: number, y: number, explicitEnd?: RopeEnd): number {
-    if (explicitEnd === 'left') {
-      this.dragIndex = 0;
-      this.isDraggingEnd = 'left';
-    } else if (explicitEnd === 'right') {
-      this.dragIndex = LAST;
-      this.isDraggingEnd = 'right';
-    } else {
-      let bestIdx = 0;
-      let bestD = Infinity;
-      for (let i = 0; i < NODE_COUNT; i++) {
-        const d = Math.hypot(this.nodes[i].x - x, this.nodes[i].y - y);
-        if (d < bestD) {
-          bestD = d;
-          bestIdx = i;
-        }
-      }
-      this.dragIndex = bestIdx;
-      this.isDraggingEnd = bestIdx === 0 ? 'left' : bestIdx === LAST ? 'right' : null;
+    // Only the knots can unhook the line.
+    let nearest = 1;
+    let distance = Infinity;
+    for (let i = 1; i < LAST; i++) {
+      const n = this.nodes[i];
+      const d = Math.hypot(n.x - x, n.y - y);
+      if (d < distance) { nearest = i; distance = d; }
     }
-
-    this.dragTargetX = x;
-    this.dragTargetY = y;
-    this.dragStartX = x;
-    this.dragStartY = y;
-    return this.dragIndex;
+    this.grab(nearest, x, y);
   }
 
   public startDragAtT(t: number, x: number, y: number): void {
-    const clamped = Math.max(0.05, Math.min(0.95, t));
-    this.dragIndex = Math.round(clamped * LAST);
-    this.isDraggingEnd = null;
-    this.dragTargetX = x;
-    this.dragTargetY = y;
-    this.dragStartX = x;
-    this.dragStartY = y;
+    this.grab(Math.max(1, Math.min(LAST - 1, Math.round(t * LAST))), x, y);
   }
 
   public moveDrag(x: number, y: number): void {
-    if (this.dragIndex < 0) return;
-    const maxY = Number.isFinite(this.floorY) ? this.floorY : y;
-    this.dragTargetX = Math.max(this.minX, Math.min(this.maxX, x));
-    this.dragTargetY = Math.max(this.topY, Math.min(maxY, y));
-
-    if (this.snapDetachCooldown > 0) return;
-
-    // Pulling a knotted end off its hook pops it cleanly free!
-    if (this.isDraggingEnd === 'left' && this.leftAttached) {
-      const dist = Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY);
-      if (dist > 28) {
-        this.detach('left', (this.dragTargetX - this.leftHookX) * 0.16, 4.5);
-      }
-    } else if (this.isDraggingEnd === 'right' && this.rightAttached) {
-      const dist = Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY);
-      if (dist > 28) {
-        this.detach('right', (this.dragTargetX - this.rightHookX) * 0.16, 4.5);
-      }
+    const i = this.dragIndex;
+    if (i < 0) return;
+    this.dragTargetX = Math.max(this.minX, Math.min(this.maxX, x + this.grabOffsetX));
+    this.dragTargetY = Math.max(this.topY, Math.min(this.floorY, y + this.grabOffsetY));
+    if (i === 0 && this.leftAttached &&
+        Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) > 26) {
+      this.leftAttached = false;
+      this.leftHookPulse = 1;
     }
-
-    // Hard tug near an end (or extreme yank on the rope middle) snaps an end loose!
-    if (!this.isDraggingEnd) {
-      const pullFromStart = Math.hypot(this.dragTargetX - this.dragStartX, this.dragTargetY - this.dragStartY);
-      if (this.leftAttached) {
-        const nearEndPull =
-          this.dragIndex <= 3 &&
-          Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) > 74;
-        const extremeYank =
-          pullFromStart > 280 &&
-          this.dragIndex <= 11 &&
-          Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) > this.restSpan * 0.42;
-        if (nearEndPull || extremeYank) this.detach('left', 4.2, 6);
-      }
-      if (this.rightAttached) {
-        const nearEndPull =
-          this.dragIndex >= LAST - 3 &&
-          Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) > 74;
-        const extremeYank =
-          pullFromStart > 280 &&
-          this.dragIndex >= LAST - 11 &&
-          Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) > this.restSpan * 0.42;
-        if (nearEndPull || extremeYank) this.detach('right', -4.2, 6);
-      }
-    }
-
-    // Instant magnetic snap if dragging a detached knot right back onto its hook
-    if (this.isDraggingEnd === 'left' && !this.leftAttached) {
-      const dist = Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY);
-      if (dist < 26 && Math.hypot(this.dragTargetX - this.dragStartX, this.dragTargetY - this.dragStartY) > 36) {
-        this.reattach('left');
-        this.dragIndex = -1;
-        this.isDraggingEnd = null;
-      }
-    } else if (this.isDraggingEnd === 'right' && !this.rightAttached) {
-      const dist = Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY);
-      if (dist < 26 && Math.hypot(this.dragTargetX - this.dragStartX, this.dragTargetY - this.dragStartY) > 36) {
-        this.reattach('right');
-        this.dragIndex = -1;
-        this.isDraggingEnd = null;
-      }
+    if (i === LAST && this.rightAttached &&
+        Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) > 26) {
+      this.rightAttached = false;
+      this.rightHookPulse = 1;
     }
   }
 
   public endDrag(): void {
-    if (this.dragIndex < 0) return;
-
-    if (!this.leftAttached && this.dragIndex <= 4) {
-      const n = this.nodes[0];
-      if (
-        Math.hypot(n.x - this.leftHookX, n.y - this.leftHookY) < 92 ||
-        Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) < 82
-      ) {
-        this.reattach('left');
-      }
-    }
-    if (!this.rightAttached && this.dragIndex >= LAST - 4) {
-      const n = this.nodes[LAST];
-      if (
-        Math.hypot(n.x - this.rightHookX, n.y - this.rightHookY) < 92 ||
-        Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) < 82
-      ) {
-        this.reattach('right');
-      }
-    }
-
+    const i = this.dragIndex;
     this.dragIndex = -1;
-    this.isDraggingEnd = null;
-  }
-
-  public detach(end: RopeEnd, impulseX = 0, impulseY = 5): void {
-    if (end === 'left' && this.leftAttached) {
-      this.leftAttached = false;
-      this.leftHookPulse = 1;
-      const n = this.nodes[0];
-      // Real taut-cord recoil whip slightly inward & downward along the rope!
-      const whipX = impulseX || 2.8;
-      n.px = n.x - whipX;
-      n.py = n.y - impulseY;
-      for (let i = 1; i <= 6; i++) {
-        const w = 1 - i / 7;
-        this.nodes[i].px -= whipX * 0.42 * w;
-        this.nodes[i].py -= impulseY * 0.55 * w;
-      }
-      this.snapDetachCooldown = 0.24;
-    } else if (end === 'right' && this.rightAttached) {
-      this.rightAttached = false;
-      this.rightHookPulse = 1;
-      const n = this.nodes[LAST];
-      const whipX = impulseX || -2.8;
-      n.px = n.x - whipX;
-      n.py = n.y - impulseY;
-      for (let i = LAST - 1; i >= LAST - 6; i--) {
-        const w = 1 - (LAST - i) / 7;
-        this.nodes[i].px -= whipX * 0.42 * w;
-        this.nodes[i].py -= impulseY * 0.55 * w;
-      }
-      this.snapDetachCooldown = 0.24;
+    if (i === 0 && !this.leftAttached &&
+        Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) < 36) {
+      this.reattach('left');
+    }
+    if (i === LAST && !this.rightAttached &&
+        Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) < 36) {
+      this.reattach('right');
     }
   }
 
   public reattach(end: RopeEnd): void {
-    const farBelow = this.getAverageY() - this.leftHookY > 560;
     if (end === 'left') {
       this.leftAttached = true;
       this.snapLeftFlash = 1;
+      this.pinNode(0, this.leftHookX, this.leftHookY);
     } else {
       this.rightAttached = true;
       this.snapRightFlash = 1;
+      this.pinNode(LAST, this.rightHookX, this.rightHookY);
     }
-
-    if (farBelow && this.leftAttached && this.rightAttached) {
-      this.resetNodes(-18, 2.2);
-    } else {
-      if (end === 'left') this.pinNode(0, this.leftHookX, this.leftHookY);
-      else this.pinNode(LAST, this.rightHookX, this.rightHookY);
-      for (let i = 1; i < LAST; i++) {
-        const t = i / LAST;
-        this.nodes[i].py += Math.sin(t * Math.PI) * 3.8;
-      }
-    }
-    this.snapDetachCooldown = 0.22;
   }
 
   public reattachBoth(): void {
-    const farBelow = this.getAverageY() - this.leftHookY > 420;
-    this.leftAttached = true;
-    this.rightAttached = true;
-    this.snapLeftFlash = 1;
-    this.snapRightFlash = 1;
-    if (farBelow) {
-      // Smooth elastic drop-in onto hooks instead of an explosive 8000px yank!
-      this.resetNodes(-20, 2.6);
-    } else {
-      this.pinNode(0, this.leftHookX, this.leftHookY);
-      this.pinNode(LAST, this.rightHookX, this.rightHookY);
-      for (let i = 1; i < LAST; i++) {
-        const t = i / LAST;
-        this.nodes[i].py += Math.sin(t * Math.PI) * 4.5;
-      }
-    }
-    this.snapDetachCooldown = 0.22;
+    this.dragIndex = -1;
+    this.reattach('left');
+    this.reattach('right');
   }
 
-  public step(rawDt: number): void {
-    const dt = Math.min(Math.max(rawDt, 0.004), 0.032);
-    this.time += dt;
-    this.snapDetachCooldown = Math.max(0, this.snapDetachCooldown - dt);
-    this.leftHookPulse = Math.max(0, this.leftHookPulse - dt * 2.8);
-    this.rightHookPulse = Math.max(0, this.rightHookPulse - dt * 2.8);
-    this.snapLeftFlash = Math.max(0, this.snapLeftFlash - dt * 2.6);
-    this.snapRightFlash = Math.max(0, this.snapRightFlash - dt * 2.6);
+  public step(dt: number): void {
+    // Verlet velocities are distances per step. Never vary the step with frame rate.
+    this.accumulator += Math.max(0, Math.min(dt, .075));
+    while (this.accumulator + 1e-10 >= STEP) {
+      this.integrate();
+      this.accumulator -= STEP;
+    }
+  }
 
-    const h = dt / SUBSTEPS;
-    const h2 = h * h;
+  private fixed(i: number) {
+    return (i === 0 && this.leftAttached) || (i === LAST && this.rightAttached) || i === this.dragIndex;
+  }
 
-    // Realistic gravity & air damping so falling rope feels silky, weighty, and breezes smoothly off-site
-    const gravity = this.bothDetached ? 2550 : this.isDetached ? 2450 : 620;
-    const airDamping = this.bothDetached ? 0.9945 : this.isDetached ? 0.9925 : 0.985;
-    const stiffness = this.isDetached ? 0.96 : 0.78;
-    const bendStiff = this.isDetached ? 0.14 : 0.08;
-    const hasFloor = Number.isFinite(this.floorY);
-
-    for (let s = 0; s < SUBSTEPS; s++) {
-      for (let i = 0; i < NODE_COUNT; i++) {
-        if ((i === 0 && this.leftAttached) || (i === LAST && this.rightAttached)) continue;
-        if (i === this.dragIndex) continue;
-
-        const n = this.nodes[i];
-        let vx = (n.x - n.px) * airDamping;
-        let vy = (n.y - n.py) * airDamping;
-
-        // Real perpendicular air drag along the rope tangent slows sideways whipping organically!
-        const prev = this.nodes[Math.max(0, i - 1)];
-        const next = this.nodes[Math.min(LAST, i + 1)];
-        const tx = next.x - prev.x;
-        const ty = next.y - prev.y;
-        const tLen = Math.hypot(tx, ty);
-        if (tLen > 1e-4 && this.isDetached) {
-          const nx = -ty / tLen;
-          const ny = tx / tLen;
-          const vDotN = vx * nx + vy * ny;
-          // Light broadside air resistance mimics paper drag without stalling the fall
-          const normalDrag = Math.min(0.055, Math.abs(vDotN) * 0.0042);
-          vx -= nx * vDotN * normalDrag;
-          vy -= ny * vDotN * normalDrag;
-        }
-
-        n.px = n.x;
-        n.py = n.y;
-
-        // Traveling outdoor wind gust sweeping across the falling ribbon so it tumbles in organic waves!
+  private integrate(): void {
+    this.time += STEP;
+    this.leftHookPulse = Math.max(0, this.leftHookPulse - STEP * 2.8);
+    this.rightHookPulse = Math.max(0, this.rightHookPulse - STEP * 2.8);
+    this.snapLeftFlash = Math.max(0, this.snapLeftFlash - STEP * 2.6);
+    this.snapRightFlash = Math.max(0, this.snapRightFlash - STEP * 2.6);
+    const gravity = this.isDetached ? 1450 : 480;
+    for (let i = 0; i <= LAST; i++) {
+      if ((i === 0 && this.leftAttached) || (i === LAST && this.rightAttached)) continue;
+      const n = this.nodes[i];
+      const vx = (n.x - n.px) * .977;
+      const vy = (n.y - n.py) * .981;
+      n.px = n.x;
+      n.py = n.y;
+      if (i === this.dragIndex) {
+        const dx = this.dragTargetX - n.x;
+        const dy = this.dragTargetY - n.y;
+        const k = Math.min(.23, 6 / Math.max(1, Math.hypot(dx, dy)));
+        n.x += dx * k;
+        n.y += dy * k;
+      } else {
+        const wind = this.isDetached ? 0 : 26 * Math.sin(this.time * 1.7 + i * .17);
         const t = i / LAST;
-        const breezeScale = this.bothDetached ? 360 : this.isDetached ? 160 : 22;
-        const gustWave = Math.sin(this.time * 1.65 + t * 5.8) + 0.45 * Math.cos(this.time * 2.9 - t * 3.4);
-        const breezeX = gustWave * breezeScale;
-        const breezeY = Math.cos(this.time * 2.1 + t * 4.5) * breezeScale * 0.25;
-        // Slight differential end tumble keeps both-ends free-fall spread wide like a floating streamer!
-        const tumbleBias = this.bothDetached ? (t - 0.5) * Math.sin(this.time * 1.2) * 340 : 0;
+        const sag = Math.sin(Math.PI * t) * Math.min(24, this.restSpan * .02);
+        const tension = this.isDetached ? 0 : (this.leftHookY + sag - n.y) * 95;
+        n.x += vx + (this.leftHookX + this.restSpan * t - n.x) * 38 * STEP * STEP;
+        n.y += vy + (gravity + wind + tension) * STEP * STEP;
+      }
+    }
 
-        n.x += vx + (breezeX + tumbleBias) * h2 * (0.65 + 0.35 * n.invMass);
-        n.y += vy + (gravity + breezeY) * h2 * (0.85 + 0.15 * n.invMass);
+    for (let pass = 0; pass < CONSTRAINT_ITERS; pass++) {
+      // Alternate directions so tension travels equally well from either knot.
+      for (let j = 0; j < LAST; j++) {
+        const i = pass % 2 ? LAST - j - 1 : j;
+        const a = this.nodes[i], b = this.nodes[i + 1];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const length = Math.hypot(dx, dy);
+        const wa = this.fixed(i) ? 0 : a.invMass;
+        const wb = this.fixed(i + 1) ? 0 : b.invMass;
+        if (wa + wb === 0 || length < 1e-6) continue;
+        if (this.isDetached && length < this.segLen) continue;
+        const correction = .86 * (length - this.segLen) / (length * (wa + wb));
+        a.x += dx * correction * wa;
+        a.y += dy * correction * wa;
+        b.x -= dx * correction * wb;
+        b.y -= dy * correction * wb;
       }
 
-      // Smooth spring-coupled drag follow feels super tactile and never breaks constraints
-      if (this.dragIndex >= 0) {
-        const d = this.nodes[this.dragIndex];
-        const lerp = 0.62;
-        d.x += (this.dragTargetX - d.x) * lerp;
-        d.y += (this.dragTargetY - d.y) * lerp;
-        d.px = d.x - (this.dragTargetX - d.x) * 0.14;
-        d.py = d.y - (this.dragTargetY - d.y) * 0.14;
+      for (let i = 0; i <= LAST; i++) {
+        const n = this.nodes[i];
+        // Bound side travel so a loose line stays within the section.
+        const restX = this.leftHookX + i / LAST * this.restSpan;
+        const travel = this.segLen * 1.45;
+        n.x = Math.max(this.minX, restX - travel, Math.min(this.maxX, restX + travel, n.x));
+        n.y = Math.max(this.topY, Math.min(this.floorY, n.y));
       }
+    }
 
-      // Gentle upward elastic restoring force when both ends are attached & released
-      if (!this.isDetached && this.dragIndex < 0) {
-        for (let i = 1; i < LAST; i++) {
-          const t = i / LAST;
-          const restY = this.leftHookY + Math.sin(t * Math.PI) * Math.min(9, this.restSpan * 0.007) * (this.nodes[i].mass * 0.72);
-          const n = this.nodes[i];
-          n.y += (restY - n.y) * 0.008;
-        }
-      }
-
-      const maxStretchSeg = this.segLen * (this.isDetached ? 1.15 : 2.15);
-      const restBend = this.segLen * 1.96;
-
-      for (let it = 0; it < CONSTRAINT_ITERS; it++) {
-        if (this.leftAttached) this.pinNode(0, this.leftHookX, this.leftHookY);
-        if (this.rightAttached) this.pinNode(LAST, this.rightHookX, this.rightHookY);
-
-        // 1. Primary mass-weighted structural cord constraints
-        for (let i = 0; i < LAST; i++) {
-          const a = this.nodes[i];
-          const b = this.nodes[i + 1];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 1e-5) continue;
-          if (this.isDetached && dist < this.segLen) continue;
-
-          const effectiveStiff = dist > maxStretchSeg ? 0.96 : stiffness;
-          const err = ((dist - this.segLen) / dist) * effectiveStiff;
-
-          const pinA = (i === 0 && this.leftAttached) || i === this.dragIndex;
-          const pinB = (i + 1 === LAST && this.rightAttached) || i + 1 === this.dragIndex;
-          if (pinA && pinB) continue;
-          if (pinA) {
-            b.x -= dx * err;
-            b.y -= dy * err;
-          } else if (pinB) {
-            a.x += dx * err;
-            a.y += dy * err;
-          } else {
-            const wSum = a.invMass + b.invMass;
-            const wa = a.invMass / wSum;
-            const wb = b.invMass / wSum;
-            a.x += dx * err * wa;
-            a.y += dy * err * wa;
-            b.x -= dx * err * wb;
-            b.y -= dy * err * wb;
-          }
-        }
-
-        // 2. Soft 2-hop bend constraints smooth sharp kinks & keep falling rope flowing as a wide ribbon!
-        if (it % 2 === 0) {
-          for (let i = 0; i < NODE_COUNT - 2; i++) {
-            const a = this.nodes[i];
-            const b = this.nodes[i + 2];
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 1e-5 || dist >= restBend) continue;
-            const err = ((restBend - dist) / dist) * bendStiff;
-            const pinA = (i === 0 && this.leftAttached) || i === this.dragIndex;
-            const pinB = (i + 2 === LAST && this.rightAttached) || i + 2 === this.dragIndex;
-            if (pinA && pinB) continue;
-            if (pinA) {
-              b.x += dx * err;
-              b.y += dy * err;
-            } else if (pinB) {
-              a.x -= dx * err;
-              a.y -= dy * err;
-            } else {
-              const half = err * 0.5;
-              a.x -= dx * half;
-              a.y -= dy * half;
-              b.x += dx * half;
-              b.y += dy * half;
-            }
-          }
-        }
-
-        // 3. Bounds: ceiling + soft horizontal drift walls; NO floor when infinite free-fall is active!
-        const minX = this.bothDetached ? this.minX - 180 : this.minX;
-        const maxX = this.bothDetached ? this.maxX + 180 : this.maxX;
-        for (let i = 0; i < NODE_COUNT; i++) {
-          if ((i === 0 && this.leftAttached) || (i === LAST && this.rightAttached)) continue;
-          const n = this.nodes[i];
-          if (hasFloor && n.y > this.floorY) {
-            const vx = n.x - n.px;
-            const vy = n.y - n.py;
-            n.y = this.floorY;
-            n.px = n.x - vx * 0.72;
-            n.py = n.y + vy * 0.14;
-          } else if (n.y < this.topY) {
-            n.y = this.topY;
-            n.py = n.y;
-          }
-          if (n.x < minX) {
-            const vx = n.x - n.px;
-            n.x = minX;
-            n.px = n.x + vx * 0.35;
-          } else if (n.x > maxX) {
-            const vx = n.x - n.px;
-            n.x = maxX;
-            n.px = n.x + vx * 0.35;
-          }
-        }
-      }
+    for (const n of this.nodes) {
+      if (n.y >= this.floorY) {
+        const impact = n.y - n.py;
+        n.py = n.y + (impact > .55 ? impact * .17 : 0);
+        n.px += (n.x - n.px) * .42;
+      } else if (n.y <= this.topY) n.py = n.y;
     }
   }
 
   public sampleAt(tRaw: number, out: RopeSample): void {
     const t = Math.max(0, Math.min(1, tRaw));
     const f = t * LAST;
-    const i0 = Math.min(LAST - 1, Math.floor(f));
-    const i1 = i0 + 1;
-    const alpha = f - i0;
-    const a = this.nodes[i0];
-    const b = this.nodes[i1];
-
-    out.x = a.x + (b.x - a.x) * alpha;
-    out.y = a.y + (b.y - a.y) * alpha;
-    out.vx = (a.x - a.px) + ((b.x - b.px) - (a.x - a.px)) * alpha;
-    out.vy = (a.y - a.py) + ((b.y - b.py) - (a.y - a.py)) * alpha;
-
-    const tA = this.nodes[Math.max(0, i0 - 1)];
-    const tB = this.nodes[Math.min(LAST, i1 + 1)];
-    out.angle = Math.atan2(tB.y - tA.y, tB.x - tA.x);
+    // Evaluate the same midpoint quadratics that SVG draws so that the
+    // clips stay on the braid even at the apex of a sharp pull.
+    const i = Math.max(1, Math.min(LAST - 1, Math.round(f)));
+    const left = i === 1 ? 0 : i - .5;
+    const right = i === LAST - 1 ? LAST : i + .5;
+    const u = (f - left) / (right - left);
+    const a = this.nodes[i - 1], b = this.nodes[i], c = this.nodes[i + 1];
+    const wa = (1 - u) ** 2 * (i === 1 ? 1 : .5);
+    const wc = u ** 2 * (i === LAST - 1 ? 1 : .5);
+    const wb = 1 - wa - wc;
+    out.x = wa * a.x + wb * b.x + wc * c.x;
+    out.y = wa * a.y + wb * b.y + wc * c.y;
+    out.vx = out.x - (wa * a.px + wb * b.px + wc * c.px);
+    out.vy = out.y - (wa * a.py + wb * b.py + wc * c.py);
+    const l = (1 - u) * (i === 1 ? 1 : .5);
+    const r = u * (i === LAST - 1 ? 1 : .5);
+    out.angle = Math.atan2(l * (b.y - a.y) + r * (c.y - b.y), l * (b.x - a.x) + r * (c.x - b.x));
   }
 
   public getSvgPath(): string {
     const pts = this.nodes;
     let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
     for (let i = 1; i < NODE_COUNT - 1; i++) {
-      const mx = (pts[i].x + pts[i + 1].x) * 0.5;
-      const my = (pts[i].y + pts[i + 1].y) * 0.5;
+      const mx = i === LAST - 1 ? pts[LAST].x : (pts[i].x + pts[i + 1].x) * .5;
+      const my = i === LAST - 1 ? pts[LAST].y : (pts[i].y + pts[i + 1].y) * .5;
       d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
     }
-    const last = pts[LAST];
-    d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
     return d;
   }
 
