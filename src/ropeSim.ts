@@ -86,6 +86,10 @@ export class RopeSimulation {
     return !this.leftAttached && !this.rightAttached;
   }
 
+  public get grip() {
+    return this.dragIndex < 0 ? null : { index: this.dragIndex, x: this.dragTargetX, y: this.dragTargetY };
+  }
+
   public get isDragging(): boolean {
     return this.dragIndex >= 0;
   }
@@ -346,9 +350,6 @@ export class RopeSimulation {
     this.rightHookPulse = Math.max(0, this.rightHookPulse - STEP * 2.8);
     this.snapLeftFlash = Math.max(0, this.snapLeftFlash - STEP * 2.6);
     this.snapRightFlash = Math.max(0, this.snapRightFlash - STEP * 2.6);
-    // Spread the sheets as air resistance slows the released line. Allow folds
-    // to straighten without pushing compressed segments back into a knot.
-    const freeFall = this.bothDetached && !this.isDragging;
     const gravity = this.isDetached ? 2160 : 480;
     for (let i = 0; i <= LAST; i++) {
       if ((i === 0 && this.leftAttached) || (i === LAST && this.rightAttached)) continue;
@@ -371,7 +372,7 @@ export class RopeSimulation {
         const sag = Math.sin(Math.PI * t) * Math.min(24, this.restSpan * .02);
         const tension = this.isDetached ? 0 : (this.leftHookY + sag - n.y) * 95;
         const home = this.leftHookX + this.restSpan * t;
-        const lateral = freeFall ? (home - n.x) * 9 : this.isDetached || this.isDragging ? 0 : (home - n.x) * 38;
+        const lateral = this.isDetached || this.isDragging ? 0 : (home - n.x) * 38;
         n.x += vx + lateral * STEP * STEP;
         n.y += vy + (gravity + wind + tension) * STEP * STEP;
       }
@@ -389,7 +390,7 @@ export class RopeSimulation {
         if (wa + wb === 0 || length < 1e-6) continue;
         // Allow compression, but retain enough bending resistance to keep
         // loose segments from collapsing into a single point on impact.
-        if (this.isDetached && length < this.segLen && (freeFall || length > this.segLen * .95)) continue;
+        if (this.isDetached && length < this.segLen && length > this.segLen * .95) continue;
         const rest = this.isDetached && length < this.segLen ? this.segLen * .95 : this.segLen;
         const correction = .86 * (length - rest) / (length * (wa + wb));
         a.x += dx * correction * wa;
@@ -405,17 +406,11 @@ export class RopeSimulation {
       }
     }
 
-    for (const [i, n] of this.nodes.entries()) {
+    for (const n of this.nodes) {
       if (n.y >= this.floorY) {
         const impact = n.y - n.py;
         n.py = n.y + (impact > .55 ? impact * .17 : 0);
         n.px += (n.x - n.px) * .42;
-        if (freeFall) {
-          const target = this.leftHookX + this.restSpan * i / LAST;
-          const slip = (target - n.x) * .016;
-          n.x += slip;
-          n.px += slip;
-        }
       } else if (n.y <= this.topY) n.py = n.y;
     }
   }
@@ -442,10 +437,12 @@ export class RopeSimulation {
     out.angle = Math.atan2(l * (b.y - a.y) + r * (c.y - b.y), l * (b.x - a.x) + r * (c.x - b.x));
   }
 
-  public getSvgPath(): string {
+  public getSvgPath(pegs?: Set<number>): string {
     const pts = this.nodes;
     let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
     for (let i = 1; i < NODE_COUNT - 1; i++) {
+      // The curve has to pass through the hinge at each physical clip.
+      if (pegs?.has(i)) d += ` L ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
       const mx = i === LAST - 1 ? pts[LAST].x : (pts[i].x + pts[i + 1].x) * .5;
       const my = i === LAST - 1 ? pts[LAST].y : (pts[i].y + pts[i + 1].y) * .5;
       d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;

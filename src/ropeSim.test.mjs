@@ -1,3 +1,5 @@
+import Matter from 'matter-js';
+import { LooseLine, LOOSE_MASK } from './looseLine.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RopeSimulation } from '../src/ropeSim.ts';
@@ -76,7 +78,7 @@ test('rope motion is independent of display refresh rate', () => {
 });
 
 for (const width of [375, 1280]) {
-  test('carry the middle anywhere, land at the footer and pick it back up at ' + width, () => {
+  test('carry the line, collide with footer toys and reattach at width ' + width, () => {
     const rope = setup(width);
     rope.setBounds(-1900, 4800);
     rope.startDrag(width / 2, 38);
@@ -87,17 +89,52 @@ for (const width of [375, 1280]) {
     rope.moveDrag(65, 480);
     run(rope, .4);
     rope.endDrag();
-    run(rope, 7);
-    for (const [i, n] of rope.nodes.entries()) {
-      assert.ok(Math.abs(n.y - 4800) < .1);
-      if (i) assert.ok(n.x > rope.nodes[i - 1].x);
+    const line = new LooseLine();
+    const engine = Matter.Engine.create({
+      gravity: { x: 0, y: 2.1, scale: .001 }, constraintIterations: 4,
+      positionIterations: 12, velocityIterations: 10,
+    });
+    const height = 3200;
+    const floor = Matter.Bodies.rectangle(width / 2, height + 50, width, 100, { isStatic: true });
+    const radius = width * .056;
+    const balls = [.14, .32, .5, .68, .86].map(f =>
+      Matter.Bodies.circle(f * width, height - radius, radius, {
+        collisionFilter: { category: 2, mask: 3 | LOOSE_MASK }, density: .002,
+      }));
+    Matter.Composite.add(engine.world, [floor, ...balls, line.group]);
+    line.wake = () => {};
+    const ts = [.14, .32, .5, .68, .86];
+    const anchors = ts.map(() => ({ w: width * .15, h: width * .105, pegLength: 12, pegAngle: 0 }));
+    line.update(rope, 300, anchors, ts);
+    let sheetHit = false, ropeHit = false, moved = false;
+    Matter.Events.on(engine, 'collisionStart', ({ pairs }) => {
+      for (const { bodyA, bodyB } of pairs) {
+        const other = balls.includes(bodyA) ? bodyB : balls.includes(bodyB) ? bodyA : null;
+        if (line.group.bodies.includes(other)) {
+          if (other.circleRadius) ropeHit = true;
+          else sheetHit = true;
+        }
+      }
+    });
+    for (let step = 0; step < 720; step++) {
+      line.beforeStep();
+      Matter.Engine.update(engine, 1000 / 120);
+      line.afterStep(width, height);
+      if (balls.some((b, i) => Math.abs(b.position.x - width * ts[i]) > 3)) moved = true;
+      for (const b of line.group.bodies) assert.ok(b.vertices.every(v => v.y <= height + .01));
     }
-    rope.setBounds(-1900, 5100);
-    assert.equal(rope.nodes[0].y, 5100);
-    rope.startDrag(width / 2, 5100);
-    rope.moveDrag(width / 2, 75);
-    run(rope, .5);
+    assert.ok(sheetHit, 'certificate makes contact');
+    assert.ok(ropeHit, 'rope makes contact');
+    assert.ok(moved, 'contact transfers momentum');
+    const ys = rope.nodes.map(n => n.y);
+    assert.ok(Math.max(...ys) - Math.min(...ys) > 15, 'line drapes at different heights');
+    const middle = rope.nodes[15];
+    rope.startDrag(middle.x, middle.y);
+    rope.moveDrag(20 + rope.restSpan * 15 / 29, 75);
     rope.endDrag();
+    line.update(rope, 300, anchors, ts);
+    assert.equal(line.group.bodies.length, 0);
+    assert.equal(line.group.constraints.length, 0);
     assert.equal(rope.isDetached, false);
     assert.ok(rope.nodes.every(n => n.y < 70));
   });

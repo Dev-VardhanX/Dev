@@ -572,9 +572,9 @@ const aboutSection = document.querySelector<HTMLElement>('.about');
 if (aboutSection) mountAbout(aboutSection);
 
 const achievementsSection = document.querySelector<HTMLElement>('.achievements');
-if (achievementsSection) {
-  mountAchievements(achievementsSection, SAMPLE_ACHIEVEMENTS);
-}
+const looseLine = achievementsSection
+  ? mountAchievements(achievementsSection, SAMPLE_ACHIEVEMENTS)
+  : undefined;
 
 const skillsSection = document.querySelector<HTMLElement>('.skills');
 if (skillsSection) mountSkills(skillsSection);
@@ -586,7 +586,7 @@ const wall = document.querySelector<HTMLElement>('.wall');
 if (wall) mountWall(wall);
 
 const footer = document.querySelector<HTMLElement>('.clay-footer');
-if (footer) mountFooter(footer);
+if (footer) mountFooter(footer, looseLine);
 
 mountCursor();
 mountNav();

@@ -1,3 +1,4 @@
+import { LOOSE_MASK, type LooseLine } from './looseLine';
 import './footer.css';
 import Matter from 'matter-js';
 import { FOOTER_LINKS, type FooterLinkConfig } from './data/links';
@@ -87,11 +88,12 @@ const HEADING_CHARMS: ReadonlyArray<{ id: string; kind: StickerKind; label: stri
 // Collision categories:
 // bit 0 = outer document walls (always solid)
 // bit 1 = movable clay shapes (always collide with each other)
+// bits 2 and 3 = loose braid and certificates
 // bits 4..30 = unique bit per solid element group (independent one-way upward pass-through!)
 const CAT_WALL = 0x0001;
 const CAT_SHAPE = 0x0002;
 const ALL_SOLIDS_MASK = 0x7ffffff0;
-const MASK_ALL = CAT_WALL | CAT_SHAPE | ALL_SOLIDS_MASK;
+const MASK_ALL = CAT_WALL | CAT_SHAPE | LOOSE_MASK | ALL_SOLIDS_MASK;
 const SOLID_FIRST_BIT = 4;
 const MAX_SOLID_BITS = 27;
 
@@ -539,7 +541,7 @@ function createToyPhysics(config: ToyBlockConfig, x: number, y: number, scale: n
   }
 }
 
-export function mountFooter(footer: HTMLElement): void {
+export function mountFooter(footer: HTMLElement, line?: LooseLine): void {
   const arena = footer.querySelector<HTMLElement>('.clay-arena')!;
   // Reparent arena to <body> so shapes can travel across the ENTIRE website!
   document.body.append(arena);
@@ -603,8 +605,7 @@ export function mountFooter(footer: HTMLElement): void {
     const footerH = fRect.height;
     return {
       width: Math.max(280, document.documentElement.clientWidth),
-      // Reserve the strip occupied by landed certificates without extending the document.
-      height: Math.max(600, Math.ceil(footerTop + footerH) - Number(footer.dataset.paperInset ?? 0)),
+      height: Math.max(600, Math.ceil(footerTop + footerH)),
       footerTop,
       footerH,
     };
@@ -1323,7 +1324,7 @@ export function mountFooter(footer: HTMLElement): void {
   }
 
   function anyShapeActiveOrNearViewport(): boolean {
-    if (activeItem || activeSticker) return true;
+    if (activeItem || activeSticker || line?.active) return true;
     const viewTop = window.scrollY - 260;
     const viewBottom = window.scrollY + window.innerHeight + 260;
     for (const item of items) {
@@ -1409,7 +1410,9 @@ export function mountFooter(footer: HTMLElement): void {
     for (const item of items) {
       updateShapeSolidMask(item);
     }
+    line?.beforeStep();
     Matter.Engine.update(engine, SUBSTEP_DT);
+    line?.afterStep(docW, docH);
 
     for (const item of items) {
       const v = item.body.velocity;
@@ -1549,6 +1552,17 @@ export function mountFooter(footer: HTMLElement): void {
 
   createItems(true);
   initStickers();
+  if (line) {
+    Matter.Composite.add(world, line.group);
+    line.wake = () => {
+      // Spawn once, before contact, even if the visitor hasn't scrolled here yet.
+      if (!hasDroppedOnce) {
+        hasDroppedOnce = true;
+        createItems(false);
+      }
+      startLoop();
+    };
+  }
 
   window.addEventListener(
     'scroll',
@@ -1567,7 +1581,6 @@ export function mountFooter(footer: HTMLElement): void {
     window.setTimeout(() => { solidsDirty = true; }, 420);
   }, { passive: true });
 
-  new MutationObserver(handleResize).observe(footer, { attributeFilter: ['data-paper-inset'] });
   new ResizeObserver(handleResize).observe(document.documentElement);
   new ResizeObserver(() => {
     solidsDirty = true;

@@ -1,3 +1,4 @@
+import { LooseLine } from './looseLine';
 import type { AchievementRecord } from './data/achievements';
 import type { CertPalette } from './certificateTexture';
 import { PaperClothesline, type PaperAnchor } from './paperSim';
@@ -278,6 +279,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     return item;
   });
 
+  const loose = new LooseLine();
   const rope = new RopeSimulation();
   const ropeDom = buildRopeDom();
   const ropeSample: RopeSample = { x: 0, y: 0, vx: 0, vy: 0, angle: 0 };
@@ -395,12 +397,11 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     updateView();
     if (wasOverlay && !overlay) draw(1 / 60);
     reattachBtn.hidden = !isDet;
-    const inset = rope.bothDetached ? Math.ceil(certH + anchors[0].pegLength + 32) : 0;
-    if (inset !== Number(footer.dataset.paperInset ?? 0)) footer.dataset.paperInset = String(inset);
+    loose.update(rope, overlayTop + window.scrollY, anchors, ropeTs);
   }
 
   function renderRopeDom() {
-    const d = rope.getSvgPath();
+    const d = rope.getSvgPath(loose.pegs);
     ropeDom.shadowPath.setAttribute('d', d);
     ropeDom.outlinePath.setAttribute('d', d);
     ropeDom.basePath.setAttribute('d', d);
@@ -443,6 +444,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       anchors[i].w = certW;
       anchors[i].h = certH;
       anchors[i].ropeAngle = ropeSample.angle;
+      loose.syncAnchor(anchors[i], i);
       anchors[i].clearance = rope.floorY - ropeSample.y;
     }
   }
@@ -491,7 +493,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
         rope.setBounds(bounds.topY, bounds.floorY);
         onDetachStateChanged();
       }
-      rope.step(dtSec);
+      if (!loose.active) rope.step(dtSec);
       draw(dtSec);
 
       frame = requestAnimationFrame(tick);
@@ -644,4 +646,5 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     }
     sync();
   };
+  return loose;
 }

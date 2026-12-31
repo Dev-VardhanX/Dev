@@ -17,6 +17,7 @@ export interface PaperAnchor {
   pegLength: number;
   pegAngle: number;
   clearance: number;
+  physicalAngle?: number;
 }
 
 interface PaperBody {
@@ -344,6 +345,10 @@ export class PaperClothesline {
       if (Math.abs(b.currentTilt) > limit) {
         b.currentTilt = Math.sign(b.currentTilt) * limit;
         b.tiltVel *= -.15;
+      }
+      if (a.physicalAngle !== undefined) {
+        b.currentTilt = a.physicalAngle;
+        b.tiltVel = 0;
       }
       a.pegAngle = b.currentTilt;
       b.anchorX = a.x - a.pegLength * Math.sin(a.pegAngle);

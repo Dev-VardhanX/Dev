@@ -15,7 +15,7 @@ Dev Vardhan is an Android developer. The portfolio should feel like a playful tr
 | --- | --- |
 | Hero | A pink-clad portrait against sky blue, with a large “Portfolio” behind it. The eyes follow the cursor. Dragging stretches the portrait. A short introduction sits at bottom left. |
 | Clouds | Fluffy clouds drift continuously on their own across the bottom edge of the portrait, with rounded toy planes and birds passing smoothly below. |
-| Achievements and experience | Five sample certificates hang from a draggable rope. Select a sheet to enlarge it. Pull the line free and carry it anywhere on the page. It lands at the footer. Reattach rope brings it back. |
+| Achievements and experience | Five sample certificates hang from a draggable rope. Select a sheet to enlarge it. Pull the line free and carry it anywhere on the page. The loose rope and certificates tumble onto the footer shapes and push them around. Reattach rope brings it back. |
 | Short cloud break | A brief return to the same sky, planes and birds. |
 | Skills | Three compact choices stay visible on the left. Selecting one changes the board on the right. |
 | Clouds | Another cluster of clouds leads into the work. |
