@@ -1,6 +1,6 @@
 .wall {
   padding: clamp(36px, 4vw, 64px) 0 max(36px, env(safe-area-inset-bottom));
-  background: linear-gradient(#c8eaff, #a5daff);
+  background: #a5daff;
   text-align: center;
   color: #183c63;
 }

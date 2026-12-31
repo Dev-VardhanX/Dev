@@ -1,7 +1,7 @@
 .about {
   position: relative;
   padding: clamp(16px, 2.2svh, 36px) 0 clamp(18px, 2.6svh, 40px);
-  background: linear-gradient(180deg, #eaf7ff 0%, #d8f0ff 65%, #c9eaff 100%);
+  background: linear-gradient(180deg, #a5daff 0%, #96d1ff 52%, #a5daff 100%);
   color: #183c63;
 }
 

@@ -251,7 +251,7 @@ body {
 h1 {
   position: absolute;
   width: 100%;
-  top: 6%;
+  top: max(6%, 56px);
   margin: 0;
   text-align: center;
   font: 700 min(22.5cqw, 40cqh)/1 Fredoka, sans-serif;
@@ -394,10 +394,10 @@ body:has(dialog[open]) { overflow: hidden; }
     to bottom,
     transparent 0%,
     transparent 23%,
-    rgba(155, 214, 255, 0.48) 35%,
-    #9ad5ff 55%,
-    #c7e9ff 82%,
-    #eaf7ff 100%
+    rgba(130, 200, 252, 0.5) 36%,
+    #87cbff 56%,
+    #98d3ff 82%,
+    #a5daff 100%
   );
 }
 
@@ -407,6 +407,8 @@ body:has(dialog[open]) { overflow: hidden; }
   width: 100%;
   height: 100%;
   display: block;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
 }
 
 @media (max-width: 600px) {
@@ -419,7 +421,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .cloud-transition--short {
   height: calc(var(--sky-height) / 2);
   margin-top: 0;
-  background-color: #c9eaff;
+  background-color: #a5daff;
 }
 
 .cloud-transition--short canvas {
@@ -428,5 +430,5 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .cloud-transition--projects {
   margin-top: 0;
-  background-color: #c8eaff;
+  background-color: #a5daff;
 }

@@ -1,6 +1,6 @@
 .achievements {
   padding: clamp(32px, 6svh, 80px) 0 clamp(64px, 11svh, 150px);
-  background: linear-gradient(#eaf7ff, #d5efff 68%, #c9eaff);
+  background: linear-gradient(180deg, #a5daff 0%, #96d1ff 52%, #a5daff 100%);
   color: #183c63;
 }
 

@@ -6,6 +6,7 @@ import { mountProjects } from './projects';
 import './style.css';
 import { mountSkills } from './skills';
 import { mountAbout } from './about';
+import { mountNav } from './nav';
 import * as THREE from 'three';
 import { DEFAULT_PHYSICS_PARAMS, SoftMesh, type PhysicsParams } from './physics/SoftMesh';
 import { createAvatarMaterial, type EyeConfigFile } from './shaders/avatarShader';
@@ -588,3 +589,4 @@ const footer = document.querySelector<HTMLElement>('.clay-footer');
 if (footer) mountFooter(footer);
 
 mountCursor();
+mountNav();

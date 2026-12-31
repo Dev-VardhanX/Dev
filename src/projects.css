@@ -5,7 +5,7 @@ html:has(.showcase-track) {
 
 .projects {
   position: relative;
-  background: linear-gradient(180deg, #eaf7ff 0%, #d2eeff 38%, #c8eaff 100%);
+  background: linear-gradient(180deg, #a5daff 0%, #96d1ff 52%, #a5daff 100%);
   color: #183c63;
   overflow-x: clip;
 }

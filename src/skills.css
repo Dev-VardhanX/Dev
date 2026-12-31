@@ -1,5 +1,5 @@
 .skills {
-  background: linear-gradient(#eaf7ff, #c8eaff);
+  background: linear-gradient(180deg, #a5daff 0%, #96d1ff 52%, #a5daff 100%);
   padding: clamp(80px, 9vw, 150px) 0;
   color: #183c63;
 }
