@@ -53,6 +53,37 @@ interface SolidSpec {
   radius: number;
 }
 
+import keepsakesUrl from './keepsakes.svg';
+
+type StickerKind = 'star' | 'heart' | 'trophy' | 'pencil' | 'rocket' | 'palette' | 'letter';
+
+interface FloatingSticker {
+  id: string;
+  kind: StickerKind;
+  sourceEl: Element;
+  isHeadingCharm: boolean;
+  stickyHost: HTMLElement | null;
+  localCx: number;
+  localCy: number;
+  el: HTMLDivElement;
+  body: Matter.Body;
+  width: number;
+  height: number;
+  angle: number;
+  moved: boolean;
+}
+
+const STAR_SELECTOR = '.star, .board-star, .showcase-star';
+
+const HEADING_CHARMS: ReadonlyArray<{ id: string; kind: StickerKind; label: string; charmPos: string }> = [
+  { id: 'about-title',        kind: 'heart',   label: 'Movable heart charm',   charmPos: '0%' },
+  { id: 'achievements-title', kind: 'trophy',  label: 'Movable trophy charm',  charmPos: '20%' },
+  { id: 'skills-title',       kind: 'pencil',  label: 'Movable pencil charm',  charmPos: '40%' },
+  { id: 'projects-title',     kind: 'rocket',  label: 'Movable rocket charm',  charmPos: '60%' },
+  { id: 'wall-title',         kind: 'palette', label: 'Movable palette charm', charmPos: '80%' },
+  { id: 'footer-title',       kind: 'letter',  label: 'Movable letter charm',  charmPos: '100%' },
+];
+
 // Collision categories:
 // bit 0 = outer document walls (always solid)
 // bit 1 = movable clay shapes (always collide with each other)
@@ -544,6 +575,7 @@ export function mountFooter(footer: HTMLElement): void {
     return 1 << SOLID_FIRST_BIT;
   }
   let items: ShapeItem[] = [];
+  const stickers: FloatingSticker[] = [];
   let hasDroppedOnce = false;
   let rafId = 0;
   let lastNow = performance.now();
@@ -551,7 +583,10 @@ export function mountFooter(footer: HTMLElement): void {
   let solidsDirty = true;
 
   let activeItem: ShapeItem | null = null;
+  let activeSticker: FloatingSticker | null = null;
   let activePointerId: number | null = null;
+  let stickerGrabOffX = 0;
+  let stickerGrabOffY = 0;
   let dragConstraint: Matter.Constraint | null = null;
   let dragClientX = 0;
   let dragClientY = 0;
@@ -689,9 +724,288 @@ export function mountFooter(footer: HTMLElement): void {
   }
 
   function updateDragPoint(): void {
+    if (activeSticker) {
+      const halfW = activeSticker.width * 0.45;
+      const halfH = activeSticker.height * 0.45;
+      const nx = clamp(dragClientX + window.scrollX - stickerGrabOffX, halfW, Math.max(halfW, docW - halfW));
+      const ny = clamp(dragClientY + window.scrollY - stickerGrabOffY, halfH, Math.max(halfH, docH - halfH));
+      Matter.Body.setPosition(activeSticker.body, { x: nx, y: ny });
+      Matter.Body.setVelocity(activeSticker.body, { x: 0, y: 0 });
+      renderStickers();
+      return;
+    }
     if (!dragConstraint) return;
     dragConstraint.pointA.x = clamp(dragClientX + window.scrollX, 8, Math.max(8, docW - 8));
     dragConstraint.pointA.y = clamp(dragClientY + window.scrollY, 8, Math.max(8, docH - 8));
+  }
+
+  function renderStickers(): void {
+    for (const s of stickers) {
+      if (s.stickyHost && !s.moved) {
+        // Unmoved Projects stickers live inside the sticky frame — positioned relative to it for zero lag!
+        const lx = s.localCx - s.width * 0.5;
+        const ly = s.localCy - s.height * 0.5;
+        s.el.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) rotate(${s.angle.toFixed(4)}rad)`;
+        continue;
+      }
+      const tx = s.body.position.x - s.width * 0.5;
+      const ty = s.body.position.y - s.height * 0.5;
+      const heldScale = s === activeSticker ? ' scale(1.08)' : '';
+      s.el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${s.angle.toFixed(4)}rad)${heldScale}`;
+    }
+  }
+
+  function syncStickyStickerBodies(): void {
+    for (const s of stickers) {
+      if (!s.stickyHost || s.moved) continue;
+      const hr = s.stickyHost.getBoundingClientRect();
+      const cx = hr.left + window.scrollX + s.localCx;
+      const cy = hr.top + window.scrollY + s.localCy;
+      if (Math.abs(s.body.position.x - cx) > 0.5 || Math.abs(s.body.position.y - cy) > 0.5) {
+        Matter.Body.setPosition(s.body, { x: cx, y: cy });
+      }
+    }
+  }
+
+  function measureUnrotatedSize(el: Element): { w: number; h: number; angle: number } {
+    const cs = getComputedStyle(el);
+    const tr = cs.transform;
+    const angle = tr && tr !== 'none' ? Math.atan2(new DOMMatrixReadOnly(tr).b, new DOMMatrixReadOnly(tr).a) : 0;
+    const w = parseFloat(cs.width) || el.getBoundingClientRect().width;
+    const h = parseFloat(cs.height) || el.getBoundingClientRect().height;
+    return { w, h, angle };
+  }
+
+  function createStickerBody(kind: StickerKind, cx: number, cy: number, w: number, h: number, angle: number): Matter.Body {
+    const opts: Matter.IBodyDefinition = {
+      isStatic: true,
+      collisionFilter: { category: CAT_WALL, mask: CAT_SHAPE },
+      restitution: 0.28,
+      friction: 0.84,
+      frictionStatic: 0.94,
+      slop: 0.015,
+    };
+    const r = Math.min(w, h);
+    if (kind === 'star') {
+      const body = Matter.Bodies.polygon(cx, cy, 5, r * 0.45, {
+        ...opts,
+        chamfer: { radius: r * 0.13 },
+      });
+      Matter.Body.setAngle(body, angle - Math.PI * 0.1);
+      return body;
+    }
+    if (kind === 'rocket' || kind === 'pencil') {
+      const body = Matter.Bodies.rectangle(cx, cy, r * 0.46, r * 0.84, {
+        ...opts,
+        chamfer: { radius: r * 0.16 },
+      });
+      Matter.Body.setAngle(body, angle + 0.61);
+      return body;
+    }
+    if (kind === 'letter') {
+      const body = Matter.Bodies.rectangle(cx, cy, r * 0.84, r * 0.64, {
+        ...opts,
+        chamfer: { radius: r * 0.12 },
+      });
+      Matter.Body.setAngle(body, angle - 0.21);
+      return body;
+    }
+    if (kind === 'trophy') {
+      const body = Matter.Bodies.rectangle(cx, cy, r * 0.68, r * 0.82, {
+        ...opts,
+        chamfer: { radius: r * 0.14 },
+      });
+      Matter.Body.setAngle(body, angle - 0.21);
+      return body;
+    }
+    // Heart & palette: plush rounded disc collider matching visible silhouette
+    return Matter.Bodies.circle(cx, cy, r * 0.42, opts);
+  }
+
+  function measureHeadingCharm(h2: Element): { cx: number; cy: number; w: number; h: number } {
+    const rect = h2.getBoundingClientRect();
+    const fontSize = parseFloat(getComputedStyle(h2).fontSize) || 48;
+    const size = fontSize * 1.28;
+    const left = rect.left + window.scrollX - fontSize * 0.16;
+    const cy = rect.top + window.scrollY + rect.height * 0.5;
+    return { cx: left + size * 0.5, cy, w: size, h: size };
+  }
+
+  function bindStickerPointer(sticker: FloatingSticker): void {
+    sticker.el.addEventListener('dragstart', (e) => e.preventDefault());
+    sticker.el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (activePointerId !== null) return;
+      e.stopPropagation();
+
+      // If still anchored inside sticky .showcase-frame, reparent to full-page arena BEFORE pointer capture!
+      if (sticker.stickyHost && !sticker.moved) {
+        const liveRect = sticker.el.getBoundingClientRect();
+        const docCx = liveRect.left + window.scrollX + liveRect.width * 0.5;
+        const docCy = liveRect.top + window.scrollY + liveRect.height * 0.5;
+        Matter.Body.setPosition(sticker.body, { x: docCx, y: docCy });
+        sticker.el.classList.remove('clay-sticker--anchored');
+        sticker.stickyHost = null;
+        arena.append(sticker.el);
+      }
+
+      activeSticker = sticker;
+      activePointerId = e.pointerId;
+      dragClientX = e.clientX;
+      dragClientY = e.clientY;
+      stickerGrabOffX = e.clientX + window.scrollX - sticker.body.position.x;
+      stickerGrabOffY = e.clientY + window.scrollY - sticker.body.position.y;
+      sticker.moved = true;
+      sticker.el.classList.add('is-held');
+      renderStickers();
+      try { sticker.el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      startLoop();
+    });
+  }
+
+  function initStickers(): void {
+    // 1. All 5 gold 3D stars (Hero, Skills board, Projects showcase)
+    document.querySelectorAll<SVGElement>(STAR_SELECTOR).forEach((src, idx) => {
+      const rect = src.getBoundingClientRect();
+      const { w, h, angle } = measureUnrotatedSize(src);
+      if (w < 12 || h < 12) return;
+      const cx = rect.left + window.scrollX + rect.width * 0.5;
+      const cy = rect.top + window.scrollY + rect.height * 0.5;
+      const stickyHost = src.closest<HTMLElement>('.showcase-frame');
+      const hostRect = stickyHost ? stickyHost.getBoundingClientRect() : null;
+      const localCx = hostRect ? rect.left + rect.width * 0.5 - hostRect.left : 0;
+      const localCy = hostRect ? rect.top + rect.height * 0.5 - hostRect.top : 0;
+
+      const holder = document.createElement('div');
+      holder.className = `clay-sticker clay-sticker--star${stickyHost ? ' clay-sticker--anchored' : ''}`;
+      holder.style.width = `${w.toFixed(1)}px`;
+      holder.style.height = `${h.toFixed(1)}px`;
+      const srcFilter = getComputedStyle(src).filter;
+      if (srcFilter && srcFilter !== 'none') holder.style.filter = srcFilter;
+      holder.setAttribute('aria-label', 'Movable star sticker');
+      holder.setAttribute('role', 'img');
+
+      const clone = src.cloneNode(true) as SVGElement;
+      clone.removeAttribute('class');
+      clone.style.cssText = 'position:static;width:100%;height:100%;transform:none;filter:none;visibility:visible;';
+      clone.querySelectorAll('defs').forEach((d) => d.remove());
+      holder.append(clone);
+
+      // Keep original in DOM with visibility:hidden so layout & <defs id="star"> stay live!
+      src.style.visibility = 'hidden';
+
+      const body = createStickerBody('star', cx, cy, w, h, angle);
+      Matter.Composite.add(world, body);
+      const sticker: FloatingSticker = {
+        id: `sticker-star-${idx}`,
+        kind: 'star',
+        sourceEl: src,
+        isHeadingCharm: false,
+        stickyHost,
+        localCx,
+        localCy,
+        el: holder,
+        body,
+        width: w,
+        height: h,
+        angle,
+        moved: false,
+      };
+      bindStickerPointer(sticker);
+      (stickyHost ?? arena).append(holder);
+      stickers.push(sticker);
+    });
+
+    // 2. All 6 section heading clay charms from src/keepsakes.svg (heart, trophy, pencil, rocket, palette, letter)
+    HEADING_CHARMS.forEach((def) => {
+      const h2 = document.getElementById(def.id);
+      if (!h2) return;
+      const { cx, cy, w, h } = measureHeadingCharm(h2);
+      if (w < 12) return;
+      const stickyHost = h2.closest<HTMLElement>('.showcase-frame');
+      const hostRect = stickyHost ? stickyHost.getBoundingClientRect() : null;
+      const localCx = hostRect ? cx - window.scrollX - hostRect.left : 0;
+      const localCy = hostRect ? cy - window.scrollY - hostRect.top : 0;
+
+      const holder = document.createElement('div');
+      holder.className = `clay-sticker clay-sticker--${def.kind}${stickyHost ? ' clay-sticker--anchored' : ''}`;
+      holder.style.width = `${w.toFixed(1)}px`;
+      holder.style.height = `${h.toFixed(1)}px`;
+      holder.style.backgroundImage = `url("${keepsakesUrl}")`;
+      holder.style.backgroundRepeat = 'no-repeat';
+      holder.style.backgroundSize = '600% auto';
+      holder.style.backgroundPosition = `${def.charmPos} center`;
+      const h2Filter = getComputedStyle(h2).filter;
+      if (h2Filter && h2Filter !== 'none') holder.style.filter = h2Filter;
+      holder.setAttribute('aria-label', def.label);
+      holder.setAttribute('role', 'img');
+
+      h2.classList.add('has-movable-charm');
+
+      const body = createStickerBody(def.kind, cx, cy, w, h, 0);
+      Matter.Composite.add(world, body);
+      const sticker: FloatingSticker = {
+        id: `sticker-${def.kind}`,
+        kind: def.kind,
+        sourceEl: h2,
+        isHeadingCharm: true,
+        stickyHost,
+        localCx,
+        localCy,
+        el: holder,
+        body,
+        width: w,
+        height: h,
+        angle: 0,
+        moved: false,
+      };
+      bindStickerPointer(sticker);
+      (stickyHost ?? arena).append(holder);
+      stickers.push(sticker);
+    });
+
+    renderStickers();
+  }
+
+  function syncStickersOnResize(): void {
+    for (const s of stickers) {
+      if (!s.moved) {
+        let cx: number;
+        let cy: number;
+        let w: number;
+        let h: number;
+        let angle = 0;
+        if (s.isHeadingCharm) {
+          ({ cx, cy, w, h } = measureHeadingCharm(s.sourceEl));
+        } else {
+          const rect = s.sourceEl.getBoundingClientRect();
+          ({ w, h, angle } = measureUnrotatedSize(s.sourceEl));
+          cx = rect.left + window.scrollX + rect.width * 0.5;
+          cy = rect.top + window.scrollY + rect.height * 0.5;
+        }
+        if (w < 12 || h < 12) continue;
+        if (s.stickyHost) {
+          const hostRect = s.stickyHost.getBoundingClientRect();
+          s.localCx = cx - window.scrollX - hostRect.left;
+          s.localCy = cy - window.scrollY - hostRect.top;
+        }
+        s.width = w;
+        s.height = h;
+        s.angle = angle;
+        s.el.style.width = `${w.toFixed(1)}px`;
+        s.el.style.height = `${h.toFixed(1)}px`;
+        Matter.Composite.remove(world, s.body);
+        s.body = createStickerBody(s.kind, cx, cy, w, h, angle);
+        Matter.Composite.add(world, s.body);
+      } else {
+        const halfW = s.width * 0.45;
+        const halfH = s.height * 0.45;
+        const nx = clamp(s.body.position.x, halfW, Math.max(halfW, docW - halfW));
+        const ny = clamp(s.body.position.y, halfH, Math.max(halfH, docH - halfH));
+        Matter.Body.setPosition(s.body, { x: nx, y: ny });
+      }
+    }
+    renderStickers();
   }
 
   function attachDragHandlers(el: HTMLElement, item: ShapeItem): void {
@@ -824,6 +1138,16 @@ export function mountFooter(footer: HTMLElement): void {
       Matter.Composite.remove(world, dragConstraint);
       dragConstraint = null;
     }
+    if (activeSticker) {
+      activeSticker.el.classList.remove('is-held');
+      if (activePointerId !== null) {
+        try { activeSticker.el.releasePointerCapture(activePointerId); } catch { /* ignore */ }
+      }
+      activeSticker = null;
+      activePointerId = null;
+      renderStickers();
+      return;
+    }
     if (!activeItem) return;
     activeItem.el.classList.remove('is-held');
     if (activePointerId !== null) {
@@ -847,6 +1171,7 @@ export function mountFooter(footer: HTMLElement): void {
     currentScale = computeScale(docW);
     buildWalls();
     syncSolids();
+    syncStickersOnResize();
 
     const footerTop = m.footerTop;
     const footerH = m.footerH;
@@ -997,7 +1322,7 @@ export function mountFooter(footer: HTMLElement): void {
   }
 
   function anyShapeActiveOrNearViewport(): boolean {
-    if (activeItem) return true;
+    if (activeItem || activeSticker) return true;
     const viewTop = window.scrollY - 260;
     const viewBottom = window.scrollY + window.innerHeight + 260;
     for (const item of items) {
@@ -1011,6 +1336,12 @@ export function mountFooter(footer: HTMLElement): void {
   }
 
   function onPointerMove(e: PointerEvent): void {
+    if (activeSticker && e.pointerId === activePointerId) {
+      dragClientX = e.clientX;
+      dragClientY = e.clientY;
+      updateDragPoint();
+      return;
+    }
     if (!activeItem || !dragConstraint || e.pointerId !== activePointerId) return;
     dragClientX = e.clientX;
     dragClientY = e.clientY;
@@ -1021,6 +1352,10 @@ export function mountFooter(footer: HTMLElement): void {
   }
 
   function onPointerEnd(e: PointerEvent): void {
+    if (activeSticker && e.pointerId === activePointerId) {
+      clearDrag();
+      return;
+    }
     if (!activeItem || e.pointerId !== activePointerId) return;
     const item = activeItem;
     const elapsed = performance.now() - downTime;
@@ -1105,8 +1440,8 @@ export function mountFooter(footer: HTMLElement): void {
     rafId = 0;
     if (!anyShapeActiveOrNearViewport()) return;
 
-    // Auto-scroll smoothly when dragging a shape near the top or bottom edge of the screen!
-    if (activeItem && dragConstraint) {
+    // Auto-scroll smoothly when dragging a shape or sticker near the top/bottom edge of the screen!
+    if ((activeItem && dragConstraint) || activeSticker) {
       let scrollDelta = 0;
       if (dragClientY < EDGE_SCROLL_ZONE) {
         scrollDelta = -Math.ceil((EDGE_SCROLL_ZONE - dragClientY) * 0.22);
@@ -1179,6 +1514,7 @@ export function mountFooter(footer: HTMLElement): void {
     currentScale = computeScale(docW);
     buildWalls();
     syncSolids();
+    syncStickersOnResize();
 
     if (Math.abs(currentScale - prevScale) > 0.03) {
       const saved = items.map((item) => ({
@@ -1211,12 +1547,14 @@ export function mountFooter(footer: HTMLElement): void {
   }
 
   createItems(true);
+  initStickers();
 
   window.addEventListener(
     'scroll',
     () => {
       solidsDirty = true;
-      if (activeItem) updateDragPoint();
+      syncStickyStickerBodies();
+      if (activeItem || activeSticker) updateDragPoint();
       if (!reduced.matches && anyShapeActiveOrNearViewport()) startLoop();
     },
     { passive: true },

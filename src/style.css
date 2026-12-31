@@ -280,6 +280,10 @@ h2::before {
   transform: translateY(-50%);
 }
 
+h2.has-movable-charm::before {
+  visibility: hidden;
+}
+
 h2::after {
   right: 0;
   width: .57em;

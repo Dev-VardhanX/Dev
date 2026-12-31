@@ -116,8 +116,8 @@ function classifyTarget(target: EventTarget | null, isGrabbing: boolean): Cursor
   if (isGrabbing) return 'grabbing';
   if (!(target instanceof Element)) return 'default';
 
-  // Empty clay building blocks are purely grab-and-toss toys
-  if (target.closest('.clay-toy')) return 'grab';
+  // Empty clay building blocks & floating solid stickers are grab-and-place toys
+  if (target.closest('.clay-toy') || target.closest('.clay-sticker')) return 'grab';
 
   // Interactive links, buttons, clay link shapes, back project cards & Mark Wall board
   if (
@@ -152,6 +152,7 @@ function classifyTarget(target: EventTarget | null, isGrabbing: boolean): Cursor
 function isAnyActiveDragDom(): boolean {
   return Boolean(
     document.querySelector('.clay-shape.is-held') ||
+      document.querySelector('.clay-sticker.is-held') ||
       document.querySelector('.showcase-fan.is-dragging') ||
       document.querySelector('#stage.dragging')
   );
@@ -363,6 +364,7 @@ export function mountCursor(): void {
     wasStageGrab = Boolean(el.closest('#stage') && (stage?.style.cursor === 'grab' || stage?.classList.contains('dragging')));
     if (
       el.closest('.clay-toy') ||
+      el.closest('.clay-sticker') ||
       wasStageGrab ||
       (el.closest('.achievements-viewport') && !el.closest('button'))
     ) {
