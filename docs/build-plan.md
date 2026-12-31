@@ -56,7 +56,7 @@ The divider below the certificate controls reuses the phase 2 scene at half heig
 
 The [pinboard](../src/skills.ts) defaults to Android Development. Selecting AI/ML or Web Development changes the six pinned clay tiles. A check mark identifies the current choice. The controls move above the board at 880px and below.
 
-The [Android board](../src/data/skills.ts) shows six confirmed skills and a manually maintained Google Play release summary in index.html. AI/ML and Web Development still show sample boards.
+The [Android board](../src/data/skills.ts) shows six confirmed skills and a manually maintained Google Play release summary in index.html. The AI/ML board distinguishes current learning from tools used with substantial AI agent assistance. Web Development still shows sample content.
 
 ## Phase 6 — Clouds before projects · complete
 

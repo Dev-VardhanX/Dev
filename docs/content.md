@@ -8,7 +8,7 @@ Dev Vardhan will provide the final content later. Keep sample records together i
 
 - **Heading** — Portfolio
 - **Introduction draft** — “Hi, I’m Dev Vardhan, an Android developer, and I build…”
-- **Skills categories** — Android Development, AI/ML and Web Development
+- **Skills categories** — Android Development, Languages, AI/ML and Web Development
 
 Keep the ellipsis in the preview until the final line is supplied.
 
@@ -27,7 +27,7 @@ Each source keeps its last successful response in `profiles.sqlite` under `WALL_
 | Section | Needed later | During layout work |
 | --- | --- | --- |
 | Achievements and experience | Certificate or event title, issuer, date, participation or result, image and optional credential link. Ask for role and dates if separate experience entries are wanted. | Use numbered sample cards with varied title lengths and blank image areas. |
-| Skills | AI/ML and Web Development skills | Android and Languages are confirmed. |
+| Skills | Web Development skills | Android, Languages and AI/ML are confirmed. |
 | Projects | Selected projects, screenshots, descriptions, technologies, repository and live links where available | Use “Sample project 01” and “Sample project 02” with image placeholders. Leave URLs empty. |
 | Contact | Resume | GitHub, LinkedIn and the public email are connected. |
 | About and education | Optional bio revisions | The profile lists the B.Tech. program and both CBSE qualifications. |

@@ -121,7 +121,8 @@
 .android-releases strong { display: block; font-size: 1.65em; }
 .android-releases p { margin: 0; font-weight: 400; }
 
-.sample-tape {
+.skill-tape {
+  white-space: nowrap;
   position: absolute;
   z-index: 3;
   left: 50%;
@@ -287,6 +288,26 @@
 }
 #skills-list svg { width: 10cqw; filter: drop-shadow(0 .35cqw .1cqw #3332592b); }
 
+#skills-list.is-ai {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 25cqw minmax(25cqw, auto);
+}
+
+#skills-list .ai-note {
+  grid-column: 1 / -1;
+  --clay: #fff8d9;
+  --tilt: -1deg;
+  padding: max(16px, 3.5cqw) 4cqw 3cqw;
+  justify-items: start;
+  gap: .4em;
+  text-align: left;
+  font: 400 clamp(13px, 2.35cqw, 16px)/1.35 var(--font-ui);
+}
+
+.ai-note p { margin: 0; }
+.ai-note p:first-child { font-weight: 500; margin-bottom: .25em; }
+.ai-note strong { color: #804516; margin-right: .3em; }
+
 @keyframes pin-tile {
   from { opacity: 0; transform: translateY(-1.5cqw) scale(.92) rotate(0); }
 }
@@ -314,6 +335,12 @@
 }
 
 @media (max-width: 500px) {
+  #skills-list.is-ai {
+    padding-inline: 4cqw;
+    column-gap: 3cqw;
+    grid-template-rows: 30cqw auto;
+  }
+  #skills-list.is-ai li:not(.ai-note) { font-size: clamp(11px, 4cqw, 14px); }
   #skills-list { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 32cqw); }
   #skills-list li { font-size: max(13px, 4.3cqw); }
   .board-star { right: -1%; }

@@ -6,13 +6,17 @@ export function mountSkills(section: HTMLElement): PencilDrawBridge {
   const buttons = section.querySelectorAll<HTMLButtonElement>('[data-category]');
   const board = section.querySelector<HTMLElement>('.skill-board')!;
   const list = board.querySelector<HTMLUListElement>('#skills-list')!;
-  const sample = board.querySelector<HTMLElement>('.sample-tape')!;
+  const tape = board.querySelector<HTMLElement>('.skill-tape')!;
+  const aiNote = board.querySelector<HTMLTemplateElement>('#ai-note')!;
   const releases = board.querySelector<HTMLElement>('.android-releases')!;
 
   function select(button: HTMLButtonElement) {
     const category = button.dataset.category!;
     buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-    sample.hidden = category !== 'ai' && category !== 'web';
+    tape.hidden = category !== 'ai' && category !== 'web';
+    tape.textContent = category === 'ai' ? 'Currently learning' : 'Sample board';
+    list.classList.toggle('is-ai', category === 'ai');
+    list.setAttribute('aria-label', category === 'ai' ? 'AI and ML tools I’m learning' : button.textContent!.trim());
     list.classList.toggle('is-languages', category === 'languages');
     releases.hidden = category !== 'android';
     const tiles = skills[category].map(([label, icon, color], index) => {
@@ -28,6 +32,12 @@ export function mountSkills(section: HTMLElement): PencilDrawBridge {
       tile.append(svg, label);
       return tile;
     });
+    if (category === 'ai') {
+      const note = document.createElement('li');
+      note.className = 'ai-note';
+      note.append(aiNote.content.cloneNode(true));
+      tiles.push(note);
+    }
     list.replaceChildren(...tiles);
   }
 
