@@ -38,24 +38,29 @@
   padding: calc(30px + var(--peg, 17px)) 0 36px;
 }
 
-/* When live physics is active, let the rope stretch upward and papers fall onto the clouds below */
+/* Preserve the row's layout while its layers move in document coordinates. */
 .achievements.has-paper-mesh .achievements-viewport {
   overflow: visible;
-  padding-bottom: calc(var(--drop, 100px) + 36px);
+  height: calc(30px + var(--peg, 17px) + var(--sheet-height, 160px) + 96px);
 }
+.achievements.rope-overlay { z-index: 18; }
+.rope-overlay .rope-svg,
+.rope-overlay .paper-stage,
+.rope-overlay .achievements-track {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--rope-width);
+}
+.rope-overlay .rope-svg { height: 100%; overflow: hidden; z-index: 6; }
+.rope-overlay .achievements-track { top: calc(30px + var(--peg)); }
 
-.has-paper-mesh .achievements-viewport::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -80px;
-  height: 174px;
-  background: url('./cloud-bank.svg') center top / 720px 144px repeat-x;
-  mask-image: linear-gradient(black 54%, transparent 83%);
-  opacity: 0;
-  transition: opacity .35s;
-  pointer-events: none;
-}
-.is-rope-detached .achievements-viewport::after { opacity: 1; }
+/* The empty space between clips must pass through to the SVG stroke. */
+.has-paper-mesh .achievements-track,
+.has-paper-mesh .achievements-track button::before,
+.has-paper-mesh .achievements-track button::after { pointer-events: none; }
+
+html:has(.is-dragging-rope) { scroll-snap-type: none !important; }
 
 .achievements-viewport::before {
   content: '';
@@ -83,6 +88,8 @@
   z-index: 1;
   display: block;
 }
+
+.paper-stage[hidden] { display: none; }
 
 /* Live braided elastic clothesline SVG layer */
 .rope-svg {
@@ -126,12 +133,16 @@
 
 .rope-hit {
   stroke: transparent;
-  stroke-width: 32px;
+  stroke-width: 46px;
   pointer-events: stroke;
   touch-action: none;
   cursor: var(--cursor-grab, grab);
 }
 
+.rope-svg:has(.rope-hit:hover) .rope-outline {
+  stroke: #774224;
+  stroke-width: 9px;
+}
 .rope-svg.is-dragging-rope .rope-hit,
 .rope-svg.is-dragging-rope .rope-knot {
   cursor: var(--cursor-grabbing, grabbing);
@@ -237,7 +248,8 @@
   will-change: transform;
 }
 
-.achievements.is-rope-detached .achievements-track button {
+.achievements.has-paper-mesh .achievements-track button {
+  touch-action: none;
   cursor: var(--cursor-grab, grab);
 }
 
@@ -377,11 +389,10 @@
 }
 
 .achievements-viewport .rope-reattach {
-  position: absolute;
-  top: 100%;
+  top: max(66px, calc(env(safe-area-inset-top) + 58px));
+  position: fixed;
   white-space: nowrap;
-  left: 50%;
-  transform: translateX(-50%);
+  right: max(14px, env(safe-area-inset-right));
   z-index: 8;
   display: inline-flex;
   align-items: center;
@@ -400,13 +411,13 @@
 }
 .achievements-viewport .rope-reattach:hover {
   background: #fffef4;
-  transform: translateX(-50%) translateY(-1px);
+  transform: translateY(-1px);
 }
 .achievements-viewport .rope-reattach[hidden] {
   display: none;
 }
 .achievements-viewport .rope-reattach:active {
-  transform: translateX(-50%) translateY(3px);
+  transform: translateY(3px);
   box-shadow: 0 1px #d7b26d;
 }
 
@@ -420,8 +431,13 @@
 }
 
 @keyframes reattach-pop {
-  from { opacity: 0; transform: translateX(-50%) scale(0.84) translateY(6px); }
-  to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+  from { opacity: 0; transform: scale(0.84) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .achievements-viewport .rope-reattach { width: 44px; padding: 0; justify-content: center; }
+  .rope-reattach span { display: none; }
 }
 
 .certificate-view {

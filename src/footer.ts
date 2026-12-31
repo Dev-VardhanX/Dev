@@ -603,7 +603,8 @@ export function mountFooter(footer: HTMLElement): void {
     const footerH = fRect.height;
     return {
       width: Math.max(280, document.documentElement.clientWidth),
-      height: Math.max(600, Math.ceil(footerTop + footerH)),
+      // Reserve the strip occupied by landed certificates without extending the document.
+      height: Math.max(600, Math.ceil(footerTop + footerH) - Number(footer.dataset.paperInset ?? 0)),
       footerTop,
       footerH,
     };
@@ -1566,6 +1567,7 @@ export function mountFooter(footer: HTMLElement): void {
     window.setTimeout(() => { solidsDirty = true; }, 420);
   }, { passive: true });
 
+  new MutationObserver(handleResize).observe(footer, { attributeFilter: ['data-paper-inset'] });
   new ResizeObserver(handleResize).observe(document.documentElement);
   new ResizeObserver(() => {
     solidsDirty = true;

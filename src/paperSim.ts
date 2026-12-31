@@ -16,7 +16,7 @@ export interface PaperAnchor {
   ropeAngle: number;
   pegLength: number;
   pegAngle: number;
-  grounded: boolean;
+  clearance: number;
 }
 
 interface PaperBody {
@@ -31,6 +31,8 @@ interface PaperBody {
   anchorY: number;
   lastX: number;
   lastY: number;
+  velocityX: number;
+  flutter: number;
   currentTilt: number;
   restTiltRad: number;
   tiltVel: number;
@@ -254,7 +256,7 @@ export class PaperClothesline {
     const restTiltRad = angleDeg * Math.PI / 180;
     return {
       texHandle, geo, mesh, shadowGeo, shadowMesh,
-      w: 0, h: 0, anchorX: 0, anchorY: 0, lastX: 0, lastY: 0,
+      w: 0, h: 0, anchorX: 0, anchorY: 0, lastX: 0, lastY: 0, velocityX: 0, flutter: 0,
       currentTilt: restTiltRad, restTiltRad, tiltVel: 0,
       bend: 0, bendVel: 0, twist: 0, twistVel: 0,
       phase: index * 1.47 + .3, curlSign: index % 2 ? -1 : 1,
@@ -262,18 +264,21 @@ export class PaperClothesline {
     };
   }
 
-  public resize(): void {
-    this.width = this.viewport.clientWidth;
-    this.height = this.viewport.clientHeight;
-    if (!this.width || !this.height) return;
+  public resize(height = this.viewport.clientHeight, offset = 0): void {
+    const width = this.viewport.clientWidth;
+    if (!width || !height) return;
     const pad = 48;
-    this.canvas.style.top = -pad + 'px';
-    this.canvas.style.height = this.height + pad * 2 + 'px';
-    this.camera.right = this.width;
-    this.camera.top = pad;
-    this.camera.bottom = -(this.height + pad);
+    if (width !== this.width || height !== this.height) {
+      this.width = width;
+      this.height = height;
+      this.canvas.style.top = -pad + 'px';
+      this.canvas.style.height = height + pad * 2 + 'px';
+      this.camera.right = width;
+      this.renderer.setSize(width, height + pad * 2, false);
+    }
+    this.camera.top = offset + pad;
+    this.camera.bottom = offset - height - pad;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(this.width, this.height + pad * 2, false);
   }
 
   public setPointer(clientX: number, clientY: number): void {
@@ -315,11 +320,17 @@ export class PaperClothesline {
 
       // Pendulum motion stays independent of bending. A moving clamp leads
       // the loose edge, which swings past its rest angle on release.
-      const breeze = a.grounded ? 0 : Math.sin(this.time * 1.65 + b.phase);
-      const tilt = b.restTiltRad + .16 * Math.sin(a.ropeAngle) + vx * .00045 + breeze * .013;
-      const lift = b.isHovered ? .12 + b.hoverV * .35 : 0;
-      const bend = .07 + .09 * breeze + lift + vy * .0006;
-      const twist = .08 * b.curlSign + (b.hoverU - .5) * lift * 1.2 + vx * .00032;
+      const free = THREE.MathUtils.clamp(a.clearance / (a.h * .55), 0, 1);
+      const breeze = free * Math.sin(this.time * 1.65 + b.phase);
+      const speed = Math.min(1, Math.hypot(vx, vy) / 850);
+      b.flutter += (free * speed - b.flutter) * (1 - Math.exp(-8 * dt));
+      // A sudden change of direction kicks the sheet, then the edge catches up.
+      b.tiltVel += (vx - b.velocityX) * .0022 * free;
+      b.velocityX = vx;
+      const tilt = b.restTiltRad + .12 * Math.sin(a.ropeAngle) + vx * .00026 + breeze * .013;
+      const lift = b.isHovered ? .1 + b.hoverV * .36 : 0;
+      const bend = .06 + .08 * breeze + lift + vy * .00034 * free;
+      const twist = .06 * b.curlSign + (b.hoverU - .5) * lift * 1.5 + vx * .00027;
       for (let s = 0; s < steps; s++) {
         b.tiltVel += ((tilt - b.currentTilt) * 80 - b.tiltVel * 8) * h;
         b.currentTilt += b.tiltVel * h;
@@ -327,6 +338,12 @@ export class PaperClothesline {
         b.bend += b.bendVel * h;
         b.twistVel += ((twist - b.twist) * 105 - b.twistVel * 9) * h;
         b.twist += b.twistVel * h;
+      }
+      // Limit the low corner as the sheet meets the footer.
+      const limit = Math.min(.5, (a.clearance + 6) / (a.w * .5));
+      if (Math.abs(b.currentTilt) > limit) {
+        b.currentTilt = Math.sign(b.currentTilt) * limit;
+        b.tiltVel *= -.15;
       }
       a.pegAngle = b.currentTilt;
       b.anchorX = a.x - a.pegLength * Math.sin(a.pegAngle);
@@ -342,6 +359,7 @@ export class PaperClothesline {
     const lift = b.shadowGeo.attributes.aLift as THREE.BufferAttribute;
     const cos = Math.cos(b.currentTilt), sin = Math.sin(b.currentTilt);
     const segment = b.h / ROWS;
+    const wave = this.time * 12 + b.phase;
 
     // Integrate the tangent of each strip, rather than pulling separate
     // vertices towards the cursor. Every segment retains its printed length.
@@ -352,7 +370,8 @@ export class PaperClothesline {
       for (let r = 0; r < NY; r++) {
         if (r > 0) {
           const v = (r - .5) / ROWS;
-          const curl = .36 * u * u * v ** 4;
+          const ripple = b.flutter * .29 * v * v * Math.sin(wave - v * 5 + u * 1.8);
+          const curl = .3 * u * u * v ** 4 + ripple;
           const angle = THREE.MathUtils.clamp(v * (b.bend + u * b.twist) + curl, -.85, .95);
           down += segment * Math.cos(angle);
           z += segment * Math.sin(angle);

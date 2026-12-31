@@ -216,6 +216,10 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   let ropeDragId: number | null = null;
   let certRopeDrag: { id: number; index: number; startX: number; startY: number; moved: boolean } | undefined;
   let draggedCert = false;
+  let pointerX = 0, pointerY = 0;
+  const footer = document.getElementById('contact')!;
+  let overlay = false;
+  let overlayTop = 0;
 
   // Fixed rope arc fractions & resting X positions for each certificate (single-rope static row)
   const ropeTs = records.map(() => 0.5);
@@ -303,7 +307,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   }
 
   const anchors: PaperAnchor[] = records.map(() => ({
-    x: 0, y: 0, w: 0, h: 0, ropeAngle: 0, grounded: false, pegAngle: 0, pegLength: 17,
+    x: 0, y: 0, w: 0, h: 0, ropeAngle: 0, clearance: Infinity, pegAngle: 0, pegLength: 17,
   }));
 
   function layoutRowAndBounds() {
@@ -339,23 +343,44 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       items[i].style.transform = '';
     }
 
-    // Leave a full paper height below the lowest peg and room for the reset control.
-    const drop = Math.min(144, Math.max(88, certH * .8));
-    viewport.style.setProperty('--drop', drop + 'px');
+    viewport.style.setProperty('--rope-width', vpWidth + 'px');
+    viewport.style.setProperty('--sheet-height', certH + 'px');
+    const bounds = measureBounds();
     rope.setAttachmentWeights(ropeTs);
     rope.configure({
       leftHookX,
       leftHookY: PEG_PIVOT_Y,
       rightHookX,
       rightHookY: PEG_PIVOT_Y,
-      floorY: PEG_PIVOT_Y + drop,
-      topY: 6,
+      ...bounds,
       minX: 18,
       maxX: Math.max(180, vpWidth - 18),
     });
 
     ropeDom.svg.setAttribute('preserveAspectRatio', 'none');
-    ropeDom.svg.setAttribute('viewBox', `0 0 ${vpWidth} ${viewport.clientHeight}`);
+    updateView();
+  }
+
+  // Read the footer itself. Scroll height can include the falling objects.
+  function measureBounds() {
+    const rect = viewport.getBoundingClientRect();
+    const bottom = footer.getBoundingClientRect().bottom - rect.top;
+    return {
+      topY: -rect.top - window.scrollY + 26,
+      floorY: bottom - certH - anchors[0].pegLength - 8,
+    };
+  }
+
+  function updateView() {
+    const needsOverlay = rope.isDetached || rope.isDragging;
+    if (needsOverlay !== overlay) {
+      overlay = needsOverlay;
+      section.classList.toggle('rope-overlay', overlay);
+    }
+    overlayTop = overlay ? viewport.getBoundingClientRect().top : 0;
+    const height = overlay ? window.innerHeight : viewport.clientHeight;
+    ropeDom.svg.setAttribute('viewBox', `0 ${-overlayTop} ${vpWidth} ${height}`);
+    paperSim?.resize(height, overlayTop);
   }
 
   function clientToRope(clientX: number, clientY: number): { x: number; y: number } {
@@ -366,7 +391,12 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   function onDetachStateChanged() {
     const isDet = rope.isDetached;
     section.classList.toggle('is-rope-detached', isDet);
+    const wasOverlay = overlay;
+    updateView();
+    if (wasOverlay && !overlay) draw(1 / 60);
     reattachBtn.hidden = !isDet;
+    const inset = rope.bothDetached ? Math.ceil(certH + anchors[0].pegLength + 32) : 0;
+    if (inset !== Number(footer.dataset.paperInset ?? 0)) footer.dataset.paperInset = String(inset);
   }
 
   function renderRopeDom() {
@@ -413,17 +443,40 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       anchors[i].w = certW;
       anchors[i].h = certH;
       anchors[i].ropeAngle = ropeSample.angle;
-      anchors[i].grounded = ropeSample.y >= rope.floorY - 1;
+      anchors[i].clearance = rope.floorY - ropeSample.y;
     }
   }
 
   function applyPegTransforms() {
     for (let i = 0; i < buttons.length; i++) {
       const dx = anchors[i].x - restCenterX[i];
-      const dy = anchors[i].y - PEG_PIVOT_Y;
+      const dy = anchors[i].y - PEG_PIVOT_Y + overlayTop;
       const deg = ((anchors[i].pegAngle || 0) * 180) / Math.PI;
       buttons[i].style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${deg.toFixed(2)}deg)`;
     }
+  }
+
+  function followPointer(dt: number) {
+    const zone = Math.min(96, window.innerHeight * .2);
+    const edge = Math.max(0, pointerY - window.innerHeight + zone) - Math.max(0, zone - pointerY);
+    if (edge) window.scrollBy({ top: Math.max(-1, Math.min(1, edge / zone)) * 1150 * dt, behavior: 'instant' });
+    const p = clientToRope(pointerX, pointerY);
+    rope.moveDrag(p.x, p.y);
+  }
+
+  function draw(dt: number) {
+    renderRopeDom();
+    syncAnchorsFromRope();
+    // Skip mesh uploads and full-screen WebGL draws when the line is offscreen.
+    const inView = !overlay || anchors.some(a => {
+      const y = a.y + overlayTop;
+      return y > -a.h - a.w && y < window.innerHeight + a.w;
+    });
+    if (paperSim) {
+      if (paperSim.canvas.hidden === inView) paperSim.canvas.hidden = !inView;
+      if (inView) paperSim.update(dt, anchors);
+    }
+    applyPegTransforms();
   }
 
   function tick(now: number) {
@@ -432,11 +485,14 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     last = now;
 
     if (paperSim) {
+      if (rope.isDragging) followPointer(dtSec);
+      if (overlay || rope.isDragging || rope.isDetached) {
+        const bounds = measureBounds();
+        rope.setBounds(bounds.topY, bounds.floorY);
+        onDetachStateChanged();
+      }
       rope.step(dtSec);
-      renderRopeDom();
-      syncAnchorsFromRope();
-      paperSim.update(dtSec, anchors);
-      applyPegTransforms();
+      draw(dtSec);
 
       frame = requestAnimationFrame(tick);
       return;
@@ -445,11 +501,12 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   }
 
   function sync() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    const active = visible || ropeDragId !== null || Boolean(certRopeDrag);
+    const active = visible || rope.isDetached || ropeDragId !== null || Boolean(certRopeDrag);
     const needsLoop = active && !reduced.matches && !dialog.open && Boolean(paperSim);
-    if (needsLoop) {
+    if (!needsLoop) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else if (!frame) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -458,6 +515,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   reattachBtn.onclick = () => {
     rope.reattachBoth();
     onDetachStateChanged();
+    section.scrollIntoView({ block: 'center', behavior: 'smooth' });
     sync();
   };
 
@@ -471,6 +529,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     e.preventDefault();
     const p = clientToRope(e.clientX, e.clientY);
     ropeDom.svg.setPointerCapture(e.pointerId);
+    pointerX = e.clientX;
+    pointerY = e.clientY;
     ropeDragId = e.pointerId;
     rope.startDrag(p.x, p.y, explicitEnd);
     ropeDom.svg.classList.add('is-dragging-rope');
@@ -512,7 +572,11 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   };
 
   window.addEventListener('pointermove', e => {
-    if (!dialog.open && (visible || ropeDragId !== null || certRopeDrag)) {
+    if (e.pointerId === ropeDragId || e.pointerId === certRopeDrag?.id) {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+    }
+    if (!dialog.open && (visible || rope.isDetached || ropeDragId !== null || certRopeDrag)) {
       paperSim?.setPointer(e.clientX, e.clientY);
     }
 
@@ -561,15 +625,10 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   layoutRowAndBounds();
 
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(viewport);
+  window.addEventListener('resize', layoutRowAndBounds);
   new ResizeObserver(() => {
     layoutRowAndBounds();
-    paperSim?.resize();
-    if (paperSim) {
-      renderRopeDom();
-      syncAnchorsFromRope();
-      paperSim.update(1 / 60, anchors);
-      applyPegTransforms();
-    }
+    if (paperSim) draw(1 / 60);
   }).observe(viewport);
 
   reduced.onchange = () => {
@@ -582,7 +641,6 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     } else {
       mountPaperSim();
       layoutRowAndBounds();
-      paperSim?.resize();
     }
     sync();
   };

@@ -48,7 +48,7 @@ for (const width of [320, 1440]) {
   });
 }
 
-test('grabbing an outer sheet preserves pointer offset and cannot detach either knot', () => {
+test('grabbing an outer sheet preserves pointer offset during a short tug', () => {
   const rope = setup(1280);
   const node = rope.nodes[3];
   const y = node.y;
@@ -56,8 +56,6 @@ test('grabbing an outer sheet preserves pointer offset and cannot detach either 
   rope.moveDrag(180, 196);
   run(rope, .5);
   assert.ok(Math.abs(node.y - y - 6) < .1);
-  rope.moveDrag(-500, 800);
-  run(rope, .5);
   rope.endDrag();
   run(rope, 2);
   assert.equal(rope.isDetached, false);
@@ -75,4 +73,47 @@ test('rope motion is independent of display refresh rate', () => {
   });
   assert.deepEqual(positions[0], positions[1]);
   assert.deepEqual(positions[0], positions[2]);
+});
+
+for (const width of [375, 1280]) {
+  test('carry the middle anywhere, land at the footer and pick it back up at ' + width, () => {
+    const rope = setup(width);
+    rope.setBounds(-1900, 4800);
+    rope.startDrag(width / 2, 38);
+    rope.moveDrag(width - 55, -1350);
+    run(rope, .4);
+    assert.ok(rope.bothDetached);
+    assert.ok(rope.nodes.some(n => Math.abs(n.x - width + 55) < 25 && n.y < -1300));
+    rope.moveDrag(65, 480);
+    run(rope, .4);
+    rope.endDrag();
+    run(rope, 7);
+    for (const [i, n] of rope.nodes.entries()) {
+      assert.ok(Math.abs(n.y - 4800) < .1);
+      if (i) assert.ok(n.x > rope.nodes[i - 1].x);
+    }
+    rope.setBounds(-1900, 5100);
+    assert.equal(rope.nodes[0].y, 5100);
+    rope.startDrag(width / 2, 5100);
+    rope.moveDrag(width / 2, 75);
+    run(rope, .5);
+    rope.endDrag();
+    assert.equal(rope.isDetached, false);
+    assert.ok(rope.nodes.every(n => n.y < 70));
+  });
+}
+
+test('a loose knot snaps back when released near its hook', () => {
+  const rope = setup(1280);
+  rope.setBounds(-1500, 4600);
+  rope.startDrag(20, 30, 'left');
+  rope.moveDrag(230, 280);
+  run(rope, .5);
+  assert.equal(rope.leftAttached, false);
+  assert.equal(rope.rightAttached, true);
+  rope.moveDrag(65, 55);
+  rope.endDrag();
+  assert.equal(rope.isDetached, false);
+  assert.equal(rope.nodes[0].x, 20);
+  assert.equal(rope.nodes[0].y, 30);
 });

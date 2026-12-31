@@ -33,8 +33,9 @@ const LAST = NODE_COUNT - 1;
 const STEP = 1 / 240;
 const CONSTRAINT_ITERS = 12;
 
-// Weighted Verlet chain. The lower stop is the height of a peg when its
-// suspended sheet touches the cloud bank, not the bottom of the document.
+// All coordinates are relative to the original hook row. The floor is the
+// lowest safe peg position, allowing for the paper hanging beneath it.
+const SNAP_RADIUS = 76;
 export class RopeSimulation {
   public readonly nodes: RopeNode[] = [];
   public readonly nodeCount = NODE_COUNT;
@@ -60,6 +61,7 @@ export class RopeSimulation {
   private dragIndex = -1;
   private dragTargetX = 0;
   private dragTargetY = 0;
+  private pullingLine = false;
   private grabOffsetX = 0;
   private grabOffsetY = 0;
   private accumulator = 0;
@@ -91,13 +93,13 @@ export class RopeSimulation {
   public get nearLeftHook(): boolean {
     if (this.leftAttached) return false;
     const n = this.nodes[0];
-    return Math.hypot(n.x - this.leftHookX, n.y - this.leftHookY) < 36;
+    return Math.hypot(n.x - this.leftHookX, n.y - this.leftHookY) < SNAP_RADIUS;
   }
 
   public get nearRightHook(): boolean {
     if (this.rightAttached) return false;
     const n = this.nodes[LAST];
-    return Math.hypot(n.x - this.rightHookX, n.y - this.rightHookY) < 36;
+    return Math.hypot(n.x - this.rightHookX, n.y - this.rightHookY) < SNAP_RADIUS;
   }
 
   public get leftPulse(): number {
@@ -175,6 +177,22 @@ export class RopeSimulation {
     }
   }
 
+  public setBounds(top: number, floor: number): void {
+    const delta = floor - this.floorY;
+    if (Math.abs(delta) > .5 || Math.abs(top - this.topY) > .5) {
+      for (const n of this.nodes) {
+        if (this.bothDetached && !this.isDragging && n.y >= this.floorY - 1) {
+          n.y += delta;
+          n.py += delta;
+        }
+        n.y = Math.min(floor, Math.max(top, n.y));
+        n.py = Math.min(floor, Math.max(top, n.py));
+      }
+      this.topY = top;
+      this.floorY = floor;
+    }
+  }
+
   private pinNode(i: number, x: number, y: number): void {
     const n = this.nodes[i];
     n.x = x;
@@ -207,6 +225,7 @@ export class RopeSimulation {
 
   private grab(index: number, x: number, y: number) {
     this.dragIndex = index;
+    this.pullingLine = false;
     const node = this.nodes[index];
     this.grabOffsetX = node.x - x;
     this.grabOffsetY = node.y - y;
@@ -219,7 +238,7 @@ export class RopeSimulation {
       this.grab(end === 'left' ? 0 : LAST, x, y);
       return;
     }
-    // Only the knots can unhook the line.
+    // Leave a short tug elastic. A longer pull carries the whole line.
     let nearest = 1;
     let distance = Infinity;
     for (let i = 1; i < LAST; i++) {
@@ -228,10 +247,12 @@ export class RopeSimulation {
       if (d < distance) { nearest = i; distance = d; }
     }
     this.grab(nearest, x, y);
+    this.pullingLine = true;
   }
 
   public startDragAtT(t: number, x: number, y: number): void {
     this.grab(Math.max(1, Math.min(LAST - 1, Math.round(t * LAST))), x, y);
+    this.pullingLine = true;
   }
 
   public moveDrag(x: number, y: number): void {
@@ -239,32 +260,55 @@ export class RopeSimulation {
     if (i < 0) return;
     this.dragTargetX = Math.max(this.minX, Math.min(this.maxX, x + this.grabOffsetX));
     this.dragTargetY = Math.max(this.topY, Math.min(this.floorY, y + this.grabOffsetY));
-    if (i === 0 && this.leftAttached &&
-        Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) > 26) {
+    const dx = this.dragTargetX - (this.leftHookX + this.restSpan * i / LAST);
+    const dy = this.dragTargetY - this.leftHookY;
+    if (i === 0 && this.leftAttached && Math.hypot(dx, dy) > 24) {
       this.leftAttached = false;
       this.leftHookPulse = 1;
     }
-    if (i === LAST && this.rightAttached &&
-        Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) > 26) {
+    if (i === LAST && this.rightAttached && Math.hypot(dx, dy) > 24) {
       this.rightAttached = false;
       this.rightHookPulse = 1;
+    }
+
+    const pull = Math.hypot(dx, dy);
+    if (this.pullingLine && pull > Math.min(145, this.restSpan * .32)) {
+      this.leftAttached = this.rightAttached = false;
+    }
+    // An end can swing from the other hook until the line runs out of slack.
+    if (this.isDetached && !this.bothDetached) {
+      const pivot = this.leftAttached ? 0 : LAST;
+      const distance = Math.hypot(this.dragTargetX - this.nodes[pivot].x, this.dragTargetY - this.nodes[pivot].y);
+      if (distance > this.segLen * Math.abs(pivot - i) + 95) {
+        this.leftAttached = this.rightAttached = false;
+      }
     }
   }
 
   public endDrag(): void {
     const i = this.dragIndex;
     this.dragIndex = -1;
+    if (i < 0) return;
     if (i === 0 && !this.leftAttached &&
-        Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) < 36) {
+        Math.hypot(this.dragTargetX - this.leftHookX, this.dragTargetY - this.leftHookY) < SNAP_RADIUS) {
       this.reattach('left');
     }
     if (i === LAST && !this.rightAttached &&
-        Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) < 36) {
+        Math.hypot(this.dragTargetX - this.rightHookX, this.dragTargetY - this.rightHookY) < SNAP_RADIUS) {
       this.reattach('right');
     }
+    if (this.pullingLine && this.isDetached &&
+        Math.abs(this.dragTargetY - this.leftHookY) < SNAP_RADIUS &&
+        Math.abs(this.dragTargetX - (this.leftHookX + this.restSpan * i / LAST)) < SNAP_RADIUS) {
+      this.reattachBoth();
+    }
+    this.pullingLine = false;
   }
 
   public reattach(end: RopeEnd): void {
+    // Never feed a multi-screen teleport into the constraint solver.
+    const n = this.nodes[end === 'left' ? 0 : LAST];
+    if (Math.abs(n.y - this.leftHookY) > this.restSpan + 100) this.resetNodes();
     if (end === 'left') {
       this.leftAttached = true;
       this.snapLeftFlash = 1;
@@ -278,6 +322,7 @@ export class RopeSimulation {
 
   public reattachBoth(): void {
     this.dragIndex = -1;
+    this.resetNodes();
     this.reattach('left');
     this.reattach('right');
   }
@@ -301,26 +346,33 @@ export class RopeSimulation {
     this.rightHookPulse = Math.max(0, this.rightHookPulse - STEP * 2.8);
     this.snapLeftFlash = Math.max(0, this.snapLeftFlash - STEP * 2.6);
     this.snapRightFlash = Math.max(0, this.snapRightFlash - STEP * 2.6);
-    const gravity = this.isDetached ? 1450 : 480;
+    // Spread the sheets as air resistance slows the released line. Allow folds
+    // to straighten without pushing compressed segments back into a knot.
+    const freeFall = this.bothDetached && !this.isDragging;
+    const gravity = this.isDetached ? 2160 : 480;
     for (let i = 0; i <= LAST; i++) {
       if ((i === 0 && this.leftAttached) || (i === LAST && this.rightAttached)) continue;
       const n = this.nodes[i];
       const vx = (n.x - n.px) * .977;
-      const vy = (n.y - n.py) * .981;
+      const vy = (n.y - n.py) * (this.bothDetached ? .994 : .984);
       n.px = n.x;
       n.py = n.y;
       if (i === this.dragIndex) {
         const dx = this.dragTargetX - n.x;
         const dy = this.dragTargetY - n.y;
-        const k = Math.min(.23, 6 / Math.max(1, Math.hypot(dx, dy)));
-        n.x += dx * k;
-        n.y += dy * k;
+        n.x += dx * .62;
+        n.y += dy * .62;
+        // Bound release velocity even if a pointer event skipped several frames.
+        n.px = n.x - Math.max(-4, Math.min(4, dx * .15));
+        n.py = n.y - Math.max(-4, Math.min(4, dy * .15));
       } else {
         const wind = this.isDetached ? 0 : 26 * Math.sin(this.time * 1.7 + i * .17);
         const t = i / LAST;
         const sag = Math.sin(Math.PI * t) * Math.min(24, this.restSpan * .02);
         const tension = this.isDetached ? 0 : (this.leftHookY + sag - n.y) * 95;
-        n.x += vx + (this.leftHookX + this.restSpan * t - n.x) * 38 * STEP * STEP;
+        const home = this.leftHookX + this.restSpan * t;
+        const lateral = freeFall ? (home - n.x) * 9 : this.isDetached || this.isDragging ? 0 : (home - n.x) * 38;
+        n.x += vx + lateral * STEP * STEP;
         n.y += vy + (gravity + wind + tension) * STEP * STEP;
       }
     }
@@ -335,8 +387,11 @@ export class RopeSimulation {
         const wa = this.fixed(i) ? 0 : a.invMass;
         const wb = this.fixed(i + 1) ? 0 : b.invMass;
         if (wa + wb === 0 || length < 1e-6) continue;
-        if (this.isDetached && length < this.segLen) continue;
-        const correction = .86 * (length - this.segLen) / (length * (wa + wb));
+        // Allow compression, but retain enough bending resistance to keep
+        // loose segments from collapsing into a single point on impact.
+        if (this.isDetached && length < this.segLen && (freeFall || length > this.segLen * .95)) continue;
+        const rest = this.isDetached && length < this.segLen ? this.segLen * .95 : this.segLen;
+        const correction = .86 * (length - rest) / (length * (wa + wb));
         a.x += dx * correction * wa;
         a.y += dy * correction * wa;
         b.x -= dx * correction * wb;
@@ -345,19 +400,22 @@ export class RopeSimulation {
 
       for (let i = 0; i <= LAST; i++) {
         const n = this.nodes[i];
-        // Bound side travel so a loose line stays within the section.
-        const restX = this.leftHookX + i / LAST * this.restSpan;
-        const travel = this.segLen * 1.45;
-        n.x = Math.max(this.minX, restX - travel, Math.min(this.maxX, restX + travel, n.x));
+        n.x = Math.max(this.minX, Math.min(this.maxX, n.x));
         n.y = Math.max(this.topY, Math.min(this.floorY, n.y));
       }
     }
 
-    for (const n of this.nodes) {
+    for (const [i, n] of this.nodes.entries()) {
       if (n.y >= this.floorY) {
         const impact = n.y - n.py;
         n.py = n.y + (impact > .55 ? impact * .17 : 0);
         n.px += (n.x - n.px) * .42;
+        if (freeFall) {
+          const target = this.leftHookX + this.restSpan * i / LAST;
+          const slip = (target - n.x) * .016;
+          n.x += slip;
+          n.px += slip;
+        }
       } else if (n.y <= this.topY) n.py = n.y;
     }
   }
