@@ -8,7 +8,7 @@ Dev Vardhan will provide the final content later. Keep sample records together i
 
 - **Heading** — Portfolio
 - **Introduction draft** — “Hi, I’m Dev Vardhan, an Android developer, and I build…”
-- **Skills categories** — Android Development, Languages, AI/ML and Web & Frontend
+- **Skills categories** — Android Development, Languages, AI/ML, Web & Frontend, and Other Tools
 
 Keep the ellipsis in the preview until the final line is supplied.
 

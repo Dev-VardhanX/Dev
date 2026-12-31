@@ -2,6 +2,7 @@ import {
   siKotlin, siJetpackcompose, siMaterialdesign, siOpenjdk, siC,
   siPython, siNumpy, siPandas,
   siReact, siTypescript, siVite,
+  siGit, siGithub, siSupabase, siFirebase, siCloudinary,
   type SimpleIcon,
 } from 'simple-icons';
 
@@ -29,5 +30,9 @@ export const skills: Record<string, Skill[]> = {
   ],
   web: [
     ['React', siReact, '#087b9b'], ['TypeScript', siTypescript], ['Vite', siVite, '#7044cc'],
+  ],
+  tools: [
+    ['Git', siGit], ['GitHub', siGithub], ['Supabase', siSupabase, '#168653'],
+    ['Firebase', siFirebase, '#d95013'], ['Cloudinary', siCloudinary, '#3456db'],
   ],
 };

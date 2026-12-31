@@ -19,6 +19,7 @@ export function mountSkills(section: HTMLElement): PencilDrawBridge {
     const label = button.textContent!.trim();
     list.setAttribute('aria-label', template ? `${label} · ${tape.textContent}` : label);
     list.classList.toggle('is-languages', category === 'languages');
+    list.classList.toggle('is-tools', category === 'tools');
     releases.hidden = category !== 'android';
     const tiles = skills[category].map(([label, icon, color], index) => {
       const tile = document.createElement('li');

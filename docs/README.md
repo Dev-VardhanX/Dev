@@ -17,7 +17,7 @@ Dev Vardhan is an Android developer. The portfolio should feel like a playful tr
 | Clouds | Fluffy clouds drift continuously on their own across the bottom edge of the portrait, with rounded toy planes and birds passing smoothly below. |
 | Achievements and experience | Five sample certificates hang from a draggable rope. Select a sheet to enlarge it. Pull the line free and carry it anywhere on the page. The loose rope and certificates tumble onto the footer shapes and push them around. Reattach rope brings it back. |
 | Short cloud break | A brief return to the same sky, planes and birds. |
-| Skills | Four compact choices stay visible on the left. Selecting one changes the board on the right. |
+| Skills | Five compact choices stay visible on the left. Selecting one changes the board on the right. |
 | Clouds | Another cluster of clouds leads into the work. |
 | Projects | Browse one project at a time or open All projects to choose by thumbnail and name. Each project includes a demo, screenshot and technologies. |
 | Mark wall | Visitors choose any color, place a dot on a whiteboard, undo it or place it again. A count shows participation. |
