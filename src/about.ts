@@ -1,7 +1,9 @@
 import './about.css';
+import { github, githubUrl, leetcode, leetcodeUrl } from './data/profiles';
 import {
-  ABOUT_GITHUB,
-  ABOUT_LEETCODE,
+  type GitHubActivity,
+  type LeetCodeStats,
+  difficultyStyles,
   ABOUT_PROFILE,
   type ContributionDay,
   type DifficultyStat,
@@ -95,9 +97,54 @@ function buildProfileCard(): HTMLElement {
   return card;
 }
 
-function buildLeetCodeCard(): HTMLElement {
+const loading = 'Loading activity…';
+
+function pending(card: HTMLElement, head: HTMLElement, message: string) {
+  card.append(head, el('p', 'about-card-sub', message));
+  return card;
+}
+
+function mountStats<T extends { updatedAt: number }>(
+  parent: HTMLElement, name: string, build: (stats?: T, message?: string) => HTMLElement
+) {
+  let card = build();
+  let updatedAt = 0;
+  parent.append(card);
+  async function refresh() {
+    try {
+      const response = await fetch('/api/profiles/' + name, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error('Activity unavailable');
+      const stats: T = await response.json();
+      if (stats.updatedAt !== updatedAt) {
+        const next = build(stats);
+        const scroll = next.querySelector('.gh-scroll');
+        const previous = card.querySelector('.gh-scroll');
+        card.replaceWith(next);
+        card = next;
+        if (scroll) scroll.scrollLeft = previous?.scrollLeft ?? scroll.scrollWidth;
+        updatedAt = stats.updatedAt;
+      }
+    } catch {
+      if (!updatedAt) {
+        const fallback = build(undefined, 'Activity is temporarily unavailable. Visit my profile for updates.');
+        card.replaceWith(fallback);
+        card = fallback;
+      }
+    }
+    if (updatedAt && Date.now() - updatedAt > 30 * 60_000) {
+      const sub = card.querySelector('.about-card-sub')!;
+      if (!sub.querySelector('time')) {
+        sub.append(el('time', undefined, ' · Last updated ' + new Date(updatedAt).toLocaleString()));
+      }
+    }
+    if (card.isConnected) window.setTimeout(refresh, updatedAt ? 300_000 : 60_000);
+  }
+  void refresh();
+}
+
+function buildLeetCodeCard(stats?: LeetCodeStats, message = loading): HTMLElement {
   const card = el('article', 'about-card about-card--leetcode');
-  card.setAttribute('aria-label', 'LeetCode sample stats');
+  card.setAttribute('aria-label', 'LeetCode stats');
 
   const head = el('div', 'about-card-head');
   const titleRow = el('div', 'about-card-title-row');
@@ -114,18 +161,20 @@ function buildLeetCodeCard(): HTMLElement {
   const titleCopy = el('div');
   titleCopy.append(
     el('h3', 'about-card-title', 'LeetCode'),
-    el('p', 'about-card-sub', `@${ABOUT_LEETCODE.username}`)
+    el('p', 'about-card-sub', `@${leetcode}`)
   );
   titleRow.append(iconBox, titleCopy);
 
   const link = el('a', 'about-ext-link', 'Profile');
-  link.href = ABOUT_LEETCODE.profileUrl;
+  link.href = leetcodeUrl;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.append(externalArrowSvg());
   head.append(titleRow, link);
 
-  const totalSolved = ABOUT_LEETCODE.difficulties.reduce((sum, d) => sum + d.solved, 0);
+  if (!stats) return pending(card, head, message);
+  const difficulties = difficultyStyles.map((style, i) => ({ ...style, ...stats.difficulties[i] }));
+  const totalSolved = difficulties.reduce((sum, d) => sum + d.solved, 0);
 
   // Tactile clay donut/pie chart
   const donutWrap = el('div', 'lc-donut-wrap');
@@ -133,7 +182,7 @@ function buildLeetCodeCard(): HTMLElement {
     viewBox: '0 0 200 200',
     class: 'lc-donut-svg',
     role: 'img',
-    'aria-label': `LeetCode pie chart: ${totalSolved} solved (${ABOUT_LEETCODE.difficulties.map((d) => `${d.solved} ${d.label}`).join(', ')})`,
+    'aria-label': `LeetCode pie chart: ${totalSolved} solved (${difficulties.map((d) => `${d.solved} ${d.label}`).join(', ')})`,
   });
 
   const cx = 100;
@@ -185,9 +234,9 @@ function buildLeetCodeCard(): HTMLElement {
       centerLabel.textContent = 'solved';
       return;
     }
-    const stat = ABOUT_LEETCODE.difficulties.find((d) => d.id === id);
+    const stat = difficulties.find((d) => d.id === id);
     if (stat) {
-      const pct = ((stat.solved / totalSolved) * 100).toFixed(0);
+      const pct = ((stat.solved / Math.max(1, totalSolved)) * 100).toFixed(0);
       centerNum.textContent = String(stat.solved);
       centerLabel.textContent = `${stat.label} · ${pct}%`;
     }
@@ -220,8 +269,9 @@ function buildLeetCodeCard(): HTMLElement {
   // Wrap slices in an SVG group rotated -90deg around (100, 100) so CSS never overrides the pivot.
   const sliceGroup = svgEl('g', { transform: `rotate(-90 ${cx} ${cy})` });
   let offset = 0;
-  for (const stat of ABOUT_LEETCODE.difficulties) {
-    const segLen = Math.max(4, (stat.solved / totalSolved) * circ - gapPx);
+  for (const stat of difficulties) {
+    if (!stat.solved) continue;
+    const segLen = Math.max(4, (stat.solved / Math.max(1, totalSolved)) * circ - gapPx);
     const circle = svgEl('circle', {
       cx,
       cy,
@@ -248,14 +298,14 @@ function buildLeetCodeCard(): HTMLElement {
     });
     sliceMap.set(stat.id, circle);
     sliceGroup.append(circle);
-    offset += (stat.solved / totalSolved) * circ;
+    offset += (stat.solved / Math.max(1, totalSolved)) * circ;
   }
   svg.append(sliceGroup);
 
   donutWrap.append(svg, center);
 
   const legend = el('ul', 'lc-legend');
-  for (const stat of ABOUT_LEETCODE.difficulties) {
+  for (const stat of difficulties) {
     const li = el('li');
     const btn = el('button', 'lc-legend-btn');
     btn.type = 'button';
@@ -293,18 +343,18 @@ function buildLeetCodeCard(): HTMLElement {
     return pill;
   };
   meta.append(
-    makePill('Rank', ABOUT_LEETCODE.ranking),
-    makePill('Streak', `${ABOUT_LEETCODE.streakDays}d`),
-    makePill('Accept', ABOUT_LEETCODE.acceptance)
+    makePill('Rank', '#' + stats.ranking.toLocaleString('en-US')),
+    makePill('Max streak', `${stats.streakDays}d`),
+    makePill('Accept', stats.acceptance)
   );
 
   card.append(head, body, meta);
   return card;
 }
 
-function buildGitHubCard(): HTMLElement {
+function buildGitHubCard(stats?: GitHubActivity, message = loading): HTMLElement {
   const card = el('article', 'about-card about-card--wide about-card--github');
-  card.setAttribute('aria-label', 'GitHub sample contribution heatmap');
+  card.setAttribute('aria-label', 'GitHub contribution heatmap');
 
   const head = el('div', 'about-card-head');
   const titleRow = el('div', 'about-card-title-row');
@@ -325,7 +375,7 @@ function buildGitHubCard(): HTMLElement {
   const titleCopy = el('div');
   titleCopy.append(
     el('h3', 'about-card-title', 'GitHub Activity'),
-    el('p', 'about-card-sub', `@${ABOUT_GITHUB.username} · Sample contributions`)
+    el('p', 'about-card-sub', `@${github}`)
   );
   titleRow.append(iconBox, titleCopy);
 
@@ -336,16 +386,20 @@ function buildGitHubCard(): HTMLElement {
     return pill;
   };
   const link = el('a', 'about-ext-link', 'GitHub');
-  link.href = ABOUT_GITHUB.profileUrl;
+  link.href = githubUrl;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.append(externalArrowSvg());
 
+  if (!stats) {
+    head.append(titleRow, link);
+    return pending(card, head, message);
+  }
   right.append(
-    makeStat('contributions', ABOUT_GITHUB.totalContributions.toLocaleString()),
-    makeStat('longest streak', `${ABOUT_GITHUB.longestStreak}d`, true),
-    makeStat('repos', String(ABOUT_GITHUB.repos), true),
-    makeStat('stars', String(ABOUT_GITHUB.stars), true),
+    makeStat('contributions', stats.totalContributions.toLocaleString()),
+    makeStat('longest streak', `${stats.longestStreak}d`, true),
+    makeStat('repos', String(stats.repos), true),
+    makeStat('stars', String(stats.stars), true),
     link
   );
   head.append(titleRow, right);
@@ -355,11 +409,18 @@ function buildGitHubCard(): HTMLElement {
 
   const months = el('div', 'gh-months');
   months.setAttribute('aria-hidden', 'true');
-  for (const m of ABOUT_GITHUB.months) {
-    const span = el('span', undefined, m.label);
-    span.style.gridColumn = String(m.weekIndex + 1);
+  const firstRow = new Date(stats.days[0].dateIso).getUTCDay();
+  const weeks = Math.ceil((firstRow + stats.days.length) / 7);
+  board.style.setProperty('--weeks', String(weeks));
+  stats.days.forEach((day, i) => {
+    if (!day.dateIso.endsWith('-01')) return;
+    const column = Math.floor((firstRow + i) / 7);
+    if (column >= weeks - 1) return;
+    const label = new Date(day.dateIso).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+    const span = el('span', undefined, label);
+    span.style.gridColumn = String(column + 1);
     months.append(span);
-  }
+  });
 
   const weekdays = el('div', 'gh-weekdays');
   weekdays.setAttribute('aria-hidden', 'true');
@@ -369,59 +430,61 @@ function buildGitHubCard(): HTMLElement {
 
   const grid = el('div', 'gh-grid');
   grid.setAttribute('role', 'grid');
-  grid.setAttribute('aria-label', 'Weekly GitHub contribution grid (sample data)');
+  grid.setAttribute('aria-label', 'Weekly GitHub contribution grid');
 
   const readout = el('p', 'gh-readout');
   readout.setAttribute('aria-live', 'polite');
 
+  const total = stats.totalContributions.toLocaleString();
   function showDefaultReadout() {
     readout.textContent = '';
     readout.append(
-      el('strong', undefined, `${ABOUT_GITHUB.totalContributions.toLocaleString()} contributions`),
-      document.createTextNode(' in the last year · hover or tap any tile to inspect (sample data)')
+      el('strong', undefined, `${total} contributions`),
+      document.createTextNode(' in the last year · hover or tap any tile to inspect')
     );
   }
 
-  function showDayReadout(day: ContributionDay) {
+  function showDayReadout(day: ContributionDay, label: string) {
     const word = day.count === 1 ? 'contribution' : 'contributions';
     readout.textContent = '';
     readout.append(
       el('strong', undefined, `${day.count} ${word}`),
-      document.createTextNode(` on ${day.label} (sample)`)
+      document.createTextNode(` on ${label}`)
     );
   }
 
   let selectedCell: HTMLButtonElement | null = null;
-  for (const week of ABOUT_GITHUB.weeks) {
-    for (const day of week) {
-      const cell = el('button', 'gh-cell');
-      cell.type = 'button';
-      cell.dataset.level = String(day.level);
-      cell.setAttribute('aria-label', `${day.count} contributions on ${day.label} (sample)`);
+  const dates = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+  for (const day of stats.days) {
+    const label = dates.format(new Date(day.dateIso));
+    const cell = el('button', 'gh-cell');
+    if (!grid.childElementCount) cell.style.gridRow = String(firstRow + 1);
+    cell.type = 'button';
+    cell.dataset.level = String(day.level);
+    cell.setAttribute('aria-label', `${day.count} contributions on ${label}`);
 
-      cell.addEventListener('pointerenter', () => showDayReadout(day));
-      cell.addEventListener('focus', () => showDayReadout(day));
-      cell.addEventListener('pointerleave', () => {
-        if (!selectedCell) showDefaultReadout();
-      });
-      cell.addEventListener('blur', () => {
-        if (!selectedCell) showDefaultReadout();
-      });
-      cell.addEventListener('click', () => {
-        if (selectedCell === cell) {
-          cell.classList.remove('is-selected');
-          selectedCell = null;
-          showDefaultReadout();
-        } else {
-          selectedCell?.classList.remove('is-selected');
-          cell.classList.add('is-selected');
-          selectedCell = cell;
-          showDayReadout(day);
-        }
-      });
+    cell.addEventListener('pointerenter', () => showDayReadout(day, label));
+    cell.addEventListener('focus', () => showDayReadout(day, label));
+    cell.addEventListener('pointerleave', () => {
+      if (!selectedCell) showDefaultReadout();
+    });
+    cell.addEventListener('blur', () => {
+      if (!selectedCell) showDefaultReadout();
+    });
+    cell.addEventListener('click', () => {
+      if (selectedCell === cell) {
+        cell.classList.remove('is-selected');
+        selectedCell = null;
+        showDefaultReadout();
+      } else {
+        selectedCell?.classList.remove('is-selected');
+        cell.classList.add('is-selected');
+        selectedCell = cell;
+        showDayReadout(day, label);
+      }
+    });
 
-      grid.append(cell);
-    }
+    grid.append(cell);
   }
 
   showDefaultReadout();
@@ -454,7 +517,9 @@ export function mountAbout(section: HTMLElement): void {
   }
 
   const bento = el('div', 'about-bento');
-  bento.append(buildProfileCard(), buildLeetCodeCard(), buildGitHubCard());
+  bento.append(buildProfileCard());
+  mountStats(bento, 'leetcode', buildLeetCodeCard);
+  mountStats(bento, 'github', buildGitHubCard);
   inner.append(title, bento);
   section.replaceChildren(inner);
 }

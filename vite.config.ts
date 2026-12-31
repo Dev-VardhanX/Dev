@@ -1,16 +1,20 @@
+import { createProfiles } from './server/profiles.mjs';
 import { defineConfig } from 'vite';
 
 import { createWall } from './server/wall.mjs';
 import type { ViteDevServer, PreviewServer } from 'vite';
 
-function attachWall(server: ViteDevServer | PreviewServer) {
+function attachApi(server: ViteDevServer | PreviewServer) {
   const wall = createWall();
+  const profiles = createProfiles();
   server.middlewares.use('/api/marks', wall.api);
+  server.middlewares.use('/api/profiles', profiles.api);
   server.httpServer?.once('close', wall.close);
+  server.httpServer?.once('close', profiles.close);
 }
 
 export default defineConfig({
-  plugins: [{ name: 'mark-wall', configureServer: attachWall, configurePreviewServer: attachWall }],
+  plugins: [{ name: 'portfolio-api', configureServer: attachApi, configurePreviewServer: attachApi }],
   server: {
     watch: { ignored: ['**/.wall-data/**'] },
     host: true,

@@ -1,3 +1,5 @@
+import { githubUrl } from './profiles';
+
 export type FooterShapeKind = 'circle' | 'triangle' | 'square' | 'pill';
 
 export interface FooterLinkConfig {
@@ -18,9 +20,9 @@ export const FOOTER_LINKS: readonly FooterLinkConfig[] = [
     id: 'github',
     label: 'GitHub',
     shape: 'circle',
-    href: 'https://github.com/your-username',
+    href: githubUrl,
     external: true,
-    ariaLabel: 'GitHub profile (placeholder link)',
+    ariaLabel: 'Dev-VardhanX on GitHub',
   },
   {
     id: 'linkedin',

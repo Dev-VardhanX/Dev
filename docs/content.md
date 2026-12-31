@@ -12,6 +12,16 @@ Dev Vardhan will provide the final content later. Keep sample records together i
 
 Keep the ellipsis in the preview until the final line is supplied.
 
+## Live coding activity
+
+The About cards use [Dev-VardhanX on GitHub](https://github.com/Dev-VardhanX) and [\_dev\_0 on LeetCode](https://leetcode.com/u/_dev_0/). The footer shares the GitHub link. Keep [the handles](../src/data/profiles.ts) available to both the build and the Node server.
+
+Run `npm run build` and `npm start` with Node 24. The [profile service](../server/profiles.mjs) also runs with Vite development and preview. It fetches both public profiles on startup and every 15 minutes without credentials. Open pages check `/api/profiles/github` and `/api/profiles/leetcode` every five minutes.
+
+GitHub supplies the public calendar, daily color levels and repository data. The streak covers the displayed calendar. Stars are summed across owned public repositories. LeetCode supplies solved questions by difficulty, rank and calendar streak. Acceptance is accepted submissions divided by all submissions.
+
+Each source keeps its last successful response in `profiles.sqlite` under `WALL_DATA_DIR` (default `.wall-data`). Keep this directory persistent. If the public calendar markup or LeetCode query changes, check the server logs for refresh failures. After 30 minutes the affected card shows its last update time. With no saved data the card keeps its profile link and shows an availability message.
+
 ## Content to collect
 
 | Section | Needed later | During layout work |
@@ -19,7 +29,7 @@ Keep the ellipsis in the preview until the final line is supplied.
 | Achievements and experience | Certificate or event title, issuer, date, participation or result, image and optional credential link. Ask for role and dates if separate experience entries are wanted. | Use numbered sample cards with varied title lengths and blank image areas. |
 | Skills | Skill names grouped under each category, preferred order and any icons | Use sample tile names and vary the number per category. |
 | Projects | Selected projects, screenshots, descriptions, technologies, repository and live links where available | Use “Sample project 01” and “Sample project 02” with image placeholders. Leave URLs empty. |
-| Contact | Public email, LinkedIn and GitHub URLs | Omit links until supplied. |
+| Contact | Public email, LinkedIn and resume | GitHub is connected. |
 | About and education | Bio and education details if included | Leave both sections out of the first draft. |
 | Mark wall | Final prompt and count wording | Show the shared count of active marks. |
 
