@@ -339,7 +339,18 @@ function buildLeetCodeCard(stats?: LeetCodeStats, message = loading): HTMLElemen
     makePill('Accept', stats.acceptance)
   );
 
-  card.append(head, body, meta);
+  card.append(head, body);
+  if (stats.languages?.length) {
+    const languages = el('div', 'lc-languages');
+    languages.append(el('span', undefined, 'Solved by language'));
+    for (const { name, solved } of stats.languages) {
+      const item = el('span', undefined, name + ' \u00b7 ');
+      item.append(el('strong', undefined, solved.toLocaleString()));
+      languages.append(item);
+    }
+    card.append(languages);
+  }
+  card.append(meta);
   return card;
 }
 

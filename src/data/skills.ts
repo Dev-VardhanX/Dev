@@ -1,5 +1,5 @@
 import {
-  siKotlin, siJetpackcompose, siMaterialdesign,
+  siKotlin, siJetpackcompose, siMaterialdesign, siOpenjdk, siC,
   siPython, siPytorch, siTensorflow, siNumpy, siPandas, siScikitlearn,
   siHtml5, siCss, siJavascript, siTypescript, siReact, siNodedotjs,
   type SimpleIcon,
@@ -17,6 +17,10 @@ export const skills: Record<string, Skill[]> = {
     ['Kotlin', siKotlin], ['Jetpack Compose', siJetpackcompose, '#2865bc'],
     ['Material 3', siMaterialdesign, '#168653'], ['MVVM', layers],
     ['Room', database], ['Retrofit', requests],
+  ],
+  languages: [
+    ['Kotlin', siKotlin], ['Java', siOpenjdk, '#cb4c28'],
+    ['Python', siPython], ['C', siC, '#2865bc'],
   ],
   // AI/ML and Web Development still use sample content.
   ai: [

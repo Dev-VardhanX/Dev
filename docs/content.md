@@ -18,7 +18,7 @@ The About cards use [Dev-VardhanX on GitHub](https://github.com/Dev-VardhanX) an
 
 Run `npm run build` and `npm start` with Node 24. The [profile service](../server/profiles.mjs) also runs with Vite development and preview. It fetches both public profiles on startup and every 15 minutes without credentials. Open pages check `/api/profiles/github` and `/api/profiles/leetcode` every five minutes.
 
-GitHub supplies the public calendar and daily color levels. The total includes all contributions shown on the calendar. LeetCode supplies solved questions by difficulty, rank and calendar streak. Acceptance is accepted submissions divided by all submissions.
+GitHub supplies the public calendar and daily color levels. The total includes all contributions shown on the calendar. LeetCode supplies solved questions by difficulty and language, rank and calendar streak. A problem can count toward several languages, so the overall total comes from the difficulty breakdown. Acceptance is accepted submissions divided by all submissions.
 
 Each source keeps its last successful response in `profiles.sqlite` under `WALL_DATA_DIR` (default `.wall-data`). Keep this directory persistent. If the public calendar markup or LeetCode query changes, check the server logs for refresh failures. After 30 minutes the affected card shows its last update time. With no saved data the card keeps its profile link and shows an availability message.
 
@@ -27,7 +27,7 @@ Each source keeps its last successful response in `profiles.sqlite` under `WALL_
 | Section | Needed later | During layout work |
 | --- | --- | --- |
 | Achievements and experience | Certificate or event title, issuer, date, participation or result, image and optional credential link. Ask for role and dates if separate experience entries are wanted. | Use numbered sample cards with varied title lengths and blank image areas. |
-| Skills | Skill names grouped under each category, preferred order and any icons | Use sample tile names and vary the number per category. |
+| Skills | AI/ML and Web Development skills | Android and Languages are confirmed. |
 | Projects | Selected projects, screenshots, descriptions, technologies, repository and live links where available | Use “Sample project 01” and “Sample project 02” with image placeholders. Leave URLs empty. |
 | Contact | Resume | GitHub, LinkedIn and the public email are connected. |
 | About and education | Optional bio revisions | The profile lists the B.Tech. program and both CBSE qualifications. |

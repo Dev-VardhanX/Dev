@@ -24,6 +24,11 @@ test('solved counts are unique questions while acceptance uses submissions', () 
     allQuestionsCount: ['Hard', 'Easy', 'Medium'].map(difficulty => ({ difficulty, count: 100 })),
     matchedUser: {
       profile: { ranking: 40 }, userCalendar: { streak: 7 },
+      languageProblemCount: [
+        { languageName: 'C', problemsSolved: 1 },
+        { languageName: 'Java', problemsSolved: 3 },
+        { languageName: 'Python3', problemsSolved: 2 },
+      ],
       submitStatsGlobal: {
         acSubmissionNum: [
           { difficulty: 'All', count: 3, submissions: 6 },
@@ -36,6 +41,9 @@ test('solved counts are unique questions while acceptance uses submissions', () 
   const result = parseLeetCode({ data });
   assert.deepEqual(result.difficulties.map(d => d.solved), [2, 1, 0]);
   assert.equal(result.acceptance, '75.0%');
+  assert.deepEqual(result.languages, [
+    { name: 'Java', solved: 3 }, { name: 'Python 3', solved: 2 }, { name: 'C', solved: 1 },
+  ]);
   data.matchedUser.submitStatsGlobal.acSubmissionNum[0].count++;
   assert.throws(() => parseLeetCode({ data }));
 });

@@ -44,7 +44,7 @@ async function loadGitHub() {
 }
 
 export function parseLeetCode({ data }) {
-  const { profile, userCalendar, submitStatsGlobal: stats } = data.matchedUser;
+  const { profile, userCalendar, languageProblemCount, submitStatsGlobal: stats } = data.matchedUser;
   const lookup = (list, difficulty) => list.find(row => row.difficulty === difficulty);
   const accepted = count(lookup(stats.acSubmissionNum, 'All').submissions);
   const attempts = count(lookup(stats.totalSubmissionNum, 'All').submissions);
@@ -56,6 +56,11 @@ export function parseLeetCode({ data }) {
     throw new Error('Incomplete LeetCode breakdown');
   return {
     difficulties, ranking: count(profile.ranking), streakDays: count(userCalendar.streak),
+    // A problem can be solved in several languages. Keep these counts independent.
+    languages: languageProblemCount.map(({ languageName, problemsSolved }) => ({
+      name: languageName === 'Python3' ? 'Python 3' : languageName,
+      solved: count(problemsSolved),
+    })).sort((a, b) => b.solved - a.solved),
     acceptance: attempts ? (100 * accepted / attempts).toFixed(1) + '%' : '—',
   };
 }
@@ -66,6 +71,7 @@ async function loadLeetCode() {
     matchedUser(username: $username) {
       profile { ranking }
       userCalendar { streak }
+      languageProblemCount { languageName problemsSolved }
       submitStatsGlobal {
         acSubmissionNum { difficulty count submissions }
         totalSubmissionNum { difficulty submissions }

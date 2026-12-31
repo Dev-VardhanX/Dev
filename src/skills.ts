@@ -12,7 +12,8 @@ export function mountSkills(section: HTMLElement): PencilDrawBridge {
   function select(button: HTMLButtonElement) {
     const category = button.dataset.category!;
     buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-    sample.hidden = category === 'android';
+    sample.hidden = category !== 'ai' && category !== 'web';
+    list.classList.toggle('is-languages', category === 'languages');
     releases.hidden = category !== 'android';
     const tiles = skills[category].map(([label, icon, color], index) => {
       const tile = document.createElement('li');

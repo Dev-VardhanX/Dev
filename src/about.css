@@ -384,6 +384,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lc-languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 16px;
+  color: #264a70;
+  font: 500 13px/1.35 var(--font-ui);
+}
+
+.lc-languages span:first-child {
+  width: 100%;
+  text-align: center;
+  color: #486b8d;
+  font-size: 12px;
+}
+
+.lc-languages + .lc-meta { margin-top: 0; }
+
 .lc-meta {
   display: flex;
   flex-wrap: wrap;

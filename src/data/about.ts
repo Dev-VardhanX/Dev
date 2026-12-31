@@ -26,6 +26,7 @@ export interface LeetCodeStats {
   updatedAt: number;
   ranking: number;
   streakDays: number;
+  languages?: { name: string; solved: number }[];
   acceptance: string;
   difficulties: Pick<DifficultyStat, 'solved' | 'total'>[];
 }
