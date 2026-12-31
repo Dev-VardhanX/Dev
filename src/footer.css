@@ -18,32 +18,10 @@
   -webkit-user-select: none;
 }
 
-.clay-footer-heading {
-  margin: 0;
-  font: 600 clamp(30px, 4.4vw, 56px)/1.08 Fredoka, sans-serif;
-  letter-spacing: -0.025em;
-  color: #183c63;
-}
-
-.clay-footer-heading span {
-  position: relative;
-  display: inline-block;
-  font: 600 1.24em/0.92 Caveat, cursive;
-  transform: rotate(-4deg);
-}
-
-.clay-footer-heading span::after {
-  content: '';
-  position: absolute;
-  inset: 98% -4% auto 0;
-  height: 0.14em;
-  border-top: 0.065em solid #ff85a6;
-  border-radius: 50%;
-}
 
 .clay-footer-hint {
   margin: 10px auto 0;
-  font: 700 clamp(14px, 1.4vw, 17px)/1.35 Nunito, sans-serif;
+  font: 500 clamp(14px, 1.4vw, 17px)/1.35 var(--font-ui);
   color: rgba(24, 60, 99, 0.86);
 }
 
@@ -135,7 +113,7 @@
   justify-content: center;
   gap: 6px;
   pointer-events: none;
-  font-family: Fredoka, sans-serif;
+  font-family: var(--font-ui);
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1;

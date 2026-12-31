@@ -6,25 +6,7 @@
 
 .achievements h2 {
   margin: 0 0 1.1em;
-  font: 600 clamp(36px, 4.65vw, 96px)/1.15 Fredoka, sans-serif;
-  letter-spacing: -.035em;
   text-align: center;
-}
-
-.achievements h2 span {
-  display: inline-block;
-  position: relative;
-  font: 600 1.13em/1 Caveat, cursive;
-  transform: rotate(-3deg);
-}
-
-.achievements h2 span::after {
-  content: '';
-  position: absolute;
-  inset: 100% -1% auto 18%;
-  height: .11em;
-  border-top: .065em solid #ff87a8;
-  border-radius: 50%;
 }
 
 .achievements button {
@@ -192,24 +174,24 @@
 .paper small {
   right: 5.5%;
   top: 9%;
-  font: 800 3cqw/1 Nunito, sans-serif;
+  font: 600 3cqw/1 var(--font-ui);
   color: #334c69;
 }
 .imprint, .event, .result, .recipient { width: 100%; }
-.imprint { top: 13%; font: 850 3.4cqw/1 Nunito,sans-serif; }
-.event { top: 25%; font: 600 8.8cqw/1 Fredoka,sans-serif; letter-spacing: -.035em; }
-[data-layout=classic] .event { font: bold 8.4cqw/1 Georgia,serif; }
-[data-layout=sun] .event { font: 600 10cqw/.88 Caveat,cursive; }
-.result { top: 43%; font: 900 3.1cqw/1 Nunito,sans-serif; text-transform: uppercase; letter-spacing: .14em; }
-.recipient { top: 52%; font: 600 8.4cqw/1 Caveat,cursive; color: #273d60; }
+.imprint { top: 13%; font: 600 3.4cqw/1 var(--font-ui); }
+.event { top: 25%; font: 700 8.2cqw/1 var(--font-ui); letter-spacing: -.03em; }
+[data-layout=classic] .event { font: 700 8cqw/1 var(--font-ui); }
+[data-layout=sun] .event { font: 700 8.4cqw/1 var(--font-ui); }
+.result { top: 43%; font: 600 3.1cqw/1 var(--font-ui); text-transform: uppercase; letter-spacing: .12em; }
+.recipient { top: 53%; font: 600 6.4cqw/1 var(--font-ui); color: #273d60; }
 .signature, .issued {
   bottom: 17%;
   width: 22%;
   border-bottom: .25cqw solid;
   padding-bottom: .55cqw;
 }
-.signature { left: 14%; font: 600 5cqw/1 Caveat,cursive; }
-.issued { right: 14%; font: 750 3cqw/1 Nunito,sans-serif; }
+.signature { left: 14%; font: 500 3.6cqw/1 var(--font-ui); }
+.issued { right: 14%; font: 500 3cqw/1 var(--font-ui); }
 
 .seal {
   top: 69%;

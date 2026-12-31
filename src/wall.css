@@ -4,29 +4,10 @@
   text-align: center;
   color: #183c63;
 }
-.wall h2 {
-  margin: 0;
-  font: 600 clamp(35px, 5vw, 74px)/1.1 Fredoka, sans-serif;
-  letter-spacing: -.03em;
-}
-.wall h2 span {
-  position: relative;
-  display: inline-block;
-  transform: rotate(-5deg);
-  font: 600 1.25em/.95 Caveat, cursive;
-}
-.wall h2 span::after {
-  content: '';
-  position: absolute;
-  inset: 100% -5% auto 0;
-  height: .15em;
-  border-top: .06em solid #ff83a5;
-  border-radius: 50%;
-}
 .wall-instruction {
   margin: 24px auto 32px;
   width: 90%;
-  font: 700 clamp(16px,1.5vw,20px)/1.4 Nunito, sans-serif;
+  font: 500 clamp(16px,1.5vw,20px)/1.4 var(--font-ui);
 }
 .wall-frame {
   width: min(90%, 1050px);
@@ -127,7 +108,7 @@
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  font: 800 17px/1 Nunito, sans-serif;
+  font: 700 17px/1 var(--font-ui);
   pointer-events: none;
 }
 .wall-rainbow.custom::after { content: ''; background: var(--paint); }
@@ -141,11 +122,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 550 17px/1 Fredoka, sans-serif;
+  font: 550 17px/1 var(--font-ui);
 }
 .wall-undo svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .wall-undo:disabled, .wall-palette:has(:disabled) { opacity: .6; }
-.wall-total { margin: 42px 0 6px; font: 550 24px/1.2 Fredoka, sans-serif; }
+.wall-total { margin: 42px 0 6px; font: 550 24px/1.2 var(--font-ui); }
 .wall-note { margin: 0 auto; width: 90%; font-weight: 700; font-size: 14px; }
 #keyboard-tip, .wall:has(.wall-board:focus-visible) #mark-instruction { display: none; }
 .wall:has(.wall-board:focus-visible) #keyboard-tip { display: block; }

@@ -108,7 +108,7 @@ function paintCertificateCanvas(
     ctx.drawImage(loadedImg, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
     if (record.isSample) {
       ctx.fillStyle = '#334c69';
-      ctx.font = `800 ${3 * cqw}px Nunito, sans-serif`;
+      ctx.font = `600 ${3 * cqw}px Fredoka, sans-serif`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
       ctx.fillText('Sample', W * 0.945, H * 0.09);
@@ -240,7 +240,7 @@ function paintCertificateCanvas(
   // --- Sample badge ---
   if (record.isSample) {
     ctx.fillStyle = '#334c69';
-    ctx.font = `800 ${3 * cqw}px Nunito, sans-serif`;
+    ctx.font = `600 ${3 * cqw}px Fredoka, sans-serif`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
     ctx.fillText('Sample', W * 0.945, H * 0.09);
@@ -252,29 +252,29 @@ function paintCertificateCanvas(
   ctx.fillStyle = ink;
 
   // Imprint / issuer
-  ctx.font = `850 ${3.4 * cqw}px Nunito, sans-serif`;
+  ctx.font = `600 ${3.4 * cqw}px Fredoka, sans-serif`;
   ctx.fillText(record.issuer, W * 0.5, H * 0.13);
 
-  // Event title
+  // Event title (unified in Fredoka across all certificate layouts)
   if (layout === 'classic') {
-    ctx.font = `700 ${8.4 * cqw}px Georgia, serif`;
+    ctx.font = `700 ${8 * cqw}px Fredoka, sans-serif`;
     ctx.fillText(record.title, W * 0.5, H * 0.25);
   } else if (layout === 'sun') {
-    ctx.font = `600 ${10 * cqw}px Caveat, cursive`;
-    ctx.fillText(record.title, W * 0.5, H * 0.235);
+    ctx.font = `700 ${8.4 * cqw}px Fredoka, sans-serif`;
+    ctx.fillText(record.title, W * 0.5, H * 0.245);
   } else {
-    ctx.font = `600 ${8.8 * cqw}px Fredoka, sans-serif`;
+    ctx.font = `700 ${8.2 * cqw}px Fredoka, sans-serif`;
     ctx.fillText(record.title, W * 0.5, H * 0.245);
   }
 
   // Outcome uppercase tracked
-  ctx.font = `900 ${3.1 * cqw}px Nunito, sans-serif`;
-  drawSpacedText(ctx, record.outcome.toUpperCase(), W * 0.5, H * 0.43, 0.44 * cqw);
+  ctx.font = `600 ${3.1 * cqw}px Fredoka, sans-serif`;
+  drawSpacedText(ctx, record.outcome.toUpperCase(), W * 0.5, H * 0.43, 0.36 * cqw);
 
   // Recipient
   ctx.fillStyle = '#273d60';
-  ctx.font = `600 ${8.4 * cqw}px Caveat, cursive`;
-  ctx.fillText('Dev Vardhan', W * 0.5, H * 0.52);
+  ctx.font = `600 ${6.4 * cqw}px Fredoka, sans-serif`;
+  ctx.fillText('Dev Vardhan', W * 0.5, H * 0.53);
 
   // Signature + line
   ctx.fillStyle = ink;
@@ -286,15 +286,15 @@ function paintCertificateCanvas(
   ctx.lineTo(W * 0.36, sigY);
   ctx.stroke();
   ctx.textBaseline = 'bottom';
-  ctx.font = `600 ${5 * cqw}px Caveat, cursive`;
-  ctx.fillText(record.issuer.split(' ')[0], W * 0.25, sigY - 0.65 * cqw);
+  ctx.font = `500 ${3.6 * cqw}px Fredoka, sans-serif`;
+  ctx.fillText(record.issuer.split(' ')[0], W * 0.25, sigY - 0.8 * cqw);
 
   // Issued date + line
   ctx.beginPath();
   ctx.moveTo(W * 0.64, sigY);
   ctx.lineTo(W * 0.86, sigY);
   ctx.stroke();
-  ctx.font = `750 ${3 * cqw}px Nunito, sans-serif`;
+  ctx.font = `500 ${3 * cqw}px Fredoka, sans-serif`;
   ctx.fillText(record.date, W * 0.75, sigY - 0.8 * cqw);
 
   // --- Gold Foil Seal + Ribbon ---

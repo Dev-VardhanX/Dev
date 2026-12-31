@@ -242,7 +242,7 @@ export class PaperClothesline {
       this.scene.add(body.mesh);
     });
 
-    // Redraw razor-sharp textures once Fredoka / Caveat / Nunito fonts finish loading
+    // Redraw razor-sharp textures once Fredoka finishes loading
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         for (const b of this.bodies) b.texHandle.redraw();
