@@ -1,7 +1,9 @@
 import type { AchievementRecord } from './data/achievements';
+import type { CertPalette } from './certificateTexture';
+import { PaperClothesline } from './paperSim';
 import './achievements.css';
 
-const palettes = [
+const palettes: Array<[string, string, string]> = [
   ['#1a5295', '#bcdcff', '#ff798a'],
   ['#216d60', '#bcebd8', '#ffa848'],
   ['#a04925', '#ffe2a0', '#61bcb5'],
@@ -10,6 +12,12 @@ const palettes = [
   ['#11667a', '#bdebf8', '#ff9b52'],
   ['#4445a1', '#cfd2ff', '#ef7993'],
 ];
+
+const layouts: Array<'waves' | 'classic' | 'sun'> = [
+  'waves', 'classic', 'sun', 'waves', 'classic', 'sun', 'classic',
+];
+
+const restAngles = [-3, 2, -1.5, 3, -2, 1.5, 2.5];
 
 function certificate(record: AchievementRecord, index: number) {
   const paper = document.createElement('div');
@@ -27,7 +35,7 @@ function certificate(record: AchievementRecord, index: number) {
   paper.style.setProperty('--print', ink);
   paper.style.setProperty('--tint', tint);
   paper.style.setProperty('--ribbon', ribbon);
-  paper.dataset.layout = ['waves', 'classic', 'sun', 'waves', 'classic', 'sun', 'classic'][index % 7];
+  paper.dataset.layout = layouts[index % layouts.length];
   paper.innerHTML = `
     <div class="engraving"></div>
     <div class="imprint"></div>
@@ -65,6 +73,12 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   let drag: { id: number; start: number; offset: number } | undefined;
   let swiped = false;
 
+  const certPalettes: CertPalette[] = records.map((_, index) => {
+    const [ink, tint, ribbon] = palettes[index % palettes.length];
+    return { ink, tint, ribbon, layout: layouts[index % layouts.length] };
+  });
+
+  const buttons: HTMLButtonElement[] = [];
   const items = records.map((record, index) => {
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -72,7 +86,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-label', [record.isSample ? 'Sample certificate' : 'Certificate',
       record.title, record.outcome, record.issuer, record.date].join(', '));
-    button.style.setProperty('--angle', [-3, 2, -1.5, 3, -2, 1.5, 2.5][index % 7] + 'deg');
+    button.style.setProperty('--angle', restAngles[index % restAngles.length] + 'deg');
     const sheet = certificate(record, index);
     if (record.isSample) {
       const label = document.createElement('small');
@@ -100,10 +114,43 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
         sync();
       }
     });
+    buttons.push(button);
     item.append(button);
     track.append(item);
     return item;
   });
+
+  // Shared WebGL cloth/paper simulation canvas (falls back cleanly to static DOM paper if reduced motion or no WebGL)
+  let paperSim: PaperClothesline | null = null;
+  function mountPaperSim() {
+    if (paperSim || reduced.matches) return;
+    try {
+      paperSim = new PaperClothesline(viewport, records, certPalettes, restAngles);
+      section.classList.add('has-paper-mesh');
+    } catch {
+      paperSim = null;
+      section.classList.remove('has-paper-mesh');
+    }
+  }
+  function unmountPaperSim() {
+    if (!paperSim) return;
+    paperSim.dispose();
+    paperSim = null;
+    section.classList.remove('has-paper-mesh');
+  }
+  mountPaperSim();
+
+  const anchors = records.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
+  function sampleAnchors() {
+    const vpRect = viewport.getBoundingClientRect();
+    for (let i = 0; i < buttons.length; i++) {
+      const r = buttons[i].getBoundingClientRect();
+      anchors[i].x = r.left - vpRect.left + r.width * 0.5;
+      anchors[i].y = r.top - vpRect.top;
+      anchors[i].w = r.width;
+      anchors[i].h = r.height;
+    }
+  }
 
   // Wrap individual sheets outside the viewport. Each certificate exists once,
   // so the entire row stays clickable and has a single keyboard reading order.
@@ -118,30 +165,47 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   }
 
   function tick(now: number) {
-    const dt = Math.max(0, Math.min(now - last, 60));
+    const dtMs = Math.max(0, Math.min(now - last, 60));
     last = now;
+
+    const autoplay = !paused && !hovering && !drag && !track.querySelector(':focus-visible');
     if (destination !== null) {
-      offset += (destination - offset) * (1 - Math.exp(-dt / 65));
+      offset += (destination - offset) * (1 - Math.exp(-dtMs / 65));
       if (Math.abs(destination - offset) < .5) {
         offset = destination;
         destination = null;
-        paint();
-        sync();
-        return;
       }
-    } else {
-      offset += dt * .022;
+      paint();
+    } else if (autoplay) {
+      offset += dtMs * .022;
+      paint();
     }
-    paint();
-    frame = requestAnimationFrame(tick);
+
+    if (paperSim) {
+      sampleAnchors();
+      paperSim.update(dtMs * 0.001, anchors);
+      // Keep running so breeze sway, hover curl, and inertia settle continuously while visible!
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+
+    if (destination !== null || autoplay) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      frame = 0;
+    }
   }
 
   function sync() {
     cancelAnimationFrame(frame);
+    frame = 0;
     toggle.setAttribute('aria-label', paused ? 'Resume certificates' : 'Pause certificates');
     toggle.classList.toggle('paused', paused);
     const autoplay = !paused && !hovering && !track.querySelector(':focus-visible');
-    if (visible && !reduced.matches && !drag && !dialog.open && (destination !== null || autoplay)) {
+    const needsLoop = visible && !reduced.matches && !dialog.open && (
+      Boolean(paperSim) || (!drag && (destination !== null || autoplay))
+    );
+    if (needsLoop) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -153,6 +217,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       viewport.scrollBy({ left: direction * step });
     } else {
       destination = (destination ?? offset) - direction * step;
+      // Give the hanging papers an immediate crisp inertial swing as the arrow moves the rope!
+      paperSim?.kickAll(direction * 420);
       sync();
     }
   }
@@ -160,18 +226,31 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   section.querySelector<HTMLButtonElement>('[data-action=next]')!.onclick = () => advance(1);
   dialog.querySelector('button')!.onclick = () => dialog.close();
   dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
-  dialog.onclose = () => { hovering = matchMedia('(hover: hover)').matches && viewport.matches(':hover'); sync(); };
+  dialog.onclose = () => {
+    hovering = matchMedia('(hover: hover)').matches && viewport.matches(':hover');
+    sync();
+  };
   track.addEventListener('focusout', () => queueMicrotask(sync));
-  viewport.onpointerenter = e => { hovering = e.pointerType === 'mouse'; sync(); };
-  viewport.onpointerleave = () => { hovering = false; sync(); };
+  viewport.onpointerenter = e => {
+    hovering = e.pointerType === 'mouse';
+    paperSim?.setPointer(e.clientX, e.clientY, 1 / 60);
+    sync();
+  };
+  viewport.onpointerleave = () => {
+    hovering = false;
+    paperSim?.clearPointer();
+    sync();
+  };
   viewport.onpointerdown = e => {
     swiped = false;
+    paperSim?.setPointer(e.clientX, e.clientY, 1 / 60);
     if (reduced.matches || !e.isPrimary || e.button !== 0) return;
     destination = null;
     drag = { id: e.pointerId, start: e.clientX, offset };
     sync();
   };
   viewport.onpointermove = e => {
+    paperSim?.setPointer(e.clientX, e.clientY, 1 / 60);
     if (drag?.id !== e.pointerId) return;
     const dx = e.clientX - drag.start;
     if (!swiped && Math.abs(dx) < 5) return;
@@ -181,7 +260,11 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     paint();
   };
   function release(e: PointerEvent) {
-    if (drag?.id === e.pointerId) { drag = undefined; sync(); }
+    if (drag?.id === e.pointerId) {
+      drag = undefined;
+      if (e.pointerType !== 'mouse') paperSim?.clearPointer();
+      sync();
+    }
   }
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
@@ -192,6 +275,22 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     offset = step ? offset * width / step : 0;
     step = width;
     paint();
-  }).observe(items[0]);
-  reduced.onchange = () => { destination = null; viewport.scrollLeft = 0; paint(); sync(); };
+    paperSim?.resize();
+    if (paperSim) {
+      sampleAnchors();
+      paperSim.update(1 / 60, anchors);
+    }
+  }).observe(viewport);
+  reduced.onchange = () => {
+    destination = null;
+    viewport.scrollLeft = 0;
+    if (reduced.matches) {
+      unmountPaperSim();
+    } else {
+      mountPaperSim();
+      paperSim?.resize();
+    }
+    paint();
+    sync();
+  };
 }
