@@ -85,34 +85,23 @@
       </section>
       <div class="cloud-transition cloud-transition--projects" aria-hidden="true"></div>
       <section class="projects" id="projects" aria-labelledby="projects-title">
-        <div class="project-heading">
-          <h2 id="projects-title"><span>My</span> Projects</h2>
-          <button class="project-picker" type="button" aria-haspopup="dialog">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 1h7v7H1zm11 0h7v7h-7zM1 12h7v7H1zm11 0h7v7h-7z"/></svg>
-            All projects
-          </button>
-        </div>
-        <div class="project-stage">
-          <article class="project" aria-labelledby="project-name">
-            <div class="project-art">
-              <div class="project-phone"><img width="360" height="740" alt=""></div>
-              <svg class="project-star" viewBox="0 0 100 100" aria-hidden="true"><use href="#star"/></svg>
-            </div>
-            <div class="project-copy">
-              <span class="project-label">Sample project</span>
-              <h3 id="project-name" aria-live="polite"></h3>
-              <p></p>
-              <ul aria-label="Technologies"></ul>
-              <div class="project-links">
-                <a class="demo-link">Try demo <span aria-hidden="true">↗</span></a>
-                <a class="shot-link">View screenshot</a>
+        <div class="showcase-track">
+          <div class="showcase-stage">
+            <div class="showcase-frame">
+              <h2 id="projects-title" class="showcase-wordmark">Projects</h2>
+              <div class="showcase-fan" role="region" aria-roledescription="carousel" aria-label="Featured projects"></div>
+              <svg class="showcase-star showcase-star--left" viewBox="0 0 100 100" aria-hidden="true"><use href="#star"/></svg>
+              <svg class="showcase-star showcase-star--right" viewBox="0 0 100 100" aria-hidden="true"><use href="#star"/></svg>
+              <div class="showcase-controls">
+                <button type="button" data-action="prev" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
+                <span class="project-count" aria-live="polite"></span>
+                <button type="button" data-action="next" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7"/></svg></button>
+                <button class="project-picker" type="button" aria-haspopup="dialog">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 1h7v7H1zm11 0h7v7h-7zM1 12h7v7H1zm11 0h7v7h-7z"/></svg>
+                  All projects
+                </button>
               </div>
             </div>
-          </article>
-          <div class="project-navigation">
-            <button type="button" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
-            <span class="project-count"></span>
-            <button type="button" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7"/></svg></button>
           </div>
         </div>
         <dialog class="project-index" aria-labelledby="project-index-title">
