@@ -495,9 +495,9 @@ function buildGitHubCard(stats?: GitHubActivity, message = loading): HTMLElement
   const legend = el('div', 'gh-legend');
   legend.setAttribute('aria-hidden', 'true');
   legend.append(el('span', undefined, 'Less'));
-  ['#e5eff6', '#bdeecd', '#76db9f', '#36bc77', '#1c8f55'].forEach((color) => {
+  [0, 1, 2, 3, 4].forEach((level) => {
     const sw = el('span', 'gh-legend-swatch');
-    sw.style.setProperty('--swatch', color);
+    sw.style.setProperty('--swatch', `var(--lvl-${level})`);
     legend.append(sw);
   });
   legend.append(el('span', undefined, 'More'));

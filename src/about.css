@@ -502,14 +502,17 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.about-card--github {
+  --lvl-0: #e5eff6;
+  --lvl-1: #a0e8b3;
+  --lvl-2: #5cd488;
+  --lvl-3: #28b365;
+  --lvl-4: #15864a;
+}
+
 .gh-board {
   --cell: clamp(11px, 1.25vw, 13px);
   --cell-gap: 3.5px;
-  --lvl-0: #e5eff6;
-  --lvl-1: #bdeecd;
-  --lvl-2: #76db9f;
-  --lvl-3: #36bc77;
-  --lvl-4: #1c8f55;
   position: relative;
   display: grid;
   grid-template-columns: 30px max-content;
