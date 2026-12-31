@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { mountWall } from './wall';
+import { mountCursor } from './cursor';
 import { mountProjects } from './projects';
 import './style.css';
 import { mountSkills } from './skills';
@@ -577,3 +578,5 @@ if (projectsSection) mountProjects(projectsSection);
 
 const wall = document.querySelector<HTMLElement>('.wall');
 if (wall) mountWall(wall);
+
+mountCursor();

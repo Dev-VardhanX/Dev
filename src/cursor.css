@@ -1,0 +1,103 @@
+/* Custom Pillowfort-inspired die-cut sticker cursor */
+:root {
+  --cursor-default: default;
+  --cursor-pointer: pointer;
+  --cursor-grab: grab;
+  --cursor-grabbing: grabbing;
+  --cursor-text: text;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: var(--cursor-default);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label,
+  [role='button'],
+  .wall-board:not(:disabled) {
+    cursor: var(--cursor-pointer);
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  input[type='text'],
+  textarea {
+    cursor: var(--cursor-text);
+  }
+
+  .achievements-viewport {
+    cursor: var(--cursor-grab);
+  }
+
+  .achievements-viewport button {
+    cursor: var(--cursor-pointer);
+  }
+
+  #stage.dragging,
+  html.is-cursor-grabbing,
+  html.is-cursor-grabbing * {
+    cursor: var(--cursor-grabbing) !important;
+  }
+}
+
+/* Hide OS cursor only when the live animated drawn cursor overlay is active
+   (automatically disabled inside native <dialog> modals so the CSS sticker cursor stays on top). */
+html.is-cursor-drawn,
+html.is-cursor-drawn * {
+  cursor: none !important;
+}
+
+.drawn-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  display: none;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(-120px, -120px, 0);
+  filter: drop-shadow(0 4px 6px rgba(24, 60, 99, 0.25));
+  transition: opacity 0.14s ease;
+}
+
+html.is-cursor-drawn .drawn-cursor.is-visible {
+  display: block;
+}
+
+.drawn-cursor-rotor {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.drawn-cursor-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  max-width: none;
+  transform-origin: var(--hx) var(--hy);
+  transition: scale 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+}
+
+.drawn-cursor.is-pressed .drawn-cursor-art {
+  scale: 0.89;
+}
+
+.drawn-cursor.is-switching .drawn-cursor-art {
+  scale: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawn-cursor-art {
+    transition: none;
+  }
+}
