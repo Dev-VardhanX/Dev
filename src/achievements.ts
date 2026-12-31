@@ -1,23 +1,8 @@
 import { LooseLine } from './looseLine';
 import type { AchievementRecord } from './data/achievements';
-import type { CertPalette } from './certificateTexture';
 import { PaperClothesline, type PaperAnchor } from './paperSim';
 import { RopeSimulation, type RopeEnd, type RopeSample } from './ropeSim';
 import './achievements.css';
-
-const palettes: Array<[string, string, string]> = [
-  ['#1a5295', '#bcdcff', '#ff798a'],
-  ['#a63762', '#ffd3dc', '#76b0ee'],
-  ['#11667a', '#bdebf8', '#ff9b52'],
-  ['#62429b', '#dfcdff', '#fa8ba8'],
-  ['#216d60', '#bcebd8', '#ffa848'],
-  ['#a04925', '#ffe2a0', '#61bcb5'],
-  ['#4445a1', '#cfd2ff', '#ef7993'],
-];
-
-const layouts: Array<'waves' | 'classic' | 'sun'> = [
-  'waves', 'classic', 'sun', 'classic', 'waves', 'sun', 'classic',
-];
 
 const restAngles = [-2.5, 2, -1.2, 2.4, -1.8, 1.5, 2.2];
 const PEG_PIVOT_Y = 30;
@@ -29,39 +14,6 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
     el.setAttribute(k, v);
   }
   return el;
-}
-
-function certificate(record: AchievementRecord, index: number) {
-  const paper = document.createElement('div');
-  paper.className = 'paper';
-  if (record.imageUrl) {
-    const image = new Image();
-    image.src = record.imageUrl;
-    image.alt = record.imageAlt ?? record.title;
-    paper.append(image);
-    return paper;
-  }
-
-  const [ink, tint, ribbon] = palettes[index % palettes.length];
-  paper.style.setProperty('--print', ink);
-  paper.style.setProperty('--tint', tint);
-  paper.style.setProperty('--ribbon', ribbon);
-  paper.dataset.layout = layouts[index % layouts.length];
-  paper.innerHTML = `
-    <div class="engraving"></div>
-    <div class="imprint"></div>
-    <div class="event"></div>
-    <div class="result"></div>
-    <div class="recipient">Dev Vardhan</div>
-    <div class="signature"></div>
-    <div class="seal"><i>★</i></div>
-    <div class="issued"></div>`;
-  paper.querySelector('.imprint')!.textContent = record.issuer;
-  paper.querySelector('.event')!.textContent = record.title;
-  paper.querySelector('.result')!.textContent = record.outcome;
-  paper.querySelector('.signature')!.textContent = record.issuer.split(' ')[0];
-  paper.querySelector('.issued')!.textContent = record.date;
-  return paper;
 }
 
 interface RopeDom {
@@ -231,36 +183,32 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   let certW = 228;
   let certH = certW / 1.42;
 
-  const certPalettes: CertPalette[] = records.map((_, index) => {
-    const [ink, tint, ribbon] = palettes[index % palettes.length];
-    return { ink, tint, ribbon, layout: layouts[index % layouts.length] };
-  });
-
+  const images: HTMLImageElement[] = [];
   const buttons: HTMLButtonElement[] = [];
   const items = records.map((record, index) => {
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-label', [record.isSample ? 'Sample certificate' : 'Certificate',
-      record.title, record.outcome, record.issuer, record.date].join(', '));
+    const description = [record.title, record.outcome, record.issuer, record.date].join(', ');
+    button.setAttribute('aria-label', 'Certificate: ' + description);
     button.style.setProperty('--angle', restAngles[index % restAngles.length] + 'deg');
-    const sheet = certificate(record, index);
-    if (record.isSample) {
-      const label = document.createElement('small');
-      label.textContent = 'Sample';
-      sheet.append(label);
-    }
+    const sheet = document.createElement('div');
+    sheet.className = 'paper';
+    const image = new Image();
+    image.alt = 'Dev Vardhan, ' + description;
+    image.draggable = false;
+    image.src = record.imageUrl;
+    images.push(image);
+    sheet.append(image);
     button.append(sheet);
     button.addEventListener('click', event => {
       if (draggedCert && event.detail) return;
-      preview.replaceChildren(sheet.cloneNode(true));
-      if (record.credentialUrl) {
-        const link = document.createElement('a');
-        link.href = record.credentialUrl;
-        link.textContent = 'View credential ↗';
-        preview.append(link);
-      }
+      const caption = document.createElement('p');
+      const title = document.createElement('strong');
+      title.textContent = record.title;
+      caption.append(title, [record.outcome, record.issuer, record.date].join(' \u00b7 '));
+      preview.replaceChildren(image.cloneNode(), caption);
       dialog.showModal();
       sync();
     });
@@ -288,7 +236,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   function mountPaperSim() {
     if (paperSim || reduced.matches) return;
     try {
-      paperSim = new PaperClothesline(viewport, records, certPalettes, restAngles);
+      paperSim = new PaperClothesline(viewport, images, restAngles);
       viewport.append(ropeDom.svg);
       section.classList.add('has-paper-mesh');
     } catch (error) {

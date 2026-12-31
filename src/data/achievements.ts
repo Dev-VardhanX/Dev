@@ -1,23 +1,45 @@
 export interface AchievementRecord {
-  id: string;
   title: string;
   issuer: string;
   date: string;
   outcome: string;
-  imageUrl?: string;
-  imageAlt?: string;
-  credentialUrl?: string;
-  isSample: boolean;
+  imageUrl: string;
 }
 
-// Fictional entries for layout review. Real certificates can supply imageUrl.
-// All entries sit fixed side-by-side on the single clothesline rope.
-export const SAMPLE_ACHIEVEMENTS: AchievementRecord[] = [
-  ['Neural Nights', 'Orbit Collective', 'Jul 2026', 'AI challenge winner'],
-  ['Code in Bloom', 'Petal Works', 'Aug 2026', 'Open source contributor'],
-  ['Mobile Makers', 'Tide Studio', 'Sep 2026', 'Design sprint finalist'],
-  ['App Jam', 'Pixel Grove', 'Nov 2026', 'Best prototype'],
-  ['Pocket Hack', 'Pebble Labs', 'Feb 2026', 'Hackathon finalist'],
-].map(([title, issuer, date, outcome], index) => ({
-  id: 'sample-' + index, title, issuer, date, outcome, isSample: true,
-}));
+export const ACHIEVEMENTS: AchievementRecord[] = [
+  {
+    title: 'Binary Hacks 4.0',
+    issuer: 'The Binary Club, RKGIT',
+    date: '22–24 September',
+    outcome: 'Participation',
+    imageUrl: '/certificates/binary-hacks.png',
+  },
+  {
+    title: 'Algorithm Odyssey',
+    issuer: 'RKGIT',
+    date: '31 August 2026',
+    outcome: 'Second place',
+    imageUrl: '/certificates/algorithm-odyssey.png',
+  },
+  {
+    title: 'Programming, Data Structures and Algorithms Using Python',
+    issuer: 'NPTEL, IIT Madras',
+    date: 'July–September 2026',
+    outcome: 'Elite · 84% · Top 1%',
+    imageUrl: '/certificates/nptel-python.png',
+  },
+  {
+    title: 'Tech Heist',
+    issuer: 'Nebula Society, RKGIT',
+    date: '13 October 2026',
+    outcome: 'Volunteer appreciation',
+    imageUrl: '/certificates/tech-heist.png',
+  },
+  {
+    title: 'SGU HACKX 1.0',
+    issuer: 'SDGI Global University',
+    date: '23–24 October 2026',
+    outcome: '36-hour hackathon participation',
+    imageUrl: '/certificates/sgu-hackx.png',
+  },
+];

@@ -1,7 +1,6 @@
 import { crease, PAPER_ROWS as ROWS, windAngle, type PaperFlex } from './paperFlex';
 import * as THREE from 'three';
-import type { AchievementRecord } from './data/achievements';
-import { createCertificateTexture, type CertPalette } from './certificateTexture';
+import { createCertificateTexture } from './certificateTexture';
 
 const COLS = 30;
 const NX = COLS + 1;
@@ -176,8 +175,7 @@ export class PaperClothesline {
 
   constructor(
     viewport: HTMLElement,
-    records: AchievementRecord[],
-    palettes: CertPalette[],
+    images: HTMLImageElement[],
     anglesDeg: number[]
   ) {
     this.viewport = viewport;
@@ -200,20 +198,13 @@ export class PaperClothesline {
     this.shadowMat = createShadowMaterial();
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
 
-    records.forEach((record, i) => {
-      const palette = palettes[i % palettes.length];
-      const texHandle = createCertificateTexture(record, palette, maxAniso);
+    images.forEach((image, i) => {
+      const texHandle = createCertificateTexture(image, maxAniso);
       const body = this.createBody(texHandle, i, anglesDeg[i % anglesDeg.length]);
       this.bodies.push(body);
       this.scene.add(body.shadowMesh);
       this.scene.add(body.mesh);
     });
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        for (const b of this.bodies) b.texHandle.redraw();
-      });
-    }
 
     viewport.prepend(this.canvas);
     this.resize();

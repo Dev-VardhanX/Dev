@@ -39,14 +39,13 @@ The desktop hero uses the existing portrait with a sky-blue background, a rounde
 
 ## Phase 3 — Achievements and experience · complete
 
-Five fictional [sample certificates](../src/data/achievements.ts) hang from a line with wooden clips. Each has a visible Sample label. The [gallery](../src/achievements.ts) and [styles](../src/achievements.css) keep about five certificates visible on desktop.
+Five [certificates](../src/data/achievements.ts) hang from a line with wooden clips. The paper textures and enlarged previews share the same [images](../public/certificates/). The center image is a PNG rendering of the NPTEL certificate. The [gallery](../src/achievements.ts) and [styles](../src/achievements.css) keep about five certificates visible on desktop.
 
 - Tug the [rope](../src/ropeSim.ts) or a certificate to swing the sheets. A long pull frees the line. Drag near a screen edge to scroll. Once both hooks release, the [loose line](../src/looseLine.ts) joins the footer’s Matter.js world. Wind travels across the hanging sheets. Each paper swings from its clip and pushes against the shapes. Five [flexible strips](../src/paperFlex.ts) per sheet respond to local impacts and drive the folds in the paper mesh. Slack spans carry no compression. Each clip shares its position with the rope after collisions, and overlapping sheets slide past each other. Only the clothesline moves above the heading so the movable trophy stays visible. Drop the line near its original position, drag a knot back to its hook, select an empty hook or use Reattach rope.
 - The [paper mesh](../src/paperSim.ts) swings about the clip and bends along strips of fixed length. Select a certificate to enlarge it. Escape closes the preview.
 - Reduced motion uses native horizontal scrolling with snap points.
 - Run `npm test` to check settling, reattachment, drag offsets and refresh rate independence.
 
-- Replace sample records with approved certificate images, results, dates and optional links. Separate experience entries are still undecided.
 
 ## Phase 4 — Short cloud break · complete
 

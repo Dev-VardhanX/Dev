@@ -17,7 +17,7 @@ import {
   type EyeTuneState,
   type PastelPreset,
 } from './debug/DebugOverlay';
-import { SAMPLE_ACHIEVEMENTS } from './data/achievements';
+import { ACHIEVEMENTS } from './data/achievements';
 import { mountAchievements } from './achievements';
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
@@ -573,7 +573,7 @@ if (aboutSection) mountAbout(aboutSection);
 
 const achievementsSection = document.querySelector<HTMLElement>('.achievements');
 const looseLine = achievementsSection
-  ? mountAchievements(achievementsSection, SAMPLE_ACHIEVEMENTS)
+  ? mountAchievements(achievementsSection, ACHIEVEMENTS)
   : undefined;
 
 const skillsSection = document.querySelector<HTMLElement>('.skills');
