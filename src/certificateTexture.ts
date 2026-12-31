@@ -274,7 +274,7 @@ function paintCertificateCanvas(
   // Recipient
   ctx.fillStyle = '#273d60';
   ctx.font = `600 ${8.4 * cqw}px Caveat, cursive`;
-  ctx.fillText('Devardhan', W * 0.5, H * 0.52);
+  ctx.fillText('Dev Vardhan', W * 0.5, H * 0.52);
 
   // Signature + line
   ctx.fillStyle = ink;

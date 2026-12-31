@@ -41,7 +41,7 @@ function certificate(record: AchievementRecord, index: number) {
     <div class="imprint"></div>
     <div class="event"></div>
     <div class="result"></div>
-    <div class="recipient">Devardhan</div>
+    <div class="recipient">Dev Vardhan</div>
     <div class="signature"></div>
     <div class="seal"><i>★</i></div>
     <div class="issued"></div>`;

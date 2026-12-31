@@ -5,7 +5,7 @@ import {
   type SimpleIcon,
 } from 'simple-icons';
 
-// Illustrative only. Replace these entries with Devardhan's confirmed skills.
+// Illustrative only. Replace these entries with Dev Vardhan's confirmed skills.
 type Skill = [label: string, icon: SimpleIcon, color?: string];
 
 export const sampleSkills: Record<string, Skill[]> = {

@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 10 is ready for review.** Sample content stays in place until Devardhan supplies the final material.
+**Phase 10 is ready for review.** Sample content stays in place until Dev Vardhan supplies the final material.
 
 ## How to work through a phase
 
@@ -10,7 +10,7 @@
 2. Build just that section and its connection to the previous one. Keep the existing Vite, TypeScript and Three.js setup. Use HTML and CSS for readable content and controls.
 3. Run `npm run dev` for visual checks. Try desktop, a narrow viewport, keyboard navigation, touch scrolling and reduced motion where relevant. Recheck the portrait and previously completed sections.
 4. Run `npm run build` for the TypeScript check and production build. Use `npm run preview` to inspect the built page.
-5. Record the result, remaining placeholders and any decisions in these docs. Review the section with Devardhan before starting the next phase.
+5. Record the result, remaining placeholders and any decisions in these docs. Review the section with Dev Vardhan before starting the next phase.
 
 ## Phase 0 — Existing portrait · complete
 

@@ -2,12 +2,12 @@
 
 [Portfolio overview](README.md) · [Build plan](build-plan.md)
 
-Devardhan will provide the final content later. Keep sample records together in a separate data file when a section needs them. Use blank optional fields or clearly visible “Sample” labels. Never present invented credentials, projects or visitor counts as real.
+Dev Vardhan will provide the final content later. Keep sample records together in a separate data file when a section needs them. Use blank optional fields or clearly visible “Sample” labels. Never present invented credentials, projects or visitor counts as real.
 
 ## Copy available now
 
 - **Heading** — Portfolio
-- **Introduction draft** — “Hi, I’m Devardhan, an Android developer, and I build…”
+- **Introduction draft** — “Hi, I’m Dev Vardhan, an Android developer, and I build…”
 - **Skills categories** — Android Development, AI/ML and Web Development
 
 Keep the ellipsis in the preview until the final line is supplied.
@@ -31,7 +31,7 @@ Keep the ellipsis in the preview until the final line is supplied.
 | Where do About and education belong? | Decide whether to add About and whether education fits inside it or deserves its own section. |
 | Where should contact links go? | Try a compact row below the wall once links are available. |
 | Should projects appear earlier? | Keep achievements, skills, then projects. |
-| Which certificates and projects should appear? | Wait for Devardhan’s selection and wording. |
+| Which certificates and projects should appear? | Wait for Dev Vardhan’s selection and wording. |
 | How should skills and projects look? | Try clay tiles on a pinboard and one large card per project. |
 | How should phones work? | Try tap-to-wobble with free vertical scrolling, controls above the skills board and stacked project cards. Review the portrait gesture on a real phone. |
 | How should returning visitors be recognized? | One active mark per anonymous browser cookie. Cross-device identity would require an account or another identity mechanism. |

@@ -1,13 +1,13 @@
-# Devardhan’s portfolio
+# Dev Vardhan’s portfolio
 
 Based on the idea draft dated 31 December 2026.
 
-Devardhan is an Android developer. The portfolio should feel like a playful trip through a blue sky. Visitors meet Devardhan through an interactive portrait, scroll past clouds to explore his experience, skills and projects, then leave a colored dot on a shared whiteboard.
+Dev Vardhan is an Android developer. The portfolio should feel like a playful trip through a blue sky. Visitors meet Dev Vardhan through an interactive portrait, scroll past clouds to explore his experience, skills and projects, then leave a colored dot on a shared whiteboard.
 
 **Current state** — The stretchy portrait, cursor-following eyes, hero, autonomous cloud transition (Phase 2), and achievements and experience marquee (Phase 3, using clearly labeled sample certificate records) are implemented. The short cloud break leads into the sample skills pinboard. A full-height cloud divider leads to two sample projects with interactive previews. The [shared mark wall](mark-wall.md) stores one active mark per browser cookie in SQLite.
 
 - [Build plan](build-plan.md) covers the implementation order and checks for each phase.
-- [Content and decisions](content.md) tracks what Devardhan will supply and which ideas are provisional.
+- [Content and decisions](content.md) tracks what Dev Vardhan will supply and which ideas are provisional.
 
 ## The scroll experience
 
@@ -26,4 +26,4 @@ Devardhan is an Android developer. The portfolio should feel like a playful trip
 
 Use the portrait as the reference for the rest of the artwork. Repeat its soft shapes, rounded edges and gentle shadows on clouds, cards and controls. Keep text crisp and give screenshots and certificates enough room to read. Motion should respond to the visitor without making them wait for content or taking control of scrolling.
 
-Design for desktop first. Test narrow screens during each phase so the phone layout can evolve alongside the desktop version. Keep the draft order until Devardhan decides whether to move projects earlier.
+Design for desktop first. Test narrow screens during each phase so the phone layout can evolve alongside the desktop version. Keep the draft order until Dev Vardhan decides whether to move projects earlier.
