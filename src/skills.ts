@@ -1,8 +1,10 @@
 import './skills.css';
 import { sampleSkills } from './data/skills';
+import { mountSkillBoardDraw, type PencilDrawBridge } from './skillsBoardDraw';
 
-export function mountSkills(section: HTMLElement) {
+export function mountSkills(section: HTMLElement): PencilDrawBridge {
   const buttons = section.querySelectorAll<HTMLButtonElement>('[data-category]');
+  const board = section.querySelector<HTMLElement>('.skill-board')!;
   const list = section.querySelector('ul')!;
 
   function select(button: HTMLButtonElement) {
@@ -30,4 +32,6 @@ export function mountSkills(section: HTMLElement) {
     });
   });
   select(buttons[0]);
+
+  return mountSkillBoardDraw(board, list);
 }

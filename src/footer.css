@@ -114,6 +114,11 @@
   cursor: var(--cursor-grabbing, grabbing);
 }
 
+.clay-sticker--pencil.is-writing {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--pen-ink, #263b69) 55%, transparent))
+          drop-shadow(0 12px 14px rgba(18, 56, 98, 0.22)) !important;
+}
+
 /* Keep unmoved Projects stars & rocket pinned inside sticky .showcase-frame for zero scroll lag */
 .clay-sticker--anchored {
   z-index: 125;

@@ -2,6 +2,7 @@ import { LOOSE_MASK, type LooseLine } from './looseLine';
 import './footer.css';
 import Matter from 'matter-js';
 import { FOOTER_LINKS, type FooterLinkConfig } from './data/links';
+import type { PencilDrawBridge } from './skillsBoardDraw';
 
 type ToyShapeKind = 'cube' | 'beam' | 'pillar' | 'roof' | 'dome' | 'pebble' | 'hex';
 
@@ -541,7 +542,7 @@ function createToyPhysics(config: ToyBlockConfig, x: number, y: number, scale: n
   }
 }
 
-export function mountFooter(footer: HTMLElement, line?: LooseLine): void {
+export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: PencilDrawBridge): void {
   const arena = footer.querySelector<HTMLElement>('.clay-arena')!;
   // Reparent arena to <body> so shapes can travel across the ENTIRE website!
   document.body.append(arena);
@@ -734,6 +735,16 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine): void {
       Matter.Body.setPosition(activeSticker.body, { x: nx, y: ny });
       Matter.Body.setVelocity(activeSticker.body, { x: 0, y: 0 });
       renderStickers();
+      if (activeSticker.kind === 'pencil' && pencilDraw) {
+        // Graphite tip (50,97) rotated 35deg CW inside keepsakes.svg cell => (-0.27*w, +0.385*h) from center
+        const tipClientX = nx - window.scrollX - 0.27 * activeSticker.width;
+        const tipClientY = ny - window.scrollY + 0.385 * activeSticker.height;
+        const writing = pencilDraw.onMove(tipClientX, tipClientY);
+        activeSticker.el.classList.toggle('is-writing', writing);
+        if (writing) {
+          activeSticker.el.style.setProperty('--pen-ink', pencilDraw.activeColor());
+        }
+      }
       return;
     }
     if (!dragConstraint) return;
@@ -859,6 +870,9 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine): void {
       stickerGrabOffY = e.clientY + window.scrollY - sticker.body.position.y;
       sticker.moved = true;
       sticker.el.classList.add('is-held');
+      if (sticker.kind === 'pencil' && pencilDraw) {
+        pencilDraw.onPickUp();
+      }
       renderStickers();
       try { sticker.el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       startLoop();
@@ -1141,6 +1155,10 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine): void {
       dragConstraint = null;
     }
     if (activeSticker) {
+      if (activeSticker.kind === 'pencil' && pencilDraw) {
+        pencilDraw.onEnd();
+        activeSticker.el.classList.remove('is-writing');
+      }
       activeSticker.el.classList.remove('is-held');
       if (activePointerId !== null) {
         try { activeSticker.el.releasePointerCapture(activePointerId); } catch { /* ignore */ }

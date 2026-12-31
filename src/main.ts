@@ -577,7 +577,7 @@ const looseLine = achievementsSection
   : undefined;
 
 const skillsSection = document.querySelector<HTMLElement>('.skills');
-if (skillsSection) mountSkills(skillsSection);
+const pencilDraw = skillsSection ? mountSkills(skillsSection) : undefined;
 
 const projectsSection = document.querySelector<HTMLElement>('.projects');
 if (projectsSection) mountProjects(projectsSection);
@@ -586,7 +586,7 @@ const wall = document.querySelector<HTMLElement>('.wall');
 if (wall) mountWall(wall);
 
 const footer = document.querySelector<HTMLElement>('.clay-footer');
-if (footer) mountFooter(footer, looseLine);
+if (footer) mountFooter(footer, looseLine, pencilDraw);
 
 mountCursor();
 mountNav();
