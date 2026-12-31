@@ -5,6 +5,7 @@ import { mountCursor } from './cursor';
 import { mountProjects } from './projects';
 import './style.css';
 import { mountSkills } from './skills';
+import { mountAbout } from './about';
 import * as THREE from 'three';
 import { DEFAULT_PHYSICS_PARAMS, SoftMesh, type PhysicsParams } from './physics/SoftMesh';
 import { createAvatarMaterial, type EyeConfigFile } from './shaders/avatarShader';
@@ -565,6 +566,9 @@ const preloadSky = new IntersectionObserver(entries => {
   }
 }, { rootMargin: '200px' });
 document.querySelectorAll('.cloud-transition').forEach(divider => preloadSky.observe(divider));
+
+const aboutSection = document.querySelector<HTMLElement>('.about');
+if (aboutSection) mountAbout(aboutSection);
 
 const achievementsSection = document.querySelector<HTMLElement>('.achievements');
 if (achievementsSection) {

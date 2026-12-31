@@ -86,6 +86,7 @@ const PILL_CHAMFER = 34;
 
 // Visible cards, boards, and buttons whose bounding box IS their exact visible shape
 const BOX_SOLID_SELECTORS = [
+  '.about-card',
   '.wall-frame',
   '.skill-board',
   '.fan-card.is-front .fan-card-surface',
@@ -98,6 +99,7 @@ const BOX_SOLID_SELECTORS = [
 const TEXT_SOLID_SELECTORS = [
   'h1#title',
   '.intro',
+  '#about-title',
   '#achievements-title',
   '#skills-title',
   '#wall-title',

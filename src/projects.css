@@ -5,7 +5,7 @@ html:has(.showcase-track) {
 
 .projects {
   position: relative;
-  background: linear-gradient(180deg, #c8eaff 0%, #dff4ff 48%, #c9eaff 100%);
+  background: linear-gradient(180deg, #eaf7ff 0%, #d2eeff 38%, #c8eaff 100%);
   color: #183c63;
   overflow-x: clip;
 }
@@ -62,9 +62,9 @@ html:has(.showcase-track) {
   letter-spacing: -0.025em;
   color: #fffefa;
   text-shadow:
-    0 0.018em #f2f9ff,
-    0 0.04em #cfe9fc,
-    0 0.068em 0.06em rgba(34, 98, 158, 0.16);
+    0 0.018em #eff8ff,
+    0 0.042em #bfe3fc,
+    0 0.072em 0.065em rgba(34, 98, 158, 0.22);
   pointer-events: none;
   user-select: none;
   z-index: 1;

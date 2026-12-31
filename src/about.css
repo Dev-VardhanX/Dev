@@ -1,0 +1,709 @@
+.about {
+  position: relative;
+  padding: clamp(16px, 2.2svh, 36px) 0 clamp(18px, 2.6svh, 40px);
+  background: linear-gradient(180deg, #eaf7ff 0%, #d8f0ff 65%, #c9eaff 100%);
+  color: #183c63;
+}
+
+.about-inner {
+  width: min(92%, 1200px);
+  margin: 0 auto;
+}
+
+.about h2 {
+  margin: 0 0 clamp(10px, 1.6svh, 18px);
+  font: 600 clamp(32px, 3.3vw, 52px)/1.05 Fredoka, sans-serif;
+  letter-spacing: -.035em;
+  text-align: center;
+}
+
+.about h2 span {
+  display: inline-block;
+  position: relative;
+  font: 600 1.15em/0.92 Caveat, cursive;
+  transform: rotate(-4deg);
+}
+
+.about h2 span::after {
+  content: '';
+  position: absolute;
+  inset: 100% -8% auto 4%;
+  height: .12em;
+  border-top: .065em solid #ff87a8;
+  border-radius: 50%;
+}
+
+.about-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(12px, 1.3vw, 16px);
+  align-items: stretch;
+}
+
+/* Warm marshmallow clay card surface shared across all three Bento blocks */
+.about-card {
+  position: relative;
+  min-width: 0;
+  padding: clamp(14px, 1.45vw, 19px) clamp(17px, 1.8vw, 22px);
+  border-radius: clamp(22px, 2vw, 28px);
+  background: linear-gradient(155deg, #fffefa 0%, #fff7ea 100%);
+  box-shadow:
+    inset 0 3px 5px #ffffff,
+    inset 0 -3px 6px #e6a96a26,
+    0 5px 0 #c9e1f0,
+    0 9px 0 #b3d2e8,
+    0 18px 24px #2359821a;
+}
+
+.about-card--wide {
+  grid-column: 1 / -1;
+}
+
+.about-tape {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 2.5vw, 34px);
+  top: 0;
+  transform: translateY(-54%) rotate(-3deg);
+  padding: 0.2em 0.8em;
+  background: repeating-linear-gradient(120deg, #ffccdaf0 0 8px, #ffd8e3f0 8px 16px);
+  box-shadow: 0 3px 6px #6f352524;
+  color: #4d263b;
+  font: 600 clamp(14px, 1.25vw, 17px)/1 Caveat, cursive;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* --- Profile & Education card --- */
+.about-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 9px;
+}
+
+.about-monogram {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffbfd1, #ff8fae);
+  box-shadow:
+    inset 0 3px 5px #fff0f5,
+    inset 0 -3px 5px #d45b7d40,
+    0 4px 0 #e67696,
+    0 7px 12px #9e2d5422;
+  color: #4e223a;
+  font: 700 19px/1 Fredoka, sans-serif;
+  letter-spacing: -.03em;
+  transform: rotate(-3deg);
+}
+
+.about-name-group {
+  min-width: 0;
+}
+
+.about-name {
+  margin: 0;
+  font: 600 clamp(21px, 1.8vw, 26px)/1.08 Fredoka, sans-serif;
+  letter-spacing: -.02em;
+}
+
+.about-role {
+  margin: 2px 0 0;
+  font: 700 clamp(12.5px, 0.96vw, 13.5px)/1.25 Nunito, sans-serif;
+  color: #42668a;
+}
+
+.about-bio {
+  margin: 0 0 11px;
+  font: 650 clamp(13px, 1vw, 14px)/1.44 Nunito, sans-serif;
+  color: #264a70;
+}
+
+.about-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.about-tags li {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #e4f3ff;
+  box-shadow: inset 0 2px 3px #ffffff, 0 2.5px 0 #bddaf0;
+  font: 600 12px/1.1 Fredoka, sans-serif;
+  color: #1c4c77;
+}
+
+.about-tags li:nth-child(2) {
+  background: #f0e8ff;
+  box-shadow: inset 0 2px 3px #ffffff, 0 2.5px 0 #d4c4f5;
+  color: #422f78;
+}
+
+.about-tags li:nth-child(3) {
+  background: #ffe3ec;
+  box-shadow: inset 0 2px 3px #fff8fa, 0 2.5px 0 #f2bacb;
+  color: #6b2945;
+}
+
+.about-subhead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  padding-top: 11px;
+  border-top: 2px dashed #d6e7f4;
+  font: 600 14.5px/1.1 Fredoka, sans-serif;
+  color: #183c63;
+}
+
+.about-subhead svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: #3c86bd;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-edu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-edu li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 9px 11px;
+  border-radius: 15px;
+  background: #f5faff;
+  box-shadow: inset 0 2px 4px #ffffff, 0 2.5px 0 #d5e7f5;
+}
+
+.about-edu-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--dot, #58b4f2);
+  box-shadow: inset 0 2px 2px #fff9, 0 2px 4px #183c6326;
+}
+
+.about-edu-degree {
+  margin: 0;
+  font: 600 13px/1.22 Fredoka, sans-serif;
+  color: #183c63;
+}
+
+.about-edu-meta {
+  margin: 2px 0 0;
+  font: 700 11.5px/1.3 Nunito, sans-serif;
+  color: #486b8d;
+}
+
+/* --- Shared card header (LeetCode & GitHub) --- */
+.about-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.about-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.about-card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--icon-bg, #fff0c9);
+  box-shadow: inset 0 2px 3px #ffffff, 0 2.5px 0 var(--icon-lip, #f0cf84);
+  color: var(--icon-ink, #7a4c09);
+}
+
+.about-card-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-card-title {
+  margin: 0;
+  font: 600 clamp(17.5px, 1.4vw, 20px)/1.1 Fredoka, sans-serif;
+}
+
+.about-card-sub {
+  margin: 1px 0 0;
+  font: 700 11.5px/1.2 Nunito, sans-serif;
+  color: #4c7093;
+}
+
+.about-ext-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #edf6ff;
+  box-shadow: inset 0 2px 3px #ffffff, 0 2.5px 0 #c6dff2;
+  color: #1e4f7c;
+  font: 600 12px/1 Fredoka, sans-serif;
+  text-decoration: none;
+  transition: transform .16s ease;
+}
+
+.about-ext-link:hover {
+  transform: translateY(-2px);
+}
+
+.about-ext-link:focus-visible {
+  outline: 3px solid #165782;
+  outline-offset: 3px;
+}
+
+.about-ext-link svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- LeetCode Clay Pie / Donut Card --- */
+.about-card--leetcode {
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 22px);
+  margin: auto 0;
+}
+
+.lc-donut-wrap {
+  position: relative;
+  width: clamp(140px, 12.2vw, 162px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.lc-donut-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 11px #1d4e731c);
+}
+
+.lc-slice {
+  cursor: pointer;
+  transition: stroke-width .22s ease, opacity .2s ease, filter .2s ease;
+  outline: none;
+}
+
+.lc-slice.is-active {
+  filter: brightness(1.04) drop-shadow(0 3px 6px #163d6136);
+}
+
+.lc-donut-svg.has-active .lc-slice:not(.is-active) {
+  opacity: 0.48;
+}
+
+.lc-donut-center {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  background: radial-gradient(circle at 35% 24%, #ffffff 0%, #f6fbff 100%);
+  box-shadow:
+    inset 0 3px 6px #ffffff,
+    inset 0 -3px 6px #9cc4e03d,
+    0 4px 10px #2151781a;
+  pointer-events: none;
+}
+
+.lc-center-num {
+  font: 700 clamp(25px, 2.2vw, 31px)/1 Fredoka, sans-serif;
+  letter-spacing: -.03em;
+  color: #183c63;
+}
+
+.lc-center-label {
+  margin-top: 3px;
+  font: 700 11px/1.15 Nunito, sans-serif;
+  color: #4b6f93;
+}
+
+.lc-legend {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-legend-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 11px 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 13px;
+  background: var(--tint, #f5faff);
+  box-shadow: inset 0 2px 3px #ffffffb8, 0 2.5px 0 color-mix(in srgb, var(--tint), #1b4266 16%);
+  color: #183c63;
+  font: 600 12.5px/1 Fredoka, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.lc-legend-btn:hover,
+.lc-legend-btn.is-active {
+  transform: translateY(-2px);
+}
+
+.lc-legend-btn:focus-visible {
+  outline: 3px solid #165782;
+  outline-offset: 2px;
+}
+
+.lc-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 2px 2px #fff9, 0 1.5px 0 var(--lip);
+}
+
+.lc-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #ffffffbf;
+  box-shadow: inset 0 1px 3px #183c6326;
+  overflow: hidden;
+}
+
+.lc-bar-fill {
+  display: block;
+  height: 100%;
+  width: var(--pct, 0%);
+  border-radius: inherit;
+  background: var(--dot);
+}
+
+.lc-count {
+  font: 700 11.5px/1 Nunito, sans-serif;
+  color: #2f5479;
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px dashed #d6e7f4;
+}
+
+.lc-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f2f8fe;
+  box-shadow: inset 0 1px 2px #ffffff, 0 2px 0 #cce0f0;
+  font: 700 11.5px/1.2 Nunito, sans-serif;
+  color: #2f5478;
+}
+
+.lc-pill strong {
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  color: #183c63;
+}
+
+/* --- GitHub Heatmap Clay Card --- */
+.gh-head-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.gh-stat-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #e9f9ef;
+  box-shadow: inset 0 2px 3px #ffffff, 0 2.5px 0 #bce5cb;
+  font: 700 11.5px/1 Nunito, sans-serif;
+  color: #1e5b3f;
+  white-space: nowrap;
+}
+
+.gh-stat-pill strong {
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  color: #14442f;
+}
+
+.gh-stat-pill--sky {
+  background: #e6f4ff;
+  box-shadow: inset 0 2px 3px #ffffff, 0 2.5px 0 #bddaf0;
+  color: #1d4e76;
+}
+
+.gh-stat-pill--sky strong {
+  color: #15395a;
+}
+
+.gh-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gh-board {
+  --cell: clamp(11px, 1.3vw, 13px);
+  --cell-gap: 3.5px;
+  --lvl-0: #e5eff6;
+  --lvl-1: #bdeecd;
+  --lvl-2: #76db9f;
+  --lvl-3: #36bc77;
+  --lvl-4: #1c8f55;
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px max-content;
+  grid-template-rows: auto auto;
+  justify-content: center;
+  gap: 4px 8px;
+  width: fit-content;
+  min-width: 100%;
+  padding: 8px 14px 9px;
+  border-radius: 18px;
+  background: #f5fbff;
+  box-shadow: inset 0 2px 6px #183c6314, 0 2px 0 #ffffff;
+}
+
+.gh-months {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(52, var(--cell));
+  gap: var(--cell-gap);
+  font: 700 10.5px/1 Nunito, sans-serif;
+  color: #4f7295;
+  height: 12px;
+}
+
+.gh-months span {
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+.gh-weekdays {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  gap: var(--cell-gap);
+  align-items: center;
+  font: 700 10px/1 Nunito, sans-serif;
+  color: #5b7da0;
+}
+
+.gh-grid {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  gap: var(--cell-gap);
+}
+
+.gh-cell {
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: var(--lvl-0);
+  box-shadow: inset 0 1px 1.5px #ffffffbf, 0 1.5px 0 #183c6316;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+
+.gh-cell[data-level='1'] { background: var(--lvl-1); box-shadow: inset 0 1.5px 2px #f2fff6, 0 1.5px 0 #93d0a7; }
+.gh-cell[data-level='2'] { background: var(--lvl-2); box-shadow: inset 0 1.5px 2px #dcffea, 0 1.5px 0 #50b67a; }
+.gh-cell[data-level='3'] { background: var(--lvl-3); box-shadow: inset 0 1.5px 2px #9ff0c4, 0 1.5px 0 #24925a; }
+.gh-cell[data-level='4'] { background: var(--lvl-4); box-shadow: inset 0 1.5px 2px #6cd49c, 0 1.5px 0 #13683d; }
+
+.gh-cell:hover,
+.gh-cell:focus-visible,
+.gh-cell.is-selected {
+  transform: scale(1.26);
+  z-index: 2;
+  outline: 2px solid #183c63;
+  outline-offset: 1px;
+}
+
+.gh-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.gh-readout {
+  min-height: 1.3em;
+  margin: 0;
+  font: 700 12px/1.25 Nunito, sans-serif;
+  color: #365a7f;
+}
+
+.gh-readout strong {
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  color: #183c63;
+}
+
+.gh-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 11px/1 Nunito, sans-serif;
+  color: #54779a;
+}
+
+.gh-legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--swatch);
+  box-shadow: inset 0 1px 1.5px #ffffffb0, 0 1px 0 #183c631a;
+}
+
+/* --- Responsive --- */
+@media (max-width: 1080px) {
+  .about-edu {
+    grid-template-columns: 1fr;
+  }
+
+  .lc-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .lc-donut-wrap {
+    width: 158px;
+  }
+}
+
+@media (max-width: 960px) {
+  .about-bento {
+    grid-template-columns: 1fr;
+  }
+
+  .lc-body {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: 22px;
+  }
+
+  .lc-donut-wrap {
+    width: 176px;
+  }
+
+  .gh-board {
+    justify-content: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .about {
+    padding: 36px 0 40px;
+  }
+
+  .about-card {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .about-card--github .about-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gh-head-right {
+    justify-content: flex-start;
+  }
+
+  .lc-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 16px;
+  }
+
+  .lc-legend-btn {
+    grid-template-columns: 11px 54px minmax(0, 1fr) auto;
+  }
+
+  .gh-board {
+    --cell: 12px;
+    --cell-gap: 3.5px;
+    padding: 12px 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-ext-link,
+  .lc-slice,
+  .lc-legend-btn,
+  .gh-cell {
+    transition: none;
+  }
+}
