@@ -1,7 +1,7 @@
 import {
   siKotlin, siJetpackcompose, siMaterialdesign, siOpenjdk, siC,
   siPython, siNumpy, siPandas,
-  siHtml5, siCss, siJavascript, siTypescript, siReact, siNodedotjs,
+  siReact, siTypescript, siVite,
   type SimpleIcon,
 } from 'simple-icons';
 
@@ -27,9 +27,7 @@ export const skills: Record<string, Skill[]> = {
   ai: [
     ['NumPy', siNumpy], ['pandas', siPandas], ['Matplotlib', plot],
   ],
-  // Web Development still uses sample content.
   web: [
-    ['HTML', siHtml5], ['CSS', siCss], ['JavaScript', siJavascript, '#785a06'],
-    ['React', siReact, '#087b9b'], ['TypeScript', siTypescript], ['Node.js', siNodedotjs, '#367631'],
+    ['React', siReact, '#087b9b'], ['TypeScript', siTypescript], ['Vite', siVite, '#7044cc'],
   ],
 };
