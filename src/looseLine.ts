@@ -16,6 +16,8 @@ export class LooseLine {
   private points: Matter.Body[] = [];
   private sheets: PaperFlex[] = [];
   private surfaces = new Map<Matter.Body, PaperFlex>();
+  private links: Matter.Constraint[] = [];
+  private clips: { node: number; radius: number }[] = [];
   readonly pegs = new Set<number>();
   private rope?: RopeSimulation;
   private origin = 0;
@@ -30,6 +32,8 @@ export class LooseLine {
     this.sheets = [];
     this.surfaces.clear();
     this.pegs.clear();
+    this.links = [];
+    this.clips = [];
     this.handle = undefined;
     this.rope = undefined;
   }
@@ -55,21 +59,26 @@ export class LooseLine {
       Body.setVelocity(p, { x: (n.x - n.px) * 4, y: (n.y - n.py) * 4 });
       this.points.push(p);
       Composite.add(this.group, p);
-      if (i) Composite.add(this.group, Constraint.create({
-        bodyA: this.points[i - 1], bodyB: p, length: rope.segLen,
-        stiffness: .95, damping: .13,
-      }));
+      if (i) {
+        const link = Constraint.create({
+          bodyA: this.points[i - 1], bodyB: p, length: rope.segLen,
+          stiffness: .95, damping: .13,
+        });
+        this.links.push(link);
+        Composite.add(this.group, link);
+      }
     }
     for (const [i, a] of anchors.entries()) {
       const index = Math.round(fractions[i] * (this.points.length - 1));
       this.pegs.add(index);
       const peg = this.points[index];
       const radius = a.pegLength + a.h / 2;
+      this.clips.push({ node: index, radius });
       const angle = a.pegAngle;
       const x = radius * Math.sin(angle), y = -radius * Math.cos(angle);
       const flex = new PaperFlex(peg.position.x - x, peg.position.y - y, a.w, a.h, {
-        collisionFilter: { category: SHEET_CATEGORY, mask: 3 | SHEET_CATEGORY },
-        friction: .54, frictionAir: .015 + i % 3 * .002, restitution: .13,
+        collisionFilter: { category: SHEET_CATEGORY, mask: 3 },
+        friction: .34, frictionAir: .015 + i % 3 * .002, restitution: .13,
       });
       const sheet = flex.body;
       this.surfaces.set(sheet, flex);
@@ -88,8 +97,34 @@ export class LooseLine {
 
   beforeStep() {
     if (!this.rope) return;
-    for (const { body: sheet } of this.sheets) {
-      Body.setAngularVelocity(sheet, sheet.angularVelocity * .97);
+    // A slack span can carry no compression. Only taut links transmit a pull.
+    for (const [i, link] of this.links.entries()) {
+      const a = this.points[i].position, b = this.points[i + 1].position;
+      const taut = Math.hypot(b.x - a.x, b.y - a.y) >= link.length;
+      link.stiffness = taut ? .95 : 0;
+      link.damping = taut ? .13 : 0;
+    }
+    for (const [i, flex] of this.sheets.entries()) {
+      const sheet = flex.body;
+      // Restore the hanging angle about the clip, with drag on the free edge.
+      // The torque fades at rest so a sheet can lean against a toy.
+      const moving = Math.min(1, sheet.speed / 5);
+      const swing = Math.sin(sheet.angle) * (.001 + .005 * moving);
+      Body.setAngularVelocity(sheet, sheet.angularVelocity * .93 - swing);
+
+      // Neighbouring pages can slide in front of each other. Light pressure
+      // across their faces prevents a stack of perfectly coincident prints.
+      for (let j = 0; j < i; j++) {
+        const other = this.sheets[j].body;
+        const dx = sheet.position.x - other.position.x;
+        const dy = sheet.position.y - other.position.y;
+        const distance = Math.hypot(dx, dy);
+        const reach = this.clips[i].radius * 1.9;
+        if (distance < .01 || distance >= reach) continue;
+        const pressure = sheet.mass * .0016 * (1 - distance / reach) / distance;
+        Body.applyForce(sheet, sheet.position, { x: dx * pressure, y: dy * pressure });
+        Body.applyForce(other, other.position, { x: -dx * pressure, y: -dy * pressure });
+      }
     }
     const grip = this.rope.grip;
     const held = grip && this.points[grip.index];
@@ -134,6 +169,17 @@ export class LooseLine {
       const dy = Math.max(0, -min.y) + Math.min(0, height - max.y);
       if (dx || dy) Body.translate(body, { x: dx, y: dy });
     }
+    // The contact solver can separate a hinge, especially at a wall. Project
+    // the light rope point onto the sheet's clip after all collision corrections.
+    for (const [i, { node, radius }] of this.clips.entries()) {
+      const sheet = this.sheets[i].body;
+      const x = sheet.position.x + radius * Math.sin(sheet.angle);
+      const y = sheet.position.y - radius * Math.cos(sheet.angle);
+      const dx = Math.max(6 - x, Math.min(0, width - 6 - x));
+      const dy = Math.max(6 - y, Math.min(0, height - 6 - y));
+      if (dx || dy) Body.translate(sheet, { x: dx, y: dy });
+      Body.setPosition(this.points[node], { x: x + dx, y: y + dy });
+    }
     for (const [i, p] of this.points.entries()) {
       const n = this.rope.nodes[i];
       n.x = p.position.x;
@@ -147,9 +193,9 @@ export class LooseLine {
     a.flex = this.sheets[index];
     const sheet = a.flex?.body;
     a.physicalAngle = sheet?.angle;
-    if (!sheet) return;
-    const radius = a.pegLength + a.h / 2;
-    a.x = sheet.position.x + radius * Math.sin(sheet.angle);
-    a.y = sheet.position.y - this.origin - radius * Math.cos(sheet.angle);
+    if (!sheet || !this.rope) return;
+    const clip = this.rope.nodes[this.clips[index].node];
+    a.x = clip.x;
+    a.y = clip.y;
   }
 }

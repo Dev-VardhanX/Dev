@@ -395,9 +395,9 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     section.classList.toggle('is-rope-detached', isDet);
     const wasOverlay = overlay;
     updateView();
-    if (wasOverlay && !overlay) draw(1 / 60);
     reattachBtn.hidden = !isDet;
     loose.update(rope, overlayTop + window.scrollY, anchors, ropeTs);
+    if (wasOverlay && !overlay) draw(1 / 60);
   }
 
   function renderRopeDom() {
