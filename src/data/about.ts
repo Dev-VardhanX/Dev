@@ -8,10 +8,7 @@ export interface EducationEntry {
 
 export interface AboutProfile {
   name: string;
-  role: string;
-  location: string;
   bio: string;
-  tags: string[];
   education: EducationEntry[];
 }
 
@@ -47,10 +44,7 @@ export interface GitHubActivity {
 
 export const ABOUT_PROFILE: AboutProfile = {
   name: 'Dev Vardhan',
-  role: 'Android Developer & CS Student',
-  location: 'India',
-  bio: 'I build Android apps and study computer science at RKGIT in Ghaziabad, where I specialize in AI and machine learning.',
-  tags: ['Android', 'AI / ML', 'Web Development'],
+  bio: 'I love the little details that make software feel alive. For this portfolio, I wanted to see how closely I could recreate the way paper flutters when you tug on a clothesline.',
   education: [
     {
       degree: 'B.Tech. in Computer Science and Engineering (AI & ML)',

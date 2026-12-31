@@ -1,5 +1,5 @@
 import './about.css';
-import { github, githubUrl, leetcode, leetcodeUrl, publicEmail } from './data/profiles';
+import { github, githubUrl, leetcode, leetcodeUrl } from './data/profiles';
 import {
   type GitHubActivity,
   type LeetCodeStats,
@@ -50,21 +50,9 @@ function buildProfileCard(): HTMLElement {
   photo.loading = 'lazy';
   photo.decoding = 'async';
 
-  const nameGroup = el('div', 'about-name-group');
-  const email = el('a', 'about-email', publicEmail);
-  email.href = `mailto:${publicEmail}`;
-  nameGroup.append(
-    el('h3', 'about-name', ABOUT_PROFILE.name),
-    el('p', 'about-role', `${ABOUT_PROFILE.role} · ${ABOUT_PROFILE.location}`),
-    email
-  );
-  head.append(photo, nameGroup);
+  head.append(photo, el('h3', 'about-name', ABOUT_PROFILE.name));
 
   const bio = el('p', 'about-bio', ABOUT_PROFILE.bio);
-
-  const tags = el('ul', 'about-tags');
-  tags.setAttribute('aria-label', 'Focus areas');
-  ABOUT_PROFILE.tags.forEach((tag) => tags.append(el('li', undefined, tag)));
 
   const eduHead = el('h4', 'about-subhead');
   const capIcon = svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
@@ -92,7 +80,7 @@ function buildProfileCard(): HTMLElement {
     eduList.append(item);
   }
 
-  card.append(head, bio, tags, eduHead, eduList);
+  card.append(head, bio, eduHead, eduList);
   return card;
 }
 
