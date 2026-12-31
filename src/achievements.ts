@@ -221,6 +221,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   let certRopeDrag: { id: number; index: number; startX: number; startY: number; moved: boolean } | undefined;
   let draggedCert = false;
   let wasDetached = false;
+  let hasFallenOffSite = false;
   const EDGE_SCROLL_ZONE = 96;
 
   // Fixed rope arc fractions & resting X positions for each certificate (single-rope static row)
@@ -228,9 +229,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   const restCenterX = records.map(() => 0);
 
   let padTop = 120;
-  let padBottom = 320;
-  let ropeFloorY = 400;
-  let paperFloorY = 560;
+  let padBottom = 260;
   let vpWidth = viewport.clientWidth || window.innerWidth;
   let certW = 228;
   let certH = certW / 1.42;
@@ -344,22 +343,20 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     }
 
     const vpRect = viewport.getBoundingClientRect();
-    const docH = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     const vpDocTop = vpRect.top + window.scrollY;
 
-    // While attached, stay tightly framed in #achievements; when detached, fall ALL the way down the entire page!
+    // No bottom floor — detached rope & cards fall freely right past the bottom edge of the website!
     padTop = 120;
     padBottom = 260;
-    paperFloorY = docH - vpDocTop - 22;
-    ropeFloorY = Math.max(PEG_PIVOT_Y + 130, paperFloorY - certH * 0.92);
 
     const topCeiling = rope.isDetached ? -vpDocTop + 18 : PEG_PIVOT_Y - 68;
+    rope.setAttachmentWeights(ropeTs);
     rope.configure({
       leftHookX,
       leftHookY: PEG_PIVOT_Y,
       rightHookX,
       rightHookY: PEG_PIVOT_Y,
-      floorY: ropeFloorY,
+      floorY: Infinity,
       topY: topCeiling,
       minX: 18,
       maxX: Math.max(180, vpWidth - 18),
@@ -373,7 +370,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       ropeDom.svg.style.height = `${vpRect.height + padTop + padBottom}px`;
       ropeDom.svg.setAttribute('viewBox', `0 ${-padTop} ${vpWidth} ${vpRect.height + padTop + padBottom}`);
     }
-    paperSim?.setStageBounds(padTop, padBottom, paperFloorY);
+    paperSim?.setStageBounds(padTop, padBottom, Infinity);
   }
 
   function syncFreefallOverlay() {
@@ -383,13 +380,10 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     const winH = window.innerHeight;
 
     if (isDet) {
-      const docH = Math.max(document.documentElement.scrollHeight, winH);
       const vpDocTop = vpRect.top + window.scrollY;
-      paperFloorY = docH - vpDocTop - 22;
-      ropeFloorY = Math.max(PEG_PIVOT_Y + 130, paperFloorY - certH * 0.92);
-      rope.floorY = ropeFloorY;
+      rope.floorY = Infinity;
       rope.topY = -vpDocTop + 18;
-      paperSim?.setStageBounds(padTop, padBottom, paperFloorY);
+      paperSim?.setStageBounds(padTop, padBottom, Infinity);
 
       ropeDom.svg.style.position = 'fixed';
       ropeDom.svg.style.left = '0';
@@ -414,9 +408,11 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     reattachBtn.hidden = !isDet;
     if (isDet && !wasDetached) {
       wasDetached = true;
+      hasFallenOffSite = false;
       syncFreefallOverlay();
     } else if (!isDet && wasDetached) {
       wasDetached = false;
+      hasFallenOffSite = false;
       layoutRowAndBounds();
       paperSim?.setFreefallView(false, 0, 0, window.innerWidth, window.innerHeight);
       renderRopeDom();
@@ -521,6 +517,17 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       syncAnchorsFromRope();
       paperSim.update(dtSec, anchors);
       applyPegTransforms();
+
+      // Once both ends fall completely past the bottom of the website, pause rAF cleanly until reattached
+      const vpRect = viewport.getBoundingClientRect();
+      const docH = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+      const offSiteLimitY = docH - (vpRect.top + window.scrollY) + 460;
+      if (rope.bothDetached && !rope.isDragging && rope.hasFallenOut(offSiteLimitY)) {
+        hasFallenOffSite = true;
+        frame = 0;
+        return;
+      }
+
       frame = requestAnimationFrame(tick);
       return;
     }
@@ -530,7 +537,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   function sync() {
     cancelAnimationFrame(frame);
     frame = 0;
-    const active = visible || rope.isDetached || ropeDragId !== null || Boolean(certRopeDrag);
+    const active = visible || (rope.isDetached && !hasFallenOffSite) || ropeDragId !== null || Boolean(certRopeDrag);
     const needsLoop = active && !reduced.matches && !dialog.open && Boolean(paperSim);
     if (needsLoop) {
       last = performance.now();

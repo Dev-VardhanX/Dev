@@ -14,8 +14,8 @@ export interface PaperAnchor {
   w: number;
   h: number;
   ropeAngle: number;  // local rope tangent angle (rad)
-  freeFactor: number; // 0 = taut clothesline, 1 = detached hanging/falling
-  visible: boolean;   // false when off-ends during detached mode
+  freeFactor: number; // 0 = taut clothesline, 0.78 = one end hanging, 1 = both ends falling freely
+  visible: boolean;
   pegAngle: number;   // output: actual live card tilt (rad) so wooden peg tracks paper pixel-perfectly
 }
 
@@ -35,7 +35,6 @@ interface PaperBody {
   shadowGeo: THREE.BufferGeometry;
   shadowMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
 
-  // Normalized rest coords relative to top-center peg clamp
   rx: Float32Array;
   ry: Float32Array;
   rz: Float32Array;
@@ -51,7 +50,6 @@ interface PaperBody {
   w: number;
   h: number;
 
-  // Screen anchor of top-center peg point relative to viewport
   anchorX: number;
   anchorY: number;
   lastAnchorX: number;
@@ -66,19 +64,16 @@ interface PaperBody {
   accelY: number;
   hasAnchor: boolean;
 
-  // Live swing / fall angle (rad, positive tilts bottom left in Y-up coords = CCW on screen)
   currentTilt: number;
   tiltVel: number;
   smoothFree: number;
   fallenLeanSign: number;
 
-  // Unique breeze signature per certificate
   phase: number;
   gustRate: number;
   restTiltRad: number;
   curlSign: number;
 
-  // Interactive hover/drag state
   isHovered: boolean;
   hoverU: number;
   hoverV: number;
@@ -120,24 +115,24 @@ function createPaperMaterial(texture: THREE.Texture): THREE.ShaderMaterial {
         vec3 n = normalize(vNormal);
         if (!gl_FrontFacing) {
           n = -n;
-          tex.rgb = mix(tex.rgb, vec3(0.95, 0.92, 0.87), 0.72);
+          tex.rgb = mix(tex.rgb, vec3(0.96, 0.93, 0.88), 0.72);
         }
 
         float diff = dot(n, uLightDir);
         float relLight = (diff - uLightDir.z);
-        float shade = clamp(1.0 + relLight * 0.56, 0.74, 1.10);
+        float shade = clamp(1.0 + relLight * 0.62, 0.70, 1.12);
 
-        float shadowAmt = clamp(-relLight * 0.88, 0.0, 0.28);
+        float shadowAmt = clamp(-relLight * 0.95, 0.0, 0.30);
         vec3 col = tex.rgb * shade;
-        col = mix(col, col * vec3(0.81, 0.88, 0.99), shadowAmt);
+        col = mix(col, col * vec3(0.80, 0.88, 0.99), shadowAmt);
 
-        float spec = pow(max(dot(n, normalize(uLightDir + vec3(0.0, 0.0, 1.0))), 0.0), 16.0);
-        col += vec3(0.06, 0.056, 0.048) * spec * smoothstep(0.015, 0.30, abs(relLight));
+        float spec = pow(max(dot(n, normalize(uLightDir + vec3(0.0, 0.0, 1.0))), 0.0), 18.0);
+        col += vec3(0.075, 0.068, 0.056) * spec * smoothstep(0.015, 0.28, abs(relLight));
 
         float dx = (vUv.x - 0.5) / 0.11;
         float dy = (1.0 - vUv.y) / 0.14;
         float clipAo = exp(-(dx * dx * 1.4 + dy * dy * 2.2)) * smoothstep(0.28, 0.0, 1.0 - vUv.y);
-        col *= (1.0 - clipAo * 0.20);
+        col *= (1.0 - clipAo * 0.22);
 
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
@@ -152,7 +147,8 @@ function createShadowMaterial(): THREE.ShaderMaterial {
     transparent: true,
     depthWrite: false,
     uniforms: {
-      uColor: { value: new THREE.Color('#255382') },
+      uColor: { value: new THREE.Color('#1d4b78') },
+      uBaseAlpha: { value: 0.165 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -167,6 +163,7 @@ function createShadowMaterial(): THREE.ShaderMaterial {
     `,
     fragmentShader: /* glsl */ `
       uniform vec3 uColor;
+      uniform float uBaseAlpha;
       varying vec2 vUv;
       varying float vLift;
 
@@ -174,8 +171,8 @@ function createShadowMaterial(): THREE.ShaderMaterial {
         float edgeX = smoothstep(0.0, 0.08, vUv.x) * smoothstep(0.0, 0.08, 1.0 - vUv.x);
         float edgeY = smoothstep(0.0, 0.10, vUv.y) * smoothstep(0.0, 0.06, 1.0 - vUv.y);
         float feather = edgeX * edgeY;
-        float liftFade = clamp(1.0 - vLift * 0.008, 0.42, 1.0);
-        gl_FragColor = vec4(uColor, feather * 0.165 * liftFade);
+        float liftFade = clamp(1.0 - vLift * 0.006, 0.42, 1.0);
+        gl_FragColor = vec4(uColor, feather * uBaseAlpha * liftFade);
       }
     `,
   });
@@ -197,6 +194,13 @@ function buildIndices(): number[] {
 
 const SHARED_INDICES = buildIndices();
 
+/**
+ * Real-time cardstock cloth simulation with:
+ * - True per-vertex surface-normal quadratic aerodynamic drag & gliding sail lift
+ * - Diagonal corner twist waves driven by anchor acceleration & traveling wind gusts
+ * - Pendulum tilt synced back to wooden clothespins pixel-perfectly
+ * - Seamless viewport-fixed freefall rendering & clean vertical teleport reset on reattach
+ */
 export class PaperClothesline {
   public readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
@@ -208,9 +212,9 @@ export class PaperClothesline {
 
   private width = 0;
   private height = 0;
-  private padTop = 140;
-  private padBottom = 340;
-  private floorY = 580; // viewport-local Y where fallen paper curls/rests
+  private padTop = 120;
+  private padBottom = 260;
+  private floorY = Infinity;
   private freefallMode = false;
   private time = 0;
   private lastPointerX = 0;
@@ -286,7 +290,7 @@ export class PaperClothesline {
     const shPosArr = new Float32Array(COUNT * 3);
 
     const curlSign = index % 2 === 0 ? 1 : -1;
-    const defaultW = 240;
+    const defaultW = 228;
     const defaultH = defaultW / 1.42;
 
     for (let r = 0; r < NY; r++) {
@@ -303,7 +307,6 @@ export class PaperClothesline {
         x[idx] = lx;  y[idx] = ly;  z[idx] = lz;
         px[idx] = lx; py[idx] = ly; pz[idx] = lz;
 
-        // Top-center vertices clamped tightly under the wooden peg jaws
         if (r === 0 && Math.abs(u - 0.5) <= 0.11) {
           pinned[idx] = 1;
         }
@@ -331,7 +334,6 @@ export class PaperClothesline {
 
     const mesh = new THREE.Mesh(geo, createPaperMaterial(texHandle.texture));
     mesh.frustumCulled = false;
-    // Slight deterministic order so overlapping fallen papers layer cleanly
     mesh.renderOrder = 2 + index * 0.02;
 
     const shadowMesh = new THREE.Mesh(shadowGeo, this.shadowMat);
@@ -386,6 +388,19 @@ export class PaperClothesline {
     return body;
   }
 
+  private resetVerticesToRest(body: PaperBody): void {
+    const rotRad = -body.currentTilt;
+    const cosT = Math.cos(rotRad);
+    const sinT = Math.sin(rotRad);
+    for (let i = 0; i < COUNT; i++) {
+      const lx = body.rx[i] * cosT - body.ry[i] * sinT;
+      const ly = body.rx[i] * sinT + body.ry[i] * cosT;
+      const lz = body.rz[i];
+      body.x[i] = lx; body.y[i] = ly; body.z[i] = lz;
+      body.px[i] = lx; body.py[i] = ly; body.pz[i] = lz;
+    }
+  }
+
   private rebuildConstraints(body: PaperBody, w: number, h: number): void {
     body.w = w;
     body.h = h;
@@ -404,7 +419,7 @@ export class PaperClothesline {
         const edge = Math.abs(u - 0.5) * 2;
         body.rx[idx] = lx;
         body.ry[idx] = ly;
-        body.rz[idx] = body.curlSign * (v * v) * (edge * edge) * (h * 0.036) * (u > 0.5 ? 1 : -0.75);
+        body.rz[idx] = body.curlSign * (v * v) * (edge * edge) * (h * 0.038) * (u > 0.5 ? 1 : -0.75);
 
         body.x[idx] = lx; body.y[idx] = ly; body.z[idx] = body.rz[idx];
         body.px[idx] = lx; body.py[idx] = ly; body.pz[idx] = body.rz[idx];
@@ -415,9 +430,9 @@ export class PaperClothesline {
           list.push({ a: idx, b: idx + NX + 1, rest: diag, stiffness: 0.78 });
           list.push({ a: idx + 1, b: idx + NX, rest: diag, stiffness: 0.78 });
         }
-        // 2-hop bending springs give real heavy cardstock flexural stiffness (broad smooth curls, never tissue-creasing!)
-        if (c + 2 < NX) list.push({ a: idx, b: idx + 2, rest: dx * 2, stiffness: 0.56 });
-        if (r + 2 < NY) list.push({ a: idx, b: idx + NX * 2, rest: dy * 2, stiffness: 0.62 });
+        // Broad cardstock flexural stiffness so corners cup and wave smoothly without creasing!
+        if (c + 2 < NX) list.push({ a: idx, b: idx + 2, rest: dx * 2, stiffness: 0.58 });
+        if (r + 2 < NY) list.push({ a: idx, b: idx + NX * 2, rest: dy * 2, stiffness: 0.64 });
       }
     }
     body.constraints = list;
@@ -441,10 +456,13 @@ export class PaperClothesline {
         this.canvas.style.position = '';
         this.canvas.style.left = '';
         this.canvas.style.width = '';
+        this.shadowMat.uniforms.uBaseAlpha.value = 0.165;
         this.resize();
       }
       return;
     }
+
+    this.shadowMat.uniforms.uBaseAlpha.value = 0.24;
 
     if (modeChanged || Math.abs(winW - this.width) > 1 || Math.abs(winH - this.height) > 1) {
       this.width = winW;
@@ -457,7 +475,6 @@ export class PaperClothesline {
       this.renderer.setSize(winW, winH, false);
     }
 
-    // Map #achievements-viewport-local coords 1:1 into the fixed viewport window at any scrollY!
     this.camera.left = -offsetLeft;
     this.camera.right = -offsetLeft + winW;
     this.camera.top = offsetTop;
@@ -497,7 +514,6 @@ export class PaperClothesline {
     for (const b of this.bodies) {
       const dx = vx - b.anchorX;
       const dy = vy - b.anchorY;
-      // Rotate pointer offset into the tilted card's local frame so hover works accurately at any tilt!
       const cosA = Math.cos(b.currentTilt);
       const sinA = Math.sin(b.currentTilt);
       const localX = dx * cosA + dy * sinA;
@@ -562,6 +578,7 @@ export class PaperClothesline {
     const substeps = 2;
     const h = dt / substeps;
     const vpWidth = this.width;
+    const hasFloor = Number.isFinite(this.floorY);
 
     for (let i = 0; i < this.bodies.length; i++) {
       const b = this.bodies[i];
@@ -572,8 +589,13 @@ export class PaperClothesline {
         this.rebuildConstraints(b, a.w, a.h);
       }
 
-      // Compute full 2D anchor velocity & acceleration safely (ignoring horizontal wrap teleports!)
-      if (!b.hasAnchor || Math.abs(a.x - b.lastAnchorX) > vpWidth * 0.45) {
+      // Reset cleanly on BOTH horizontal AND vertical teleports (e.g., reattaching from far off-page!)
+      const jumped =
+        !b.hasAnchor ||
+        Math.abs(a.x - b.lastAnchorX) > vpWidth * 0.45 ||
+        Math.abs(a.y - b.lastAnchorY) > 360;
+
+      if (jumped) {
         b.anchorX = a.x;
         b.anchorY = a.y;
         b.lastAnchorX = a.x;
@@ -586,6 +608,10 @@ export class PaperClothesline {
         b.lastVelY = 0;
         b.accelX = 0;
         b.accelY = 0;
+        b.currentTilt = b.restTiltRad;
+        b.tiltVel = 0;
+        b.smoothFree = a.freeFactor;
+        this.resetVerticesToRest(b);
         b.hasAnchor = true;
       } else {
         b.anchorX = a.x;
@@ -594,36 +620,38 @@ export class PaperClothesline {
         const rawVy = (a.y - b.lastAnchorY) / dt;
         b.lastAnchorX = a.x;
         b.lastAnchorY = a.y;
-        b.velX = Math.max(-2400, Math.min(2400, rawVx));
-        b.velY = Math.max(-2400, Math.min(2400, rawVy));
+        b.velX = Math.max(-2800, Math.min(2800, rawVx));
+        b.velY = Math.max(-2800, Math.min(2800, rawVy));
         b.smoothVelX = b.smoothVelX * 0.68 + b.velX * 0.32;
         b.smoothVelY = b.smoothVelY * 0.68 + b.velY * 0.32;
-        b.accelX = Math.max(-7500, Math.min(7500, (b.smoothVelX - b.lastVelX) / dt));
-        b.accelY = Math.max(-7500, Math.min(7500, (b.smoothVelY - b.lastVelY) / dt));
+        b.accelX = Math.max(-8500, Math.min(8500, (b.smoothVelX - b.lastVelX) / dt));
+        b.accelY = Math.max(-8500, Math.min(8500, (b.smoothVelY - b.lastVelY) / dt));
         b.lastVelX = b.smoothVelX;
         b.lastVelY = b.smoothVelY;
       }
 
-      // Smoothly transition between taut clothesline mode (0) and falling paper mode (1)
       b.smoothFree += (a.freeFactor - b.smoothFree) * (1 - Math.exp(-8 * dt));
 
-      // Pendulum swing angle driven by horizontal motion + rope slope + floor tipping
-      const clearance = this.floorY - b.anchorY;
-      const floorProx = Math.max(0, Math.min(1, 1 - clearance / Math.max(b.h * 1.02, 1)));
-      const ropeSlopeInfluence = Math.max(-0.55, Math.min(0.55, a.ropeAngle * (1 - b.smoothFree * 0.7)));
-      // Note: screen CSS rotate() is CW positive; Y-up Three.js rotation is CCW positive!
-      // So screen tilt angle = -localMathAngle. Track screenAngle directly for clarity:
-      const baseScreenTilt = b.restTiltRad * (1 - b.smoothFree * 0.6) + ropeSlopeInfluence * 0.65;
+      const floorProx = hasFloor
+        ? Math.max(0, Math.min(1, 1 - (this.floorY - b.anchorY) / Math.max(b.h * 1.02, 1)))
+        : 0;
+
+      // Rich damped pendulum swing driven by rope slope, horizontal motion, accel, and falling flutter!
+      const ropeSlopeInfluence = Math.max(-0.7, Math.min(0.7, a.ropeAngle * (1 - b.smoothFree * 0.55)));
+      const freeFlutterTilt =
+        b.smoothFree * Math.min(1, Math.hypot(b.smoothVelX, b.smoothVelY) / 360) *
+        Math.sin(this.time * 2.85 + b.phase) * 0.42;
+      const baseScreenTilt = b.restTiltRad * (1 - b.smoothFree * 0.6) + ropeSlopeInfluence * 0.68 + freeFlutterTilt;
       const floorScreenTilt = b.fallenLeanSign * (0.28 + (i % 3) * 0.14);
       const targetScreenTilt = baseScreenTilt * (1 - floorProx) + floorScreenTilt * floorProx;
 
       const pendulumTorque =
-        (targetScreenTilt - b.currentTilt) * (18 - b.smoothFree * 8) +
-        b.smoothVelX * 0.00145 +
-        b.accelX * 0.00018;
+        (targetScreenTilt - b.currentTilt) * (19 - b.smoothFree * 9.5) +
+        b.smoothVelX * (0.00175 + b.smoothFree * 0.00055) +
+        b.accelX * 0.00024;
       b.tiltVel += pendulumTorque * dt;
-      b.tiltVel *= Math.exp(-(3.8 + floorProx * 3.5) * dt);
-      b.currentTilt = Math.max(-1.05, Math.min(1.05, b.currentTilt + b.tiltVel * dt));
+      b.tiltVel *= Math.exp(-(3.4 + floorProx * 3.5 - b.smoothFree * 0.6) * dt);
+      b.currentTilt = Math.max(-1.22, Math.min(1.22, b.currentTilt + b.tiltVel * dt));
       a.pegAngle = b.currentTilt;
 
       const hoverTarget = b.isHovered ? 1 : 0;
@@ -642,7 +670,7 @@ export class PaperClothesline {
       if (!onScreen) continue;
 
       for (let s = 0; s < substeps; s++) {
-        this.stepBody(b, h, i, floorProx);
+        this.stepBody(b, h, i, floorProx, hasFloor);
       }
       this.uploadBodyGeometry(b, i);
     }
@@ -650,33 +678,32 @@ export class PaperClothesline {
     this.renderer.render(this.scene, this.camera);
   }
 
-  private stepBody(b: PaperBody, h: number, bodyIndex: number, floorProx: number): void {
+  private stepBody(b: PaperBody, h: number, bodyIndex: number, floorProx: number, hasFloor: boolean): void {
     const t = this.time;
     const h2 = h * h;
     const free = b.smoothFree;
-    const damping = 0.968 + free * 0.008;
+    const damping = 0.968 + free * 0.010;
 
-    // Traveling outdoor breeze (stronger sideways flutter while free-falling!)
-    const breezeWave = Math.sin(t * 0.68 - b.anchorX * 0.0026);
-    const gust = (0.58 + 0.42 * Math.sin(t * 0.35 + b.phase)) * (0.45 + 0.55 * breezeWave);
-    const windX = (gust * 420 + Math.sin(t * b.gustRate * 1.18 + b.phase) * 320) * (1 + free * 0.6);
-    const windZ = (gust * 360 + Math.cos(t * b.gustRate * 1.52 + b.phase * 1.3) * 310) * (1 + free * 1.35);
+    // Traveling outdoor breeze & swirling gusts while falling freely through the sky
+    const breezeWave = Math.sin(t * 0.72 - b.anchorX * 0.0026 + b.anchorY * 0.0012);
+    const gust = (0.58 + 0.42 * Math.sin(t * 0.38 + b.phase)) * (0.45 + 0.55 * breezeWave);
+    const windX = (gust * 460 + Math.sin(t * b.gustRate * 1.24 + b.phase) * 340) * (1 + free * 0.85);
+    const windZ = (gust * 400 + Math.cos(t * b.gustRate * 1.62 + b.phase * 1.3) * 330) * (1 + free * 1.45);
 
-    // 2D D'Alembert inertial force capped gently so rapid drops billow smoothly without folding sheets in half!
-    const dragX = Math.max(-520, Math.min(520, -b.smoothVelX * (1.85 + free * 0.6) - b.accelX * 0.28));
-    const dragY = Math.max(-240, Math.min(280, b.smoothVelY * (1.1 + free * 0.6) + b.accelY * 0.14));
+    const dragX = Math.max(-560, Math.min(560, -b.smoothVelX * (1.85 + free * 0.65) - b.accelX * 0.30));
+    const dragY = Math.max(-240, Math.min(310, b.smoothVelY * (1.1 + free * 0.65) + b.accelY * 0.16));
     const speedMag = Math.hypot(b.smoothVelX, b.smoothVelY);
-    const dragLiftZ = Math.min(460, speedMag * (0.45 + free * 0.38));
+    const dragLiftZ = Math.min(520, speedMag * (0.48 + free * 0.42));
 
-    // Convert screen CW tilt angle to Y-up CCW rotation angle
     const rotRad = -b.currentTilt;
     const cosT = Math.cos(rotRad);
     const sinT = Math.sin(rotRad);
-    const maxZ = b.h * (0.20 + free * 0.10);
-    const maxXShift = b.w * (0.24 + free * 0.12);
+    const maxZ = b.h * (0.21 + free * 0.14);
+    const maxXShift = b.w * (0.25 + free * 0.15);
+    const localFloorY = hasFloor ? -(this.floorY - b.anchorY) + bodyIndex * 1.2 : -Infinity;
 
-    // Local floor height relative to this card's peg clamp (in Y-up coords, negative = below peg)
-    const localFloorY = -(this.floorY - b.anchorY) + bodyIndex * 1.2;
+    // Cardstock angular-velocity corner twist (diagonal peel wave!)
+    const angTwist = Math.max(-420, Math.min(420, b.tiltVel * 190));
 
     for (let r = 0; r < NY; r++) {
       const v = r / ROWS;
@@ -685,16 +712,11 @@ export class PaperClothesline {
         const u = c / COLS;
         const i = r * NX + c;
 
-        // Rotate pinned clamp vertices tightly with wooden peg jaws!
         if (b.pinned[i]) {
           const pxRot = b.rx[i] * cosT - b.ry[i] * sinT;
           const pyRot = b.rx[i] * sinT + b.ry[i] * cosT;
-          b.x[i] = pxRot;
-          b.y[i] = pyRot;
-          b.z[i] = 0;
-          b.px[i] = pxRot;
-          b.py[i] = pyRot;
-          b.pz[i] = 0;
+          b.x[i] = pxRot; b.y[i] = pyRot; b.z[i] = 0;
+          b.px[i] = pxRot; b.py[i] = pyRot; b.pz[i] = 0;
           continue;
         }
 
@@ -705,27 +727,52 @@ export class PaperClothesline {
         const eqY = b.rx[i] * sinT + b.ry[i] * cosT;
         const eqZ = b.rz[i] * (1 + floorProx * 1.15);
 
-        // Maintain crisp cardstock memory so sheets sway and flutter gracefully without collapsing upside-down
-        const baseKHome = 15.0 + (1 - v) * 30.0;
-        const kHome = baseKHome * (1 - free * 0.26);
+        const baseKHome = 14.5 + (1 - v) * 29.0;
+        const kHome = baseKHome * (1 - free * 0.30);
         let ax = (eqX - b.x[i]) * kHome;
-        let ay = (eqY - b.y[i]) * kHome - (125 + free * 210);
-        let az = (eqZ - b.z[i]) * (14.5 + (1 - v) * 28.0) * (1 - free * 0.28);
+        let ay = (eqY - b.y[i]) * kHome - (125 + free * 200);
+        let az = (eqZ - b.z[i]) * (14.0 + (1 - v) * 27.0) * (1 - free * 0.32);
 
-        // Natural breeze + falling aerodynamic paper flutter!
-        const flutterFreq = 2.15 + free * 2.8;
-        const flutter = Math.sin(t * flutterFreq + b.phase + u * 3.2 + v * 1.8);
-        const fallFlutter = free * Math.min(1, speedMag / 220) * Math.sin(t * 7.2 + b.phase + u * 3.6);
+        // True per-vertex surface-normal quadratic aerodynamic drag (real falling sheet cupping!)
+        const il = r * NX + Math.max(0, c - 1);
+        const ir = r * NX + Math.min(COLS, c + 1);
+        const iu = Math.max(0, r - 1) * NX + c;
+        const id = Math.min(ROWS, r + 1) * NX + c;
+        const ux = b.x[ir] - b.x[il], uy = b.y[ir] - b.y[il], uz = b.z[ir] - b.z[il];
+        const vxT = b.x[id] - b.x[iu], vyT = b.y[id] - b.y[iu], vzT = b.z[id] - b.z[iu];
+        let nx = uy * vzT - uz * vyT;
+        let ny = uz * vxT - ux * vzT;
+        let nz = ux * vyT - uy * vxT;
+        const nLen = Math.hypot(nx, ny, nz);
+        if (nLen > 1e-4) {
+          nx /= nLen; ny /= nLen; nz /= nLen;
+          // Relative airflow = anchor speed + local vertex speed
+          const relVx = (b.x[i] - b.px[i]) / h + b.smoothVelX * 0.55;
+          const relVy = (b.y[i] - b.py[i]) / h - b.smoothVelY * 0.55;
+          const relVz = (b.z[i] - b.pz[i]) / h;
+          const vDotN = relVx * nx + relVy * ny + relVz * nz;
+          const aero = Math.max(-720, Math.min(720, -vDotN * Math.abs(vDotN) * 0.0024 * flex));
+          ax += nx * aero;
+          ay += ny * aero;
+          az += nz * aero;
+        }
 
-        ax += windX * (0.22 + 0.78 * v) + fallFlutter * 340 * flex * (u - 0.5);
-        az += windZ * (0.18 + 0.82 * flex) + flutter * (175 + free * 185) * cornerFlex + fallFlutter * 520 * flex;
+        // Diagonal corner twist + traveling sheet flutter
+        const flutterFreq = 2.15 + free * 3.1;
+        const flutter = Math.sin(t * flutterFreq + b.phase + u * 3.4 + v * 1.9);
+        const fallRipple = free * Math.min(1, speedMag / 220) * Math.sin(t * 7.5 + b.phase + u * 3.8 + v * 1.4);
 
-        // 2D inertial drag from stretching, snapping, or dropping the rope!
+        ax += windX * (0.22 + 0.78 * v) + fallRipple * 360 * flex * (u - 0.5);
+        az +=
+          windZ * (0.18 + 0.82 * flex) +
+          flutter * (185 + free * 220) * cornerFlex +
+          fallRipple * 540 * flex +
+          angTwist * (u - 0.5) * v;
+
         ax += dragX * (0.22 + 0.78 * v);
         ay += dragY * (0.20 + 0.80 * flex);
-        az += dragLiftZ * (0.16 + 0.84 * flex) * (b.curlSign * (u - 0.5) * 1.8 + 0.65);
+        az += dragLiftZ * (0.16 + 0.84 * flex) * (b.curlSign * (u - 0.5) * 1.9 + 0.65);
 
-        // Interactive hover/drag cursor bending & corner curl
         if (b.hoverStrength > 0.01) {
           const du = u - b.hoverU;
           const dv = v - b.hoverV;
@@ -756,7 +803,6 @@ export class PaperClothesline {
       }
     }
 
-    // Enforce inextensible structural, shear, and bending paper constraints
     for (let it = 0; it < 4; it++) {
       for (let k = 0; k < b.constraints.length; k++) {
         const c = b.constraints[k];
@@ -789,20 +835,17 @@ export class PaperClothesline {
       }
     }
 
-    // Enforce smooth monotone vertical spacing between adjacent rows so sheets curl broadly without horizontal Z-creases
-    const minRowGap = (b.h / ROWS) * Math.max(0.62, Math.abs(cosT) * 0.80);
+    // Keep row ordering smooth so cardstock always curls broadly with zero overlapping Z-creases
+    const minRowGap = (b.h / ROWS) * Math.max(0.55, Math.abs(cosT) * 0.78);
     for (let r = 1; r < NY; r++) {
       for (let c = 0; c < NX; c++) {
         const above = (r - 1) * NX + c;
         const cur = r * NX + c;
         const maxCurY = b.y[above] - minRowGap;
-        if (b.y[cur] > maxCurY) {
-          b.y[cur] = maxCurY;
-        }
+        if (b.y[cur] > maxCurY) b.y[cur] = maxCurY;
       }
     }
 
-    // Soft floor collision + readability bend caps
     for (let r = 0; r < NY; r++) {
       const v = r / ROWS;
       const zCap = maxZ * (0.08 + 0.92 * v);
@@ -813,8 +856,7 @@ export class PaperClothesline {
         if (b.z[i] > zCap) b.z[i] = zCap;
         else if (b.z[i] < -zCap) b.z[i] = -zCap;
 
-        // Soft floor: when a paper edge touches the cloud shelf, curl subtly forward in +Z without folding over!
-        if (b.y[i] < localFloorY) {
+        if (hasFloor && b.y[i] < localFloorY) {
           const pen = localFloorY - b.y[i];
           const vx = b.x[i] - b.px[i];
           b.y[i] = localFloorY;
@@ -823,12 +865,9 @@ export class PaperClothesline {
           b.z[i] = (b.curlSign >= 0 ? 1 : -1) * curlPush;
         }
 
-        // Prevent lower rows from ever flipping upward over upper rows (keeps front face readable!)
         const eqY = b.rx[i] * sinT + b.ry[i] * cosT;
-        const maxY = Math.min(-r * (b.h / ROWS) * 0.36, eqY + b.h * (0.18 + free * 0.10));
-        if (b.y[i] > maxY) {
-          b.y[i] = maxY;
-        }
+        const maxY = Math.min(-r * (b.h / ROWS) * 0.32, eqY + b.h * (0.20 + free * 0.14));
+        if (b.y[i] > maxY) b.y[i] = maxY;
 
         const eqX = b.rx[i] * cosT - b.ry[i] * sinT;
         const minX = eqX - maxXShift * v;
@@ -847,8 +886,8 @@ export class PaperClothesline {
 
     const ax = b.anchorX;
     const ay = -b.anchorY;
-    // Slight deterministic Z offset prevents Z-fighting when detached sheets stack on the floor
     const zLayer = bodyIndex * 1.6;
+    const freeBoost = b.smoothFree * 12;
     const pArr = pos.array as Float32Array;
     const spArr = shPos.array as Float32Array;
     const lArr = shLift.array as Float32Array;
@@ -866,9 +905,9 @@ export class PaperClothesline {
       pArr[o + 1] = sy;
       pArr[o + 2] = lz + zLayer;
 
-      const lift = Math.max(0, lz + 10);
-      spArr[o] = sx + 4 + lift * 0.24;
-      spArr[o + 1] = sy - 10 - lift * 0.30;
+      const lift = Math.max(0, lz + 10 + freeBoost);
+      spArr[o] = sx + 4 + lift * 0.28;
+      spArr[o + 1] = sy - 10 - lift * 0.34;
       spArr[o + 2] = -140 + bodyIndex * 0.5;
       lArr[i] = lift;
     }
