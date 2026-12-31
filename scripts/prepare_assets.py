@@ -20,65 +20,64 @@ SRC = ROOT / "avator.png"
 OUT_DIR = ROOT / "public" / "assets"
 QA_DIR = Path(os.environ.get("PORTRAIT_QA_DIR", ROOT / "scratch"))
 
-# Exact measured eye geometry in 1092x1092 pixel coordinates
-# (avator.png is 1092x1092; proportional to 542,418 and 738,417 r=17 at 1254x1254)
+# Exact measured eye geometry in 1254x1254 pixel coordinates (avator.png)
 EYES = {
     "left": {
-        "center": (471.7, 360.8),
-        "radius": 15.0,
-        "max_shift": (9.2, 4.2),
+        "center": (541.9, 413.2),
+        "radius": 18.8,
+        "max_shift": (10.5, 4.8),
         # Closed polygon along the wet inner edge of the upper & lower eyelids
         "contour": [
-            (431.0, 368.0),
-            (435.5, 362.5),
-            (442.5, 358.2),
-            (451.0, 355.5),
-            (461.0, 354.0),
-            (472.0, 353.8),
-            (483.5, 354.8),
-            (494.0, 357.2),
-            (503.5, 361.2),
-            (511.0, 365.5),
-            (516.5, 369.5),
-            (511.5, 372.2),
-            (502.5, 374.0),
-            (491.0, 375.5),
-            (478.0, 376.4),
-            (465.0, 376.2),
-            (452.0, 374.8),
-            (441.0, 372.3),
-            (434.0, 370.0),
+            (494.0, 421.0),
+            (501.0, 415.5),
+            (511.0, 410.5),
+            (522.0, 407.2),
+            (534.0, 405.5),
+            (546.0, 405.2),
+            (558.0, 407.0),
+            (569.0, 410.5),
+            (579.0, 415.0),
+            (587.0, 419.5),
+            (592.0, 423.0),
+            (586.0, 426.2),
+            (576.0, 428.8),
+            (564.0, 430.6),
+            (550.0, 431.7),
+            (536.0, 431.6),
+            (522.0, 429.8),
+            (510.0, 427.0),
+            (500.0, 423.5),
         ],
     },
     "right": {
-        "center": (642.2, 360.6),
-        "radius": 15.0,
-        "max_shift": (9.2, 4.2),
+        "center": (736.4, 411.8),
+        "radius": 18.5,
+        "max_shift": (10.5, 4.8),
         "contour": [
-            (600.8, 369.5),
-            (605.8, 364.0),
-            (613.2, 359.0),
-            (622.5, 355.8),
-            (632.5, 354.4),
-            (643.0, 354.0),
-            (653.5, 355.0),
-            (663.5, 357.6),
-            (672.0, 361.8),
-            (678.5, 366.0),
-            (682.5, 369.2),
-            (677.5, 372.0),
-            (668.5, 374.0),
-            (657.0, 375.5),
-            (644.0, 376.2),
-            (631.0, 375.7),
-            (619.0, 374.2),
-            (609.0, 372.1),
-            (603.0, 370.6),
+            (690.5, 423.0),
+            (696.5, 418.0),
+            (705.5, 412.2),
+            (716.5, 407.5),
+            (728.0, 404.8),
+            (740.0, 404.2),
+            (752.0, 405.5),
+            (763.5, 408.8),
+            (773.5, 413.0),
+            (781.5, 417.5),
+            (786.5, 421.2),
+            (779.5, 424.5),
+            (769.5, 427.0),
+            (757.5, 428.9),
+            (744.0, 430.2),
+            (730.0, 430.0),
+            (717.0, 428.6),
+            (705.5, 426.5),
+            (696.5, 424.8),
         ],
     },
 }
 
-IRIS_CANVAS_SIZE = 96  # High-res padded crop around each iris (center at 47.5, 47.5)
+IRIS_CANVAS_SIZE = 112  # High-res padded crop around each iris (center at 55.5, 55.5)
 
 
 def smooth_polygon(points: list[tuple[float, float]], samples_per_seg: int = 8) -> np.ndarray:
@@ -174,9 +173,9 @@ def remove_flat_blue_background(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray
     hair_pocket = (br > 18.0) & (f[..., 2] > 110.0)
     alpha = np.where(hair_pocket, np.minimum(alpha, alpha_mat), alpha)
 
-    # Gentle safeguard: keep torso/face solid (no alpha < 1 below y=650 inside central width)
+    # Gentle safeguard: keep torso/face solid (no alpha < 1 below ~62% height inside central width)
     yy, xx = np.mgrid[0:h, 0:w]
-    solid_torso = (yy > 680) & (xx > 260) & (xx < 830)
+    solid_torso = (yy > int(h * 0.62)) & (xx > int(w * 0.24)) & (xx < int(w * 0.76))
     alpha = np.where(solid_torso & (br < 20.0), 1.0, alpha)
 
     # Remove tiny stray 1-2px floating alpha dust specks far from the body
@@ -200,17 +199,19 @@ def remove_flat_blue_background(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray
     solved[..., 2] = np.where(blue_spill, max_b_hair, solved[..., 2])
     decontam = np.where(edge[..., None], solved, f)
 
-    # In the hair zone (upper 640px, outside ears/skin), replace pale bright semi-transparent
+    # In the hair zone (upper ~58%, outside ears/skin), replace pale bright semi-transparent
     # AA fringe pixels with the nearest confident dark-hair pixel color so hair tips never glow white!
-    core_hair = (alpha > 0.88) & (yy < 640) & (f[..., 0] < 95.0) & ((f[..., 0] - f[..., 2]) < 28.0)
+    core_hair = (alpha > 0.88) & (yy < int(h * 0.586)) & (f[..., 0] < 95.0) & ((f[..., 0] - f[..., 2]) < 28.0)
     if np.any(core_hair):
         _, hair_idx = distance_transform_edt(~core_hair, return_indices=True)
         nearest_hair_rgb = f[hair_idx[0], hair_idx[1]]
-        is_hair_edge = (yy < 630) & (alpha < 0.82) & (alpha > 0.0) & ((f[..., 0] - f[..., 2]) < 24.0)
+        is_hair_edge = (yy < int(h * 0.577)) & (alpha < 0.82) & (alpha > 0.0) & ((f[..., 0] - f[..., 2]) < 24.0)
         # Blend edge RGB toward nearest true hair tone proportionally to transparency
         hair_w = np.clip((0.88 - alpha) / 0.55, 0.0, 1.0)[..., None] * is_hair_edge[..., None]
-        # Avoid darkening ears (x between 300..400 or 700..800, y between 340..500)
-        in_ear = (yy > 340) & (yy < 520) & (((xx > 290) & (xx < 405)) | ((xx > 690) & (xx < 805)))
+        # Avoid darkening ears (proportional to portrait width/height)
+        in_ear = (yy > int(h * 0.31)) & (yy < int(h * 0.476)) & (
+            ((xx > int(w * 0.265)) & (xx < int(w * 0.37))) | ((xx > int(w * 0.632)) & (xx < int(w * 0.737)))
+        )
         hair_w = np.where(in_ear[..., None], 0.0, hair_w)
         decontam = decontam * (1.0 - hair_w) + nearest_hair_rgb * hair_w
 
@@ -275,9 +276,10 @@ def fill_sclera_for_eye(
 
     # Fit a smooth quadratic/linear color plane (R, G, B) across horizontal & vertical sclera samples
     # so the brightness gradient matches left-to-right corners and top-to-bottom eyelid shadow naturally!
+    res_scale = w / 1092.0
     dy_pts, dx_pts = np.where(sclera_donors)
-    nx = (dx_pts - cx) / 42.0
-    ny = (dy_pts - cy) / 14.0
+    nx = (dx_pts - cx) / (42.0 * res_scale)
+    ny = (dy_pts - cy) / (14.0 * res_scale)
     # Regularized design matrix [1, nx, nx^2, ny] so interpolation never overshoots wildly
     X = np.stack([np.ones_like(nx), nx, nx * nx, ny], axis=1)
     reg = np.diag([0.0, 2.0, 12.0, 8.0])
@@ -285,12 +287,13 @@ def fill_sclera_for_eye(
 
     coef = np.linalg.solve(X.T @ X + reg, X.T @ vals)
 
-    # Also compute a clean horizontal-weighted distance blend from genuine left & right sclera edges
-    # Crop tightly around the eye
-    x0, x1 = max(0, int(cx - 52)), min(w, int(cx + 52))
-    y0, y1 = max(0, int(cy - 22)), min(h, int(cy + 22))
-    sub_x = (xx[y0:y1, x0:x1] - cx) / 42.0
-    sub_y = (yy[y0:y1, x0:x1] - cy) / 14.0
+    # Crop tightly around the eye (proportional to image size)
+    pad_x = int(round(52 * res_scale))
+    pad_y = int(round(22 * res_scale))
+    x0, x1 = max(0, int(cx - pad_x)), min(w, int(cx + pad_x))
+    y0, y1 = max(0, int(cy - pad_y)), min(h, int(cy + pad_y))
+    sub_x = (xx[y0:y1, x0:x1] - cx) / (42.0 * res_scale)
+    sub_y = (yy[y0:y1, x0:x1] - cy) / (14.0 * res_scale)
 
     pred = (
         coef[0][None, None, :]
@@ -629,18 +632,29 @@ def main() -> None:
     cv2.imwrite(str(QA_DIR / "qa_cutout_backgrounds.png"), cv2.cvtColor(sheet, cv2.COLOR_RGB2BGR))
 
     # Zoomed hair edge & collar edge over dark background to inspect halos closely
+    sx1, sx2 = int(w * 0.18), int(w * 0.49)
+    sx3, sx4 = int(w * 0.51), int(w * 0.82)
+    sy_h = int(h * 0.29)
+    sy_c0, sy_c1 = int(h * 0.595), int(h * 0.885)
+    cw = sx2 - sx1
     hair_zoom = np.hstack(
         [
-            dark[0:320, 200:540],
-            dark[0:320, 560:900],
-            dark[650:970, 0:340],
+            dark[0:sy_h, sx1:sx2],
+            dark[0:sy_h, sx3 : sx3 + cw],
+            cv2.resize(dark[sy_c0:sy_c1, 0 : min(w, sy_c1 - sy_c0)], (cw, sy_h)),
         ]
     )
     cv2.imwrite(str(QA_DIR / "qa_hair_collar_zoom.png"), cv2.cvtColor(hair_zoom, cv2.COLOR_RGB2BGR))
 
     # (b) Eye QA sheet: original, mask overlay, sclera-filled, rest, left, right, up, down
     def crop_eyes(im: np.ndarray) -> np.ndarray:
-        crop = np.hstack([im[335:395, 420:530], im[335:395, 588:698]])
+        tiles = []
+        for nm in ("left", "right"):
+            ecx, ecy = EYES[nm]["center"]
+            ex0, ex1 = max(0, int(round(ecx - 62))), min(w, int(round(ecx + 62)))
+            ey0, ey1 = max(0, int(round(ecy - 30))), min(h, int(round(ecy + 36)))
+            tiles.append(im[ey0:ey1, ex0:ex1])
+        crop = np.hstack(tiles)
         return cv2.resize(crop, (0, 0), fx=3, fy=3, interpolation=cv2.INTER_NEAREST)
 
     mask_vis = rgb.copy().astype(np.float32)
@@ -651,20 +665,20 @@ def main() -> None:
         cv2.circle(mask_vis, (int(round(cx)), int(round(cy))), int(round(EYES[name]["radius"])), (255, 60, 60), 1)
 
     rest = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (0, 0))
-    look_l = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (-9.0, 0.0))
-    look_r = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (9.0, 0.0))
-    look_u = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (0.0, -3.5))
-    look_d = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (0.0, 4.2))
+    look_l = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (-10.5, 0.0))
+    look_r = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (10.5, 0.0))
+    look_u = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (0.0, -4.0))
+    look_d = composite_qa_preview(avatar_base_rgba, iris_left_rgba, iris_right_rgba, left_mask, right_mask, shadow_map, iris_scale, (0.0, 4.8))
 
     rows = [
         ("ORIGINAL", crop_eyes(rgb)),
         ("MASK OVERLAY", crop_eyes(mask_vis)),
         ("SCLERA FILLED", crop_eyes(base_rgb)),
         ("REST (RECONSTRUCTED)", crop_eyes(rest)),
-        ("LOOK LEFT (-9,0)", crop_eyes(look_l)),
-        ("LOOK RIGHT (+9,0)", crop_eyes(look_r)),
-        ("LOOK UP (0,-3.5)", crop_eyes(look_u)),
-        ("LOOK DOWN (0,+4.2)", crop_eyes(look_d)),
+        ("LOOK LEFT (-10.5,0)", crop_eyes(look_l)),
+        ("LOOK RIGHT (+10.5,0)", crop_eyes(look_r)),
+        ("LOOK UP (0,-4.0)", crop_eyes(look_u)),
+        ("LOOK DOWN (0,+4.8)", crop_eyes(look_d)),
     ]
     labeled = []
     for label, tile in rows:
