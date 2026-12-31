@@ -181,9 +181,9 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
 
   let vpWidth = viewport.clientWidth || window.innerWidth;
   let certW = 228;
-  let certH = certW / 1.42;
+  const minAspect = Math.min(...records.map(record => record.aspect));
 
-  const images: HTMLImageElement[] = [];
+  const images: { image: HTMLImageElement; aspect: number }[] = [];
   const buttons: HTMLButtonElement[] = [];
   const items = records.map((record, index) => {
     const item = document.createElement('li');
@@ -195,11 +195,12 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     button.style.setProperty('--angle', restAngles[index % restAngles.length] + 'deg');
     const sheet = document.createElement('div');
     sheet.className = 'paper';
+    sheet.style.setProperty('--aspect', String(record.aspect));
     const image = new Image();
     image.alt = 'Dev Vardhan, ' + description;
     image.draggable = false;
     image.src = record.imageUrl;
-    images.push(image);
+    images.push({ image, aspect: record.aspect });
     sheet.append(image);
     button.append(sheet);
     button.addEventListener('click', event => {
@@ -208,9 +209,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       const title = document.createElement('strong');
       title.textContent = record.title;
       caption.append(title, [record.outcome, record.issuer, record.date].join(' \u00b7 '));
-      preview.replaceChildren(image.cloneNode(), caption);
-      dialog.showModal();
-      sync();
+      openPreview(index, sheet, caption);
     });
     button.addEventListener('pointerdown', e => {
       if (reduced.matches || !e.isPrimary || e.button !== 0) return;
@@ -277,7 +276,6 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     const gapFrac = vpWidth < 620 ? 0.06 : 0.09;
 
     certW = slotW * (1 - gapFrac);
-    certH = certW / 1.42;
 
     const pegLength = Math.min(17, Math.max(8, certW * .14));
     viewport.style.setProperty('--peg', pegLength + 'px');
@@ -288,13 +286,15 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       const cx = groupLeft + (i + 0.5) * slotW;
       restCenterX[i] = cx;
       anchors[i].pegLength = pegLength;
+      anchors[i].w = certW;
+      anchors[i].h = certW / records[i].aspect;
       ropeTs[i] = Math.max(0.04, Math.min(0.96, (cx - leftHookX) / span));
       // Static flexbox/grid placement; items stay pinned in order with zero wrap motion
       items[i].style.transform = '';
     }
 
     viewport.style.setProperty('--rope-width', vpWidth + 'px');
-    viewport.style.setProperty('--sheet-height', certH + 'px');
+    viewport.style.setProperty('--sheet-height', certW / minAspect + 'px');
     const bounds = measureBounds();
     rope.setAttachmentWeights(ropeTs);
     rope.configure({
@@ -317,7 +317,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     const bottom = footer.getBoundingClientRect().bottom - rect.top;
     return {
       topY: -rect.top - window.scrollY + 26,
-      floorY: bottom - certH - anchors[0].pegLength - 8,
+      floorY: bottom - certW / minAspect - anchors[0].pegLength - 8,
     };
   }
 
@@ -389,8 +389,6 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       rope.sampleAt(ropeTs[i], ropeSample);
       anchors[i].x = ropeSample.x;
       anchors[i].y = ropeSample.y;
-      anchors[i].w = certW;
-      anchors[i].h = certH;
       anchors[i].ropeAngle = ropeSample.angle;
       loose.syncAnchor(anchors[i], i);
       anchors[i].clearance = rope.floorY - ropeSample.y;
@@ -469,9 +467,74 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     sync();
   };
 
-  dialog.querySelector('button')!.onclick = () => dialog.close();
-  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
-  dialog.onclose = sync;
+  let selected: { index: number; sheet: HTMLElement; enlarged: HTMLElement } | null = null;
+  let zoom: Animation | undefined;
+
+  // The button follows the live peg, even when the line is loose. Its paper
+  // stays in the layout so the return trip has a target after a resize.
+  function animateSheet(index: number, sheet: HTMLElement, enlarged: HTMLElement, returning = false) {
+    const from = sheet.getBoundingClientRect();
+    const to = enlarged.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const angle = anchors[index].pegAngle;
+    const scale = certW / to.width;
+    const frames = [
+      { transform: `translate(${dx}px, ${dy}px) rotate(${angle}rad) scale(${scale})` },
+      { transform: 'translate(0, 0) rotate(0rad) scale(1)' },
+    ];
+    return enlarged.animate(returning ? frames.reverse() : frames, {
+      duration: returning ? 340 : 460,
+      easing: returning ? 'cubic-bezier(.4,0,.2,1)' : 'cubic-bezier(.22,.78,.22,1)',
+      fill: 'both',
+    });
+  }
+
+  function openPreview(index: number, sheet: HTMLElement, caption: HTMLElement) {
+    if (dialog.open) return;
+    const enlarged = sheet.cloneNode(true) as HTMLElement;
+    selected = { index, sheet, enlarged };
+    preview.replaceChildren(enlarged, caption);
+    dialog.showModal();
+    sync();
+    sheet.style.visibility = 'hidden';
+    paperSim?.setPreview(index);
+    if (!reduced.matches && paperSim) zoom = animateSheet(index, sheet, enlarged);
+    dialog.classList.add('expanded');
+  }
+
+  function closePreview() {
+    if (!selected || !dialog.classList.contains('expanded')) return;
+    dialog.classList.remove('expanded');
+    if (!zoom || reduced.matches || !paperSim) {
+      dialog.close();
+      return;
+    }
+    if (zoom.playState === 'finished') {
+      // Measure again in case the device rotated while the preview was open.
+      zoom.cancel();
+      zoom = animateSheet(selected.index, selected.sheet, selected.enlarged, true);
+    } else {
+      // An early dismissal should reverse from the current scale without jumping.
+      zoom.reverse();
+    }
+    zoom.onfinish = () => dialog.close();
+  }
+
+  dialog.querySelector('button')!.onclick = closePreview;
+  dialog.onclick = e => { if (e.target === dialog || e.target === preview) closePreview(); };
+  dialog.oncancel = e => { e.preventDefault(); closePreview(); };
+  dialog.onclose = () => {
+    zoom?.cancel();
+    zoom = undefined;
+    if (selected) {
+      selected.sheet.style.visibility = '';
+      paperSim?.setPreview(null);
+      buttons[selected.index].focus({ preventScroll: true });
+      selected = null;
+    }
+    sync();
+  };
 
   function beginRopeDrag(e: PointerEvent, explicitEnd?: RopeEnd) {
     if (reduced.matches || !e.isPrimary || e.button !== 0 || !paperSim || certRopeDrag || ropeDragId !== null) return;

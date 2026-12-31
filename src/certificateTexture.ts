@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
-// Keep the full certificate visible on the fixed-size paper mesh.
-export function createCertificateTexture(image: HTMLImageElement, maxAnisotropy: number) {
+// Match the centered object-fit: cover used by the preview and static sheet.
+export function createCertificateTexture(image: HTMLImageElement, aspect: number, maxAnisotropy: number) {
   const canvas = document.createElement('canvas');
   const width = canvas.width = 1024;
-  const height = canvas.height = Math.round(width / 1.42);
+  const height = canvas.height = Math.round(width / aspect);
   const ctx = canvas.getContext('2d')!;
   ctx.beginPath();
   ctx.roundRect(0, 0, width, height, 3);
@@ -17,7 +17,7 @@ export function createCertificateTexture(image: HTMLImageElement, maxAnisotropy:
   texture.anisotropy = Math.min(8, maxAnisotropy);
 
   function draw() {
-    const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
     const w = image.naturalWidth * scale;
     const h = image.naturalHeight * scale;
     ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);

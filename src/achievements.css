@@ -294,7 +294,7 @@ html:has(.is-dragging-rope) { scroll-snap-type: none !important; }
 .paper {
   container-type: inline-size;
   position: relative;
-  aspect-ratio: 1.42;
+  aspect-ratio: var(--aspect);
   background: #fffcf5;
   box-shadow: 0 2px 1px #c0ced8, 1px 7px 10px #27578719, 3px 15px 24px #2656831a;
   border-radius: 3px;
@@ -302,7 +302,7 @@ html:has(.is-dragging-rope) { scroll-snap-type: none !important; }
   text-align: center;
 }
 
-.paper img { width: 100%; height: 100%; object-fit: contain; }
+.paper img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .certificate-view button {
   display: grid;
   place-items: center;
@@ -366,22 +366,44 @@ html:has(.is-dragging-rope) { scroll-snap-type: none !important; }
 }
 
 .certificate-view {
-  width: min(94vw, 1200px);
-  max-height: 94svh;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   border: 0;
-  padding: 60px 0 20px;
+  padding: 60px 3vw 20px;
   background: transparent;
   color: #183c63;
 }
-.certificate-view::backdrop { background: #133054ab; backdrop-filter: blur(5px); }
-.certificate-view button { position: absolute; top: 4px; right: 1px; font-size: 28px; }
+.certificate-view[open] { display: grid; place-items: center; }
+.certificate-view::backdrop {
+  background: #133054ab;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.certificate-view.expanded::backdrop { opacity: 1; }
+.certificate-view button {
+  position: absolute;
+  top: 8px;
+  right: 3vw;
+  z-index: 1;
+  font-size: 28px;
+}
+.certificate-view button, .preview-paper p {
+  opacity: 0;
+  transition: opacity .12s;
+}
+.certificate-view.expanded :is(button, .preview-paper p) {
+  opacity: 1;
+  transition: opacity .2s .2s;
+}
 .preview-paper { text-align: center; }
-.preview-paper img {
-  display: block;
+.preview-paper .paper {
   margin: auto;
-  max-width: 100%;
-  max-height: max(45svh, calc(92svh - 160px));
-  border-radius: 3px;
+  width: min(92vw, 1200px, calc(max(45svh, 92svh - 160px) * var(--aspect)));
+  box-shadow: 0 12px 40px #102b4c66;
 }
 .preview-paper p {
   margin: 12px auto 0;
@@ -396,6 +418,7 @@ html:has(.is-dragging-rope) { scroll-snap-type: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .certificate-view::backdrop, .certificate-view :is(button, .preview-paper p) { transition: none !important; }
   .achievements-viewport { overflow-x: auto; touch-action: auto; scroll-snap-type: x mandatory; }
   .achievements-track { display: flex; justify-content: flex-start; width: max-content; margin-inline: auto; }
   .achievements-track li { flex: 0 0 max(210px, 70vw); width: max(210px, 70vw); padding: 0 10px; transform: none !important; scroll-snap-align: center; }

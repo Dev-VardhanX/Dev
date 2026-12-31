@@ -175,7 +175,7 @@ export class PaperClothesline {
 
   constructor(
     viewport: HTMLElement,
-    images: HTMLImageElement[],
+    images: { image: HTMLImageElement; aspect: number }[],
     anglesDeg: number[]
   ) {
     this.viewport = viewport;
@@ -198,8 +198,8 @@ export class PaperClothesline {
     this.shadowMat = createShadowMaterial();
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
 
-    images.forEach((image, i) => {
-      const texHandle = createCertificateTexture(image, maxAniso);
+    images.forEach(({ image, aspect }, i) => {
+      const texHandle = createCertificateTexture(image, aspect, maxAniso);
       const body = this.createBody(texHandle, i, anglesDeg[i % anglesDeg.length]);
       this.bodies.push(body);
       this.scene.add(body.shadowMesh);
@@ -275,6 +275,13 @@ export class PaperClothesline {
     this.camera.top = offset + pad;
     this.camera.bottom = offset - height - pad;
     this.camera.updateProjectionMatrix();
+  }
+
+  public setPreview(index: number | null): void {
+    this.bodies.forEach((body, i) => {
+      body.mesh.visible = body.shadowMesh.visible = i !== index;
+    });
+    this.renderer.render(this.scene, this.camera);
   }
 
   public setPointer(clientX: number, clientY: number): void {
