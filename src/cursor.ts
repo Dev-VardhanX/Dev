@@ -116,8 +116,19 @@ function classifyTarget(target: EventTarget | null, isGrabbing: boolean): Cursor
   if (isGrabbing) return 'grabbing';
   if (!(target instanceof Element)) return 'default';
 
-  // Empty clay building blocks & floating solid stickers are grab-and-place toys
-  if (target.closest('.clay-toy') || target.closest('.clay-sticker')) return 'grab';
+  // Empty clay building blocks, floating solid stickers & clothesline rope/knots are grab-and-place toys
+  if (
+    target.closest('.clay-toy') ||
+    target.closest('.clay-sticker') ||
+    target.closest('.rope-hit') ||
+    target.closest('.rope-knot')
+  ) {
+    return 'grab';
+  }
+
+  // Empty clothesline hooks snap the rope back on click; fallen certs can be dragged to tug the rope
+  if (target.closest('.rope-hook.is-empty')) return 'pointer';
+  if (target.closest('.achievements.is-rope-detached .achievements-track button')) return 'grab';
 
   // Interactive links, buttons, clay link shapes, back project cards & Mark Wall board
   if (
@@ -136,8 +147,8 @@ function classifyTarget(target: EventTarget | null, isGrabbing: boolean): Cursor
     return 'default';
   }
 
-  // Draggable certificate clothesline & front/background area of Projects showcase fan
-  if (target.closest('.achievements-viewport') || target.closest('.showcase-fan')) {
+  // Front/background area of Projects showcase fan is draggable
+  if (target.closest('.showcase-fan')) {
     return 'grab';
   }
 
@@ -153,6 +164,7 @@ function isAnyActiveDragDom(): boolean {
   return Boolean(
     document.querySelector('.clay-shape.is-held') ||
       document.querySelector('.clay-sticker.is-held') ||
+      document.querySelector('.rope-svg.is-dragging-rope') ||
       document.querySelector('.showcase-fan.is-dragging') ||
       document.querySelector('#stage.dragging')
   );
@@ -365,8 +377,9 @@ export function mountCursor(): void {
     if (
       el.closest('.clay-toy') ||
       el.closest('.clay-sticker') ||
-      wasStageGrab ||
-      (el.closest('.achievements-viewport') && !el.closest('button'))
+      el.closest('.rope-hit') ||
+      el.closest('.rope-knot') ||
+      wasStageGrab
     ) {
       pressKind = 'grab-target';
       isDragging = true;

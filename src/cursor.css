@@ -31,12 +31,14 @@
     cursor: var(--cursor-text);
   }
 
-  .achievements-viewport,
   .showcase-fan,
-  .clay-toy {
+  .clay-toy,
+  .rope-hit,
+  .rope-knot {
     cursor: var(--cursor-grab);
   }
 
+  .rope-hook.is-empty,
   .achievements-viewport button,
   .showcase-fan a[href],
   .showcase-fan [role='button'] {
