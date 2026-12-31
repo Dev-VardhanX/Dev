@@ -31,11 +31,15 @@
     cursor: var(--cursor-text);
   }
 
-  .achievements-viewport {
+  .achievements-viewport,
+  .showcase-fan,
+  .clay-toy {
     cursor: var(--cursor-grab);
   }
 
-  .achievements-viewport button {
+  .achievements-viewport button,
+  .showcase-fan a[href],
+  .showcase-fan [role='button'] {
     cursor: var(--cursor-pointer);
   }
 

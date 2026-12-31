@@ -57,7 +57,7 @@ const CURSORS: Record<CursorKind, CursorDef> = {
     </svg>`,
   },
 
-  // Smooth rounded clenched grabbing fist (4 cozy knuckles + snug left thumb, zero pinch!)
+  // Smooth rounded clenched grabbing fist
   grabbing: {
     width: 50,
     height: 47,
@@ -73,7 +73,7 @@ const CURSORS: Record<CursorKind, CursorDef> = {
     </svg>`,
   },
 
-  // Chunky rounded bone-shaped I-beam cursor (balanced compact proportion)
+  // Chunky rounded bone-shaped I-beam cursor
   text: {
     width: 30,
     height: 43,
@@ -112,15 +112,23 @@ function installCssVars(): void {
   });
 }
 
-function classifyTarget(target: EventTarget | null, isDragging: boolean): CursorKind {
-  if (isDragging) return 'grabbing';
+function classifyTarget(target: EventTarget | null, isGrabbing: boolean): CursorKind {
+  if (isGrabbing) return 'grabbing';
   if (!(target instanceof Element)) return 'default';
 
-  const interactive = target.closest(
-    'a[href], button:not(:disabled), summary, select, label, [role="button"], .wall-board:not(:disabled)'
-  );
-  if (interactive) return 'pointer';
+  // Empty clay building blocks are purely grab-and-toss toys
+  if (target.closest('.clay-toy')) return 'grab';
 
+  // Interactive links, buttons, clay link shapes, back project cards & Mark Wall board
+  if (
+    target.closest(
+      'a[href], button:not(:disabled), summary, select, label, [role="button"], .wall-board:not(:disabled)'
+    )
+  ) {
+    return 'pointer';
+  }
+
+  // Hero portrait stretch area
   if (target.id === 'stage') {
     const el = target as HTMLElement;
     if (el.classList.contains('dragging')) return 'grabbing';
@@ -128,15 +136,25 @@ function classifyTarget(target: EventTarget | null, isDragging: boolean): Cursor
     return 'default';
   }
 
-  if (target.closest('.achievements-viewport')) {
+  // Draggable certificate clothesline & front/background area of Projects showcase fan
+  if (target.closest('.achievements-viewport') || target.closest('.showcase-fan')) {
     return 'grab';
   }
 
+  // Non-interactive selectable text
   if (target.closest('p, h1, h2, h3, input[type="text"], textarea, [contenteditable]')) {
     return 'text';
   }
 
   return 'default';
+}
+
+function isAnyActiveDragDom(): boolean {
+  return Boolean(
+    document.querySelector('.clay-shape.is-held') ||
+      document.querySelector('.showcase-fan.is-dragging') ||
+      document.querySelector('#stage.dragging')
+  );
 }
 
 export function mountCursor(): void {
@@ -169,17 +187,22 @@ export function mountCursor(): void {
   let currentKind: CursorKind = 'default';
   let hasMoved = false;
   let lastX = 0;
-  let lastY = 0;
   let targetX = -120;
   let targetY = -120;
+  let downX = 0;
+  let downY = 0;
   let tiltDeg = 0;
   let targetTilt = 0;
   let frame = 0;
+  let scrollFrame = 0;
   let lastNow = performance.now();
   let isPressed = false;
   let isDragging = false;
+  let pressKind: 'none' | 'grab-target' | 'clay-link' | 'showcase' | 'other' = 'none';
+  let wasStageGrab = false;
   let lastTarget: EventTarget | null = null;
   let switchTimer = 0;
+  let holdTimer = 0;
 
   function applyKind(kind: CursorKind): void {
     const def = CURSORS[kind];
@@ -210,13 +233,24 @@ export function mountCursor(): void {
     root.classList.toggle('is-cursor-grabbing', isDragging);
   }
 
+  function resolveLiveTarget(fallback?: EventTarget | null): EventTarget | null {
+    if (!hasMoved) return fallback ?? null;
+    return document.elementFromPoint(targetX, targetY) ?? fallback ?? null;
+  }
+
+  function refreshCursor(target?: EventTarget | null): void {
+    const activeDrag = isPressed && isDragging;
+    const nextKind = classifyTarget(target ?? resolveLiveTarget(lastTarget), activeDrag);
+    if (nextKind !== currentKind) applyKind(nextKind);
+    syncDrawnMode();
+  }
+
   function tick(now: number): void {
     frame = 0;
     const dt = Math.min(Math.max((now - lastNow) * 0.001, 0.001), 0.05);
     lastNow = now;
 
     if (!reduced.matches) {
-      // Smooth spring-back tilt around the exact hotspot tip (pointer never drifts off target!)
       const lerp = 1 - Math.exp(-14 * dt);
       tiltDeg += (targetTilt - tiltDeg) * lerp;
       targetTilt *= Math.exp(-9 * dt);
@@ -239,9 +273,15 @@ export function mountCursor(): void {
     }
   }
 
+  function clearHoldTimer(): void {
+    if (holdTimer) {
+      window.clearTimeout(holdTimer);
+      holdTimer = 0;
+    }
+  }
+
   applyKind('default');
 
-  // Watch native modal <dialog> open/close so CSS sticker cursor takes over in top layer
   const observer = new MutationObserver(() => {
     syncDrawnMode();
   });
@@ -256,17 +296,13 @@ export function mountCursor(): void {
     if (!hasMoved) {
       hasMoved = true;
       lastX = targetX;
-      lastY = targetY;
       wrap.classList.add('is-visible');
       syncDrawnMode();
     }
 
     const dx = targetX - lastX;
     lastX = targetX;
-    lastY = targetY;
-    void lastY;
 
-    // Gentle playful tilt from horizontal pointer motion (same idea as Pillowfort's rotor!)
     if (!reduced.matches && currentKind !== 'text') {
       const clamped = Math.max(-16, Math.min(16, dx * 0.55));
       targetTilt = Math.max(-16, Math.min(16, targetTilt * 0.45 + clamped * 0.55));
@@ -276,58 +312,133 @@ export function mountCursor(): void {
       rotor.style.transform = '';
     }
 
+    // Switch pressed clay-link / showcase card into grabbing fist as soon as pointer moves past tap threshold
+    if (isPressed && !isDragging) {
+      const movedDist = Math.hypot(targetX - downX, targetY - downY);
+      if (
+        pressKind === 'grab-target' ||
+        ((pressKind === 'clay-link' || pressKind === 'showcase') && movedDist > 5) ||
+        (pressKind === 'other' && isAnyActiveDragDom())
+      ) {
+        isDragging = true;
+        clearHoldTimer();
+      }
+    }
+
     lastTarget = e.target;
-    const draggingNow = isPressed && Boolean(
-      stage?.classList.contains('dragging') ||
-      (e.target instanceof Element && e.target.closest('.achievements-viewport')) ||
-      isDragging
-    );
-    isDragging = draggingNow;
-    const nextKind = classifyTarget(e.target, isDragging);
-    if (nextKind !== currentKind) applyKind(nextKind);
-    syncDrawnMode();
+    refreshCursor(isDragging ? e.target : resolveLiveTarget(e.target));
+  }, { passive: true });
+
+  // Update cursor immediately whenever the page scrolls underneath a stationary mouse!
+  window.addEventListener('scroll', () => {
+    if (!hasMoved || scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      const live = resolveLiveTarget(lastTarget);
+      lastTarget = live;
+      refreshCursor(live);
+    });
   }, { passive: true });
 
   window.addEventListener('pointerdown', (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    if (e.button !== 0) return;
+
+    targetX = e.clientX;
+    targetY = e.clientY;
+    downX = e.clientX;
+    downY = e.clientY;
     isPressed = true;
     wrap.classList.add('is-pressed');
-    if (
-      stage?.classList.contains('dragging') ||
-      (e.target instanceof Element &&
-        (e.target.closest('#stage') && (stage?.style.cursor === 'grab') ||
-         (e.target.closest('.achievements-viewport') && !e.target.closest('button'))))
-    ) {
-      isDragging = true;
+    clearHoldTimer();
+
+    const el = e.target instanceof Element ? e.target : null;
+    if (!el) {
+      pressKind = 'other';
+      refreshCursor(e.target);
+      return;
     }
-    const nextKind = classifyTarget(e.target, isDragging);
-    if (nextKind !== currentKind) applyKind(nextKind);
-    syncDrawnMode();
+
+    // Toy blocks, hero portrait, and clothesline viewport grab immediately on hold!
+    wasStageGrab = Boolean(el.closest('#stage') && (stage?.style.cursor === 'grab' || stage?.classList.contains('dragging')));
+    if (
+      el.closest('.clay-toy') ||
+      wasStageGrab ||
+      (el.closest('.achievements-viewport') && !el.closest('button'))
+    ) {
+      pressKind = 'grab-target';
+      isDragging = true;
+    } else if (el.closest('.clay-link')) {
+      // Quick tap stays pointer (link); holding > 130ms or moving > 5px switches to grabbing fist!
+      pressKind = 'clay-link';
+      isDragging = false;
+      holdTimer = window.setTimeout(() => {
+        if (isPressed && pressKind === 'clay-link') {
+          isDragging = true;
+          refreshCursor(lastTarget);
+        }
+      }, 130);
+    } else if (el.closest('.showcase-fan') && !el.closest('a, [role="button"]')) {
+      pressKind = 'showcase';
+      isDragging = false;
+      holdTimer = window.setTimeout(() => {
+        if (isPressed && pressKind === 'showcase') {
+          isDragging = true;
+          refreshCursor(lastTarget);
+        }
+      }, 130);
+    } else {
+      pressKind = 'other';
+      isDragging = false;
+    }
+
+    lastTarget = e.target;
+    refreshCursor(e.target);
   }, { passive: true });
 
-  const endPress = () => {
+  const endPress = (e?: Event) => {
+    if (e?.type === 'lostpointercapture' && !isPressed) return;
+    clearHoldTimer();
+    const keepStageGrab = wasStageGrab;
+    wasStageGrab = false;
     isPressed = false;
     isDragging = false;
+    pressKind = 'none';
     wrap.classList.remove('is-pressed');
-    const nextKind = classifyTarget(lastTarget, false);
-    if (nextKind !== currentKind) applyKind(nextKind);
-    syncDrawnMode();
+    // Use LIVE elementFromPoint after releasing a throw/drag so cursor never stays stuck on old target!
+    const live = resolveLiveTarget(lastTarget);
+    lastTarget = live;
+    if (keepStageGrab && live instanceof Element && live.id === 'stage') {
+      if (currentKind !== 'grab') applyKind('grab');
+      syncDrawnMode();
+    } else {
+      refreshCursor(live);
+    }
   };
   window.addEventListener('pointerup', endPress, { passive: true });
   window.addEventListener('pointercancel', endPress, { passive: true });
+  window.addEventListener('lostpointercapture', endPress, { passive: true });
 
   document.documentElement.addEventListener('pointerleave', () => {
+    clearHoldTimer();
     wrap.classList.remove('is-visible');
     hasMoved = false;
     syncDrawnMode();
   });
 
-  window.addEventListener('blur', () => {
-    wrap.classList.remove('is-visible');
+  const resetAll = () => {
+    clearHoldTimer();
+    wrap.classList.remove('is-visible', 'is-pressed');
     hasMoved = false;
     isPressed = false;
     isDragging = false;
+    pressKind = 'none';
     syncDrawnMode();
+  };
+
+  window.addEventListener('blur', resetAll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) resetAll();
   });
 
   finePointer.addEventListener('change', syncDrawnMode);
