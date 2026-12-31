@@ -41,7 +41,7 @@ The desktop hero uses the existing portrait with a sky-blue background, a rounde
 
 Five fictional [sample certificates](../src/data/achievements.ts) hang from a line with wooden clips. Each has a visible Sample label. The [gallery](../src/achievements.ts) and [styles](../src/achievements.css) keep about five certificates visible on desktop.
 
-- Tug the [rope](../src/ropeSim.ts) or a certificate to swing the sheets. A long pull frees the line. Drag near a screen edge to scroll. Once both hooks release, the [loose line](../src/looseLine.ts) joins the footer’s Matter.js world. Each paper swings from its clip and pushes against the shapes. The rope can fold and settle at different heights. Drop the line near its original position, drag a knot back to its hook, select an empty hook or use Reattach rope.
+- Tug the [rope](../src/ropeSim.ts) or a certificate to swing the sheets. A long pull frees the line. Drag near a screen edge to scroll. Once both hooks release, the [loose line](../src/looseLine.ts) joins the footer’s Matter.js world. Wind travels across the hanging sheets. Each paper swings from its clip and pushes against the shapes. Five [flexible strips](../src/paperFlex.ts) per sheet respond to local impacts and drive the folds in the paper mesh. The rope can fold and settle at different heights. Drop the line near its original position, drag a knot back to its hook, select an empty hook or use Reattach rope.
 - The [paper mesh](../src/paperSim.ts) swings about the clip and bends along strips of fixed length. Select a certificate to enlarge it. Escape closes the preview.
 - Reduced motion uses native horizontal scrolling with snap points.
 - Run `npm test` to check settling, reattachment, drag offsets and refresh rate independence.

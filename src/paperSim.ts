@@ -1,9 +1,9 @@
+import { crease, PAPER_ROWS as ROWS, windAngle, type PaperFlex } from './paperFlex';
 import * as THREE from 'three';
 import type { AchievementRecord } from './data/achievements';
 import { createCertificateTexture, type CertPalette } from './certificateTexture';
 
-const COLS = 18;
-const ROWS = 14;
+const COLS = 30;
 const NX = COLS + 1;
 const NY = ROWS + 1;
 const COUNT = NX * NY;
@@ -18,6 +18,7 @@ export interface PaperAnchor {
   pegAngle: number;
   clearance: number;
   physicalAngle?: number;
+  flex?: PaperFlex;
 }
 
 interface PaperBody {
@@ -322,16 +323,16 @@ export class PaperClothesline {
       // Pendulum motion stays independent of bending. A moving clamp leads
       // the loose edge, which swings past its rest angle on release.
       const free = THREE.MathUtils.clamp(a.clearance / (a.h * .55), 0, 1);
-      const breeze = free * Math.sin(this.time * 1.65 + b.phase);
+      const breeze = a.flex ? 0 : free * Math.sin(this.time * 2.5 - b.phase);
       const speed = Math.min(1, Math.hypot(vx, vy) / 850);
       b.flutter += (free * speed - b.flutter) * (1 - Math.exp(-8 * dt));
       // A sudden change of direction kicks the sheet, then the edge catches up.
       b.tiltVel += (vx - b.velocityX) * .0022 * free;
       b.velocityX = vx;
-      const tilt = b.restTiltRad + .12 * Math.sin(a.ropeAngle) + vx * .00026 + breeze * .013;
+      const tilt = b.restTiltRad + .12 * Math.sin(a.ropeAngle) + vx * .00026 + breeze * .042;
       const lift = b.isHovered ? .1 + b.hoverV * .36 : 0;
-      const bend = .06 + .08 * breeze + lift + vy * .00034 * free;
-      const twist = .06 * b.curlSign + (b.hoverU - .5) * lift * 1.5 + vx * .00027;
+      const bend = .15 + .16 * breeze + lift + vy * .00034 * free;
+      const twist = .1 * b.curlSign + .14 * breeze + (b.hoverU - .5) * lift * 1.5 + vx * .00027;
       for (let s = 0; s < steps; s++) {
         b.tiltVel += ((tilt - b.currentTilt) * 80 - b.tiltVel * 8) * h;
         b.currentTilt += b.tiltVel * h;
@@ -353,12 +354,12 @@ export class PaperClothesline {
       a.pegAngle = b.currentTilt;
       b.anchorX = a.x - a.pegLength * Math.sin(a.pegAngle);
       b.anchorY = a.y + a.pegLength * Math.cos(a.pegAngle);
-      this.uploadBodyGeometry(b, i);
+      this.uploadBodyGeometry(b, i, a.flex);
     });
     this.renderer.render(this.scene, this.camera);
   }
 
-  private uploadBodyGeometry(b: PaperBody, index: number): void {
+  private uploadBodyGeometry(b: PaperBody, index: number, flex?: PaperFlex): void {
     const pos = b.geo.attributes.position as THREE.BufferAttribute;
     const shadow = b.shadowGeo.attributes.position as THREE.BufferAttribute;
     const lift = b.shadowGeo.attributes.aLift as THREE.BufferAttribute;
@@ -371,13 +372,16 @@ export class PaperClothesline {
     for (let c = 0; c < NX; c++) {
       const u = 2 * c / COLS - 1;
       const x = u * b.w * .5;
+      const fold = flex?.foldAt(c / COLS) ?? 0;
       let down = 0, z = 0;
       for (let r = 0; r < NY; r++) {
         if (r > 0) {
           const v = (r - .5) / ROWS;
           const ripple = b.flutter * .29 * v * v * Math.sin(wave - v * 5 + u * 1.8);
           const curl = .3 * u * u * v ** 4 + ripple;
-          const angle = THREE.MathUtils.clamp(v * (b.bend + u * b.twist) + curl, -.85, .95);
+          const wind = flex ? 0 : windAngle(this.time, b.phase, u, v);
+          const sway = v * (b.bend + u * b.twist) + curl + wind;
+          const angle = THREE.MathUtils.clamp(sway * (1 - Math.min(1, fold)) + crease(v) * fold, -1.2, 1.95);
           down += segment * Math.cos(angle);
           z += segment * Math.sin(angle);
         }

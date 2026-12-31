@@ -1384,10 +1384,12 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine): void {
     for (const item of items) map.set(item.body.id, item);
 
     for (const pair of event.pairs) {
-      const a = map.get(pair.bodyA.id);
-      const b = map.get(pair.bodyB.id);
-      const rvx = pair.bodyB.velocity.x - pair.bodyA.velocity.x;
-      const rvy = pair.bodyB.velocity.y - pair.bodyA.velocity.y;
+      const bodyA = pair.bodyA.parent;
+      const bodyB = pair.bodyB.parent;
+      const a = map.get(bodyA.id);
+      const b = map.get(bodyB.id);
+      const rvx = bodyB.velocity.x - bodyA.velocity.x;
+      const rvy = bodyB.velocity.y - bodyA.velocity.y;
       const nx = pair.collision.normal.x;
       const ny = pair.collision.normal.y;
       const impact = Math.abs(rvx * nx + rvy * ny);
@@ -1412,7 +1414,7 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine): void {
     }
     line?.beforeStep();
     Matter.Engine.update(engine, SUBSTEP_DT);
-    line?.afterStep(docW, docH);
+    line?.afterStep(docW, docH, engine.pairs.list, dtSec);
 
     for (const item of items) {
       const v = item.body.velocity;

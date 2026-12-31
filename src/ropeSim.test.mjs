@@ -1,3 +1,4 @@
+import { PaperFlex, windAngle } from './paperFlex.ts';
 import Matter from 'matter-js';
 import { LooseLine, LOOSE_MASK } from './looseLine.ts';
 import test from 'node:test';
@@ -109,7 +110,7 @@ for (const width of [375, 1280]) {
     let sheetHit = false, ropeHit = false, moved = false;
     Matter.Events.on(engine, 'collisionStart', ({ pairs }) => {
       for (const { bodyA, bodyB } of pairs) {
-        const other = balls.includes(bodyA) ? bodyB : balls.includes(bodyB) ? bodyA : null;
+        const other = balls.includes(bodyA) ? bodyB.parent : balls.includes(bodyB) ? bodyA.parent : null;
         if (line.group.bodies.includes(other)) {
           if (other.circleRadius) ropeHit = true;
           else sheetHit = true;
@@ -119,9 +120,13 @@ for (const width of [375, 1280]) {
     for (let step = 0; step < 720; step++) {
       line.beforeStep();
       Matter.Engine.update(engine, 1000 / 120);
-      line.afterStep(width, height);
+      line.afterStep(width, height, engine.pairs.list, 1 / 120);
       if (balls.some((b, i) => Math.abs(b.position.x - width * ts[i]) > 3)) moved = true;
-      for (const b of line.group.bodies) assert.ok(b.vertices.every(v => v.y <= height + .01));
+      for (const b of line.group.bodies) {
+        for (const part of b.parts.length > 1 ? b.parts.slice(1) : b.parts) {
+          assert.ok(part.vertices.every(v => v.y <= height + .01));
+        }
+      }
     }
     assert.ok(sheetHit, 'certificate makes contact');
     assert.ok(ropeHit, 'rope makes contact');
@@ -153,4 +158,26 @@ test('a loose knot snaps back when released near its hook', () => {
   assert.equal(rope.isDetached, false);
   assert.equal(rope.nodes[0].x, 20);
   assert.equal(rope.nodes[0].y, 30);
+});
+
+test('a corner folds locally on impact, then relaxes when released', () => {
+  const paper = new PaperFlex(100, 70, 200, 140, {});
+  const corner = paper.body.parts[1];
+  paper.contact(corner, 6, { x: 5, y: 140 });
+  for (let i = 0; i < 14; i++) paper.step(1 / 120);
+  assert.ok(paper.foldAt(0) > .6);
+  assert.ok(paper.foldAt(1) < .05);
+  assert.ok(corner.vertices[3].y < 125);
+  assert.ok(Math.abs(corner.vertices[0].y) < .01);
+  for (let i = 0; i < 240; i++) paper.step(1 / 120);
+  assert.ok(paper.foldAt(0) < .01);
+  assert.ok(Math.abs(corner.vertices[3].y - 140) < .01);
+});
+
+test('a gust travels across hanging sheets while the clip stays fixed', () => {
+  const samples = Array.from({ length: 60 }, (_, i) => i / 15);
+  assert.ok(samples.every(t => windAngle(t, .3, 0, 0) === 0));
+  const edge = samples.map(t => windAngle(t, .3, 1, 1));
+  assert.ok(Math.max(...edge) - Math.min(...edge) > .65);
+  assert.ok(samples.some(t => Math.abs(windAngle(t, .3, 1, 1) - windAngle(t, 1.77, 1, 1)) > .4));
 });

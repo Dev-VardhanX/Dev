@@ -1,3 +1,4 @@
+import { PaperFlex } from './paperFlex.ts';
 import Matter from 'matter-js';
 import type { RopeSimulation } from './ropeSim';
 import type { PaperAnchor } from './paperSim';
@@ -13,7 +14,8 @@ export class LooseLine {
   readonly group = Composite.create({ label: 'Loose certificates' });
   wake?: () => void;
   private points: Matter.Body[] = [];
-  private sheets: Matter.Body[] = [];
+  private sheets: PaperFlex[] = [];
+  private surfaces = new Map<Matter.Body, PaperFlex>();
   readonly pegs = new Set<number>();
   private rope?: RopeSimulation;
   private origin = 0;
@@ -26,6 +28,7 @@ export class LooseLine {
     Composite.clear(this.group, false);
     this.points = [];
     this.sheets = [];
+    this.surfaces.clear();
     this.pegs.clear();
     this.handle = undefined;
     this.rope = undefined;
@@ -64,15 +67,17 @@ export class LooseLine {
       const radius = a.pegLength + a.h / 2;
       const angle = a.pegAngle;
       const x = radius * Math.sin(angle), y = -radius * Math.cos(angle);
-      const sheet = Bodies.rectangle(peg.position.x - x, peg.position.y - y, a.w, a.h, {
+      const flex = new PaperFlex(peg.position.x - x, peg.position.y - y, a.w, a.h, {
         collisionFilter: { category: SHEET_CATEGORY, mask: 3 | SHEET_CATEGORY },
         friction: .54, frictionAir: .015 + i % 3 * .002, restitution: .13,
       });
+      const sheet = flex.body;
+      this.surfaces.set(sheet, flex);
       Body.setMass(sheet, mass);
       Body.setInertia(sheet, sheet.inertia * 1.6);
       Body.setAngle(sheet, angle);
       Body.setVelocity(sheet, peg.velocity);
-      this.sheets.push(sheet);
+      this.sheets.push(flex);
       Composite.add(this.group, [sheet, Constraint.create({
         bodyA: peg, bodyB: sheet, pointB: { x, y }, length: 0,
         stiffness: .92, damping: .12,
@@ -83,7 +88,7 @@ export class LooseLine {
 
   beforeStep() {
     if (!this.rope) return;
-    for (const sheet of this.sheets) {
+    for (const { body: sheet } of this.sheets) {
       Body.setAngularVelocity(sheet, sheet.angularVelocity * .97);
     }
     const grip = this.rope.grip;
@@ -106,8 +111,15 @@ export class LooseLine {
     this.handle.pointA.y = held.position.y + dy * scale;
   }
 
-  afterStep(width: number, height: number) {
+  afterStep(width: number, height: number, pairs: Matter.Pair[], dt: number) {
     if (!this.rope) return;
+    for (const pair of pairs) {
+      if (!pair.isActive) continue;
+      const { bodyA, bodyB, collision } = pair;
+      this.surfaces.get(bodyA.parent)?.contact(bodyA, collision.depth, collision.supports[0]);
+      this.surfaces.get(bodyB.parent)?.contact(bodyB, collision.depth, collision.supports[0]);
+    }
+    for (const sheet of this.sheets) sheet.step(dt);
     for (const body of this.group.bodies) {
       const speed = Math.hypot(body.velocity.x, body.velocity.y);
       if (speed > 30) Body.setVelocity(body, Matter.Vector.mult(body.velocity, 30 / speed));
@@ -115,7 +127,9 @@ export class LooseLine {
       // Safety net for a resize or a grabbed joint forced through a boundary.
       // Matter's broad-phase bounds include predicted movement. Use actual
       // corners here so the boundary doesn't stop a fast fall prematurely.
-      const { min, max } = Matter.Bounds.create(body.vertices);
+      const { min, max } = Matter.Bounds.create(body.parts.length > 1
+        ? body.parts.slice(1).flatMap(part => part.vertices)
+        : body.vertices);
       const dx = Math.max(0, -min.x) + Math.min(0, width - max.x);
       const dy = Math.max(0, -min.y) + Math.min(0, height - max.y);
       if (dx || dy) Body.translate(body, { x: dx, y: dy });
@@ -130,7 +144,8 @@ export class LooseLine {
   }
 
   syncAnchor(a: PaperAnchor, index: number) {
-    const sheet = this.sheets[index];
+    a.flex = this.sheets[index];
+    const sheet = a.flex?.body;
     a.physicalAngle = sheet?.angle;
     if (!sheet) return;
     const radius = a.pegLength + a.h / 2;
