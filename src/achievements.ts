@@ -61,6 +61,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   let last = 0;
   let step = 0;
   let offset = 0;
+  let destination: number | null = null;
   let drag: { id: number; start: number; offset: number } | undefined;
   let swiped = false;
 
@@ -93,6 +94,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     });
     button.addEventListener('focus', () => {
       if (button.matches(':focus-visible')) {
+        destination = null;
         offset = -index * step;
         paint();
         sync();
@@ -116,8 +118,20 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   }
 
   function tick(now: number) {
-    offset += Math.min(now - last, 60) * .022;
+    const dt = Math.max(0, Math.min(now - last, 60));
     last = now;
+    if (destination !== null) {
+      offset += (destination - offset) * (1 - Math.exp(-dt / 65));
+      if (Math.abs(destination - offset) < .5) {
+        offset = destination;
+        destination = null;
+        paint();
+        sync();
+        return;
+      }
+    } else {
+      offset += dt * .022;
+    }
     paint();
     frame = requestAnimationFrame(tick);
   }
@@ -126,8 +140,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     cancelAnimationFrame(frame);
     toggle.setAttribute('aria-label', paused ? 'Resume certificates' : 'Pause certificates');
     toggle.classList.toggle('paused', paused);
-    if (visible && !paused && !reduced.matches && !hovering && !drag && !dialog.open &&
-        !track.querySelector(':focus-visible')) {
+    const autoplay = !paused && !hovering && !track.querySelector(':focus-visible');
+    if (visible && !reduced.matches && !drag && !dialog.open && (destination !== null || autoplay)) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -138,8 +152,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     if (reduced.matches) {
       viewport.scrollBy({ left: direction * step });
     } else {
-      offset = (Math.round(offset / step) - direction) * step;
-      paint();
+      destination = (destination ?? offset) - direction * step;
+      sync();
     }
   }
   section.querySelector<HTMLButtonElement>('[data-action=previous]')!.onclick = () => advance(-1);
@@ -153,6 +167,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   viewport.onpointerdown = e => {
     swiped = false;
     if (reduced.matches || !e.isPrimary || e.button !== 0) return;
+    destination = null;
     drag = { id: e.pointerId, start: e.clientX, offset };
     sync();
   };
@@ -173,9 +188,10 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(viewport);
   new ResizeObserver(() => {
     const width = items[0].getBoundingClientRect().width;
+    destination = null;
     offset = step ? offset * width / step : 0;
     step = width;
     paint();
   }).observe(items[0]);
-  reduced.onchange = () => { viewport.scrollLeft = 0; paint(); sync(); };
+  reduced.onchange = () => { destination = null; viewport.scrollLeft = 0; paint(); sync(); };
 }

@@ -546,8 +546,8 @@ export function mountSky(host: HTMLElement) {
   ];
 
   // Swap the planes' altitudes and stagger the birds across the open sky.
-  const pinkLane = projects ? 0.54 : 0.70;
-  const goldLane = projects ? 0.79 : 0.57;
+  const pinkLane = projects ? 0.54 : 0.77;
+  const goldLane = projects ? 0.79 : 0.53;
   if (projects) {
     const positions = [[0.43, 0.68], [0.35, 0.56], [0.14, 0.80]];
     birdSpecs.forEach((bird, i) => {
@@ -673,7 +673,12 @@ export function mountSky(host: HTMLElement) {
       const span = width + margin * 2;
       const traveled = wrap(s.start * span + t * s.speed, span);
       const xPx = s.dir === 1 ? -margin + traveled : width + margin - traveled;
-      const yPx = height * (s.yFrac + s.bobAmp * Math.sin(t * s.bobFreq + s.phase));
+      // Ease the flock into the gap between the planes as they pass.
+      const distance = Math.min(Math.abs(xPx - pinkX), Math.abs(xPx - goldX));
+      const clearance = THREE.MathUtils.smoothstep(distance, planeSize * 2.6, planeSize * 5);
+      const flight = s.yFrac + s.bobAmp * Math.sin(t * s.bobFreq + s.phase);
+      const corridor = projects ? 0.69 : 0.63;
+      const yPx = height * THREE.MathUtils.lerp(corridor + (i - 1) * .022, flight, clearance);
       const slope = (s.bobAmp * s.bobFreq * Math.cos(t * s.bobFreq + s.phase) * height) / s.speed;
       place(body, xPx, yPx, s.z, bSize, s.dir);
       body.rotation.z = s.dir * Math.atan(-slope) * 0.5;
@@ -696,32 +701,26 @@ export function mountSky(host: HTMLElement) {
     renderer.render(scene, camera);
   }
 
+  let visible = false;
   function tick(now: number) {
-    frame = 0;
-    const dt = Math.min(Math.max((now - lastNow) * 0.001, 0), 0.05);
+    elapsed += THREE.MathUtils.clamp((now - lastNow) * .001, 0, .05);
     lastNow = now;
-    if (reduced.matches) {
-      renderAt(0);
-      return;
-    }
-    elapsed += dt;
-    const rect = host.getBoundingClientRect();
-    if (rect.bottom > -40 && rect.top < innerHeight + 40) {
-      renderAt(elapsed);
-    }
+    renderAt(elapsed);
     frame = requestAnimationFrame(tick);
   }
 
   function start() {
     cancelAnimationFrame(frame);
-    frame = 0;
+    if (!visible) return;
     lastNow = performance.now();
-    if (reduced.matches) {
-      renderAt(0);
-    } else {
-      frame = requestAnimationFrame(tick);
-    }
+    if (reduced.matches) renderAt(0);
+    else frame = requestAnimationFrame(tick);
   }
+
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    start();
+  }, { rootMargin: '40px' }).observe(host);
 
   new ResizeObserver(() => {
     const { clientWidth, clientHeight } = renderer.domElement;
@@ -739,5 +738,4 @@ export function mountSky(host: HTMLElement) {
   }).observe(host);
 
   reduced.addEventListener('change', start);
-  start();
 }

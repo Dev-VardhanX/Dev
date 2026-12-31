@@ -222,9 +222,10 @@
 [data-action=toggle].paused path:last-child { display: block; fill: currentColor; }
 
 .certificate-view {
-  width: min(92vw, 105svh, 850px);
+  width: min(92vw, calc((90svh - 80px) * 1.42), 850px);
+  max-height: 94svh;
   border: 0;
-  padding: 60px 0;
+  padding: 60px 0 20px;
   background: transparent;
   color: #183c63;
 }

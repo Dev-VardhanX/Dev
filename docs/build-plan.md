@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Content and decisions](content.md)
 
-**Phase 9 is ready for review.** Build one phase at a time. Keep later sections out of the implementation until their turn. Each phase should leave a working page that can be reviewed independently.
+**Phase 10 is ready for review.** Sample content stays in place until Devardhan supplies the final material.
 
 ## How to work through a phase
 
@@ -71,11 +71,15 @@ Show one project at a time. Previous and next buttons cycle through the list. Al
 
 The [wall](../src/wall.ts) supports a preset or custom color, pointer placement and undo. Keyboard users can move with arrow keys and place with Enter. The original local demo was retired in phase 9.
 
-## Phase 9 — Shared mark storage · ready for review
+## Phase 9 — Shared mark storage · implemented
 
 The [server](../server/wall.mjs) stores marks in SQLite and uses an anonymous cookie for ownership. See [running the mark wall](mark-wall.md) for setup, limitations and testing. Tests covered independent visitors, concurrent submissions, validation, undo isolation, stale retries and persistence on restart. Browser checks covered the count, reload and replacement. Public deployment is still pending.
 
-## Phase 10 — Content and release review
+## Phase 10 — Layout and animation polish · ready for review
+
+Reviewed the full scroll sequence at desktop, tablet and phone viewport sizes, including narrow portrait and short landscape layouts. Adjusted hero spacing, flight paths, certificate previews and navigation, skills labels, project controls and the mark wall. Cloud scenes pause offscreen. Reduced motion disables idle portrait movement while keeping eye tracking and manual dragging.
+
+## Before release
 
 Resolve the [open decisions](content.md). If new sections are chosen, give each a separate build and review phase. Replace samples with approved content, omit empty optional fields and verify links. Check the whole scroll sequence on desktop and phone, including zoom, reduced motion, keyboard focus and portrait performance.
 

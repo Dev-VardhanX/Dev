@@ -241,7 +241,7 @@ body {
 
 .hero {
   position: relative;
-  height: 100svh;
+  height: min(100svh, 187vw);
   min-height: 360px;
   overflow: clip;
   background: radial-gradient(ellipse 90% 108% at 50% 105%, var(--bg-center), var(--bg-mid) 58%, var(--bg-edge));
@@ -279,9 +279,9 @@ h1 {
 .intro {
   position: absolute;
   left: 5%;
-  bottom: 9%;
+  bottom: max(9%, 58px);
   margin: 0;
-  font-size: min(1.72cqw, 3.35cqh);
+  font-size: clamp(14px, 1.72cqw, 3.35cqh);
   line-height: 1.33;
   font-weight: 680;
   letter-spacing: -.02em;
@@ -343,7 +343,7 @@ h1 {
 
 @container (6/5 <= aspect-ratio < 5/3) {
   .intro { bottom: 25%; left: 4%; }
-  .left { top: 38%; }
+  .left { top: 43%; }
   .cue { left: 77%; top: 55%; }
 }
 
@@ -365,10 +365,22 @@ h1 {
   }
   .left { left: 7%; top: 54%; }
   .right { right: 6%; top: 61%; }
-  .glint { top: 13%; right: 11%; }
+  .glint { top: 13%; right: 8%; }
   .cue { display: none; }
 }
 
+@container (aspect-ratio < 3/4) {
+  .left { top: auto; left: 6%; bottom: 111cqw; }
+  .right { right: 7%; top: 67%; }
+  .intro { font-size: min(5.35cqw, 3.2cqh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue { transition: none; }
+}
+
+html { scrollbar-gutter: stable; }
+body:has(dialog[open]) { overflow: hidden; }
 
 .cloud-transition {
   position: relative;

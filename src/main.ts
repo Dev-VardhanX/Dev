@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { mountWall } from './wall';
 import { mountProjects } from './projects';
 import './style.css';
@@ -110,6 +111,8 @@ new ResizeObserver(updateLayout).observe(portrait);
 updateLayout();
 
 // Live gaze & pointer tracking state
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let portraitVisible = false;
 const targetGaze = new THREE.Vector2(0, 0);     // Normalized [-1, 1] target relative to midpoint between eyes
 const smoothGaze = new THREE.Vector2(0, 0);     // Smoothly interpolated gaze
 const leftOffsetUv = new THREE.Vector2(0, 0);
@@ -156,7 +159,7 @@ let hasMovedFar = false;
 
 canvas.addEventListener('pointerdown', (e: PointerEvent) => {
   updateGazeTargetFromClient(e.clientX, e.clientY);
-  if (activePointerId !== null) return;
+  if (activePointerId !== null || e.button !== 0) return;
   const local = pointerToLocal(e.clientX, e.clientY);
   if (!local || Math.abs(local.x) > 0.5 || Math.abs(local.y) > 0.5) return;
 
@@ -175,6 +178,7 @@ canvas.addEventListener('pointerdown', (e: PointerEvent) => {
 });
 
 window.addEventListener('pointermove', (e: PointerEvent) => {
+  if (!portraitVisible && activePointerId === null) return;
   updateGazeTargetFromClient(e.clientX, e.clientY);
   if (activePointerId === null) {
     const overPortrait = Math.abs(hitLocal.x) < 0.48 && Math.abs(hitLocal.y) < 0.48;
@@ -198,7 +202,7 @@ function releasePointer(e: PointerEvent): void {
   const local = pointerToLocal(e.clientX, e.clientY);
 
   softMesh.endDrag();
-  if (!hasMovedFar && distPx < 10 && elapsed < 260 && local) {
+  if (e.type === 'pointerup' && !reducedMotion.matches && !hasMovedFar && distPx < 10 && elapsed < 260 && local) {
     softMesh.triggerTapWobble(local.x, local.y, params.grabRadius);
   }
 
@@ -216,9 +220,18 @@ window.addEventListener('pointercancel', releasePointer);
 document.addEventListener('pointerleave', () => {
   if (activePointerId === null) targetGaze.set(0, 0);
 });
-window.addEventListener('blur', () => {
-  if (activePointerId === null) targetGaze.set(0, 0);
+function resetPointer() {
+  if (activePointerId !== null) {
+    softMesh.endDrag();
+    canvas.classList.remove('dragging');
+    activePointerId = null;
+  }
+  targetGaze.set(0, 0);
+}
+canvas.addEventListener('lostpointercapture', e => {
+  if (activePointerId === e.pointerId) resetPointer();
 });
+window.addEventListener('blur', resetPointer);
 
 function syncDebugVisibility(): void {
   const open = debugOverlay?.visible ?? false;
@@ -230,7 +243,7 @@ function syncDebugVisibility(): void {
 
 window.addEventListener('keydown', (e: KeyboardEvent) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-  if (e.key === 'd' || e.key === 'D') {
+  if (import.meta.env.DEV && portraitVisible && (e.key === 'd' || e.key === 'D')) {
     if (debugOverlay) {
       debugOverlay.toggle();
     } else {
@@ -506,7 +519,13 @@ const effectiveParams: PhysicsParams = { ...params };
 let frame = 0;
 new IntersectionObserver(([entry]) => {
   cancelAnimationFrame(frame);
-  if (entry.isIntersecting) frame = requestAnimationFrame(animate);
+  portraitVisible = entry.isIntersecting;
+  if (portraitVisible) {
+    lastTime = performance.now();
+    frame = requestAnimationFrame(animate);
+  } else {
+    resetPointer();
+  }
 }).observe(portrait);
 
 function animate(now: number): void {
@@ -522,13 +541,14 @@ function animate(now: number): void {
   }
 
   Object.assign(effectiveParams, params);
-  if (flags.pauseBreathing) effectiveParams.breathStrength = 0;
-  softMesh.setHeadTiltTarget(targetGaze.x, targetGaze.y, dt);
+  if (flags.pauseBreathing || reducedMotion.matches) effectiveParams.breathStrength = 0;
+  const tilt = reducedMotion.matches ? 0 : 1;
+  softMesh.setHeadTiltTarget(targetGaze.x * tilt, targetGaze.y * tilt, dt);
   softMesh.step(dt, effectiveParams);
   syncEyeUniforms(dt);
 
   renderer.render(scene, camera);
-  drawEyeDebugMarkers();
+  if (debugOverlay?.visible) drawEyeDebugMarkers();
   debugOverlay?.updateStats(smoothFps, softMesh.maxDisplacement, softMesh.foldedTriangles, softMesh.minEdgeRatio);
 
   frame = requestAnimationFrame(animate);
