@@ -1,5 +1,6 @@
 import './projects.css';
-import { sampleProjects as projects, type ProjectRecord } from './data/projects';
+import { projects, type ProjectRecord } from './data/projects';
+import { openProject } from './projectDetails';
 
 interface SlotPose {
   tx: number;      // % of card width
@@ -97,6 +98,16 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
     phone.className = 'fan-phone-frame';
     phone.append(img);
     art.append(phone);
+    if (project.details) {
+      for (const shot of project.details.gallery.slice(1, 3)) {
+        const side = phone.cloneNode(false) as HTMLElement;
+        const preview = img.cloneNode() as HTMLImageElement;
+        preview.src = shot.src;
+        preview.alt = '';
+        side.append(preview);
+        art.append(side);
+      }
+    }
   } else {
     art.append(img);
   }
@@ -107,6 +118,16 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
   title.className = 'fan-card-title';
   title.textContent = project.name;
   head.append(title);
+  if (project.details) {
+    const icon = new Image(32, 32);
+    icon.src = project.details.icon;
+    icon.alt = '';
+    head.prepend(icon);
+    const status = document.createElement('span');
+    status.className = 'fan-card-badge';
+    status.textContent = 'On Google Play';
+    head.append(status);
+  }
 
   if (project.isSample) {
     const badge = document.createElement('span');
@@ -127,7 +148,7 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
   const techList = document.createElement('ul');
   techList.className = 'fan-card-tech';
   techList.setAttribute('aria-label', 'Technologies');
-  for (const t of project.tech) {
+  for (const t of project.tech.slice(0, 3)) {
     const li = document.createElement('li');
     li.textContent = t;
     techList.append(li);
@@ -136,12 +157,20 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
   const actions = document.createElement('div');
   actions.className = 'fan-card-actions';
 
-  const shotLink = document.createElement('a');
-  shotLink.className = 'fan-btn fan-btn--soft';
-  shotLink.href = project.screenshot;
-  shotLink.setAttribute('aria-label', `View ${project.name} screenshot`);
-  shotLink.textContent = 'Preview';
-  actions.append(shotLink);
+  if (project.details) {
+    const explore = document.createElement('button');
+    explore.className = 'fan-btn fan-btn--primary';
+    explore.textContent = 'Explore project';
+    explore.setAttribute('aria-haspopup', 'dialog');
+    actions.append(explore);
+  } else {
+    const shotLink = document.createElement('a');
+    shotLink.className = 'fan-btn fan-btn--soft';
+    shotLink.href = project.screenshot;
+    shotLink.setAttribute('aria-label', `View ${project.name} screenshot`);
+    shotLink.textContent = 'Preview';
+    actions.append(shotLink);
+  }
 
   if (project.demo) {
     const demoLink = document.createElement('a');
@@ -254,6 +283,8 @@ export function mountProjects(section: HTMLElement): void {
       if (index !== current) {
         e.preventDefault();
         goTo(index);
+      } else if (project.details) {
+        openProject(project, project.details, card);
       }
     });
     fan.append(card);
@@ -309,7 +340,7 @@ export function mountProjects(section: HTMLElement): void {
       } else {
         card.setAttribute('role', 'button');
       }
-      card.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+      card.querySelectorAll<HTMLElement>('a, button').forEach((link) => {
         link.tabIndex = isFront ? 0 : -1;
       });
     });
@@ -521,7 +552,7 @@ export function mountProjects(section: HTMLElement): void {
   // Buttery circular drag/flick with damped rAF follow, velocity settle & zero scroll fight
   fan.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
-    if (e.target instanceof Element && e.target.closest('a')) return;
+    if (e.target instanceof Element && e.target.closest('a, button')) return;
     cancelProgrammatic();
     dragId = e.pointerId;
     dragStartX = e.clientX;

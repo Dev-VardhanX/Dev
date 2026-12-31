@@ -1,3 +1,12 @@
+export interface ProjectDetails {
+  icon: string;
+  subtitle: string;
+  role: string;
+  store: string;
+  gallery: { src: string; caption: string }[];
+  sections: { title: string; body: string }[];
+}
+
 export interface ProjectRecord {
   id: string;
   name: string;
@@ -9,10 +18,62 @@ export interface ProjectRecord {
   palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky';
   isPhoneShot?: boolean;
   isSample?: boolean;
+  details?: ProjectDetails;
 }
 
+const valueShot = (name: string, caption: string) => ({
+  src: `/projects/value/${name}.png`, caption,
+});
+
 // Keep real approved projects at the front; sample cards fill out the 5-card fan for preview.
-export const sampleProjects: ProjectRecord[] = [
+export const projects: ProjectRecord[] = [
+  {
+    id: 'value',
+    name: 'VALUE',
+    description: 'A monochrome Android timer and stopwatch with seven ways to watch time pass.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Material 3', 'DataStore', 'Android Foreground Services', 'Exact Alarms', 'Python'],
+    alt: 'VALUE counting down from five minutes inside a white ring',
+    screenshot: '/projects/value/circle.png',
+    palette: 'sky',
+    isPhoneShot: true,
+    details: {
+      icon: '/projects/value/icon.png',
+      subtitle: 'Minimalist Monochrome Timer & Stopwatch',
+      role: 'Solo personal project',
+      store: 'https://play.google.com/store/apps/details?id=com.devvardhan.value',
+      gallery: [
+        valueShot('circle', 'Circle countdown'),
+        valueShot('hourglass', 'Hourglass countdown'),
+        valueShot('laps', 'Stopwatch and lap splits'),
+        valueShot('setup', 'Setting a five-minute timer'),
+        valueShot('overview', 'VALUE at a glance'),
+        valueShot('styles', 'Seven timer styles'),
+        valueShot('controls', 'Duration controls'),
+        valueShot('fullscreen', 'Portrait and landscape'),
+        valueShot('stopwatches', 'Four stopwatch styles'),
+        valueShot('sounds', 'Custom alarm sounds'),
+        valueShot('settings', 'Style and alarm settings'),
+      ],
+      sections: [
+        {
+          title: 'Seven ways to see time',
+          body: 'I kept the palette black and white and let motion show how much time is left. Watch sand fall through an hourglass, a wave recede, or a grid fade one dot at a time. You can also preview a circle, concentric rings, a flip clock and a rolling scoreboard before going full screen.',
+        },
+        {
+          title: 'Two clocks, one screen',
+          body: 'Switch between a countdown and the stopwatch while both keep running. The stopwatch measures hundredths of a second and records up to 99 laps, highlighting the fastest and slowest splits.',
+        },
+        {
+          title: 'Behind the build',
+          body: 'I separated timekeeping from animation. Each frame reads Android’s elapsedRealtime clock, so a skipped frame doesn’t cost a second. A foreground service keeps controls on the lock screen, and an exact alarm handles the finish.',
+        },
+        {
+          title: 'Private by design',
+          body: 'VALUE works entirely on your phone. It asks for no network permission and has no ads, accounts or tracking.',
+        },
+      ],
+    },
+  },
   {
     id: 'sprout',
     name: 'Sprout',
@@ -55,16 +116,6 @@ export const sampleProjects: ProjectRecord[] = [
     alt: 'Soft sunny gold placeholder preview frame for a future project',
     screenshot: '/projects/sample-04.svg',
     palette: 'gold',
-    isSample: true,
-  },
-  {
-    id: 'sample-05',
-    name: 'Sample Project 05',
-    description: 'Placeholder slot rounding out the five-card fanned showcase deck.',
-    tech: ['Sample', 'Coming soon'],
-    alt: 'Soft sky-blue placeholder preview frame for a future project',
-    screenshot: '/projects/sample-05.svg',
-    palette: 'sky',
     isSample: true,
   },
 ];

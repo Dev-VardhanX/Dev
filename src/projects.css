@@ -613,3 +613,143 @@ html:has(.clay-arena .is-held) {
     transition: none;
   }
 }
+
+/* App screens on the featured card */
+.fan-card[data-id="value"].is-front { cursor: pointer; }
+.fan-card-head img { border-radius: 10px; }
+.fan-card-head img + h3 { margin-right: auto; }
+.fan-card-head img ~ .fan-card-badge { background: #e5fff0; color: #116447; font-size: 10px; }
+.fan-card button.fan-btn { border: 0; cursor: pointer; }
+.fan-card[data-id="value"] .fan-phone-frame {
+  position: absolute;
+  aspect-ratio: 1080 / 2400;
+  border: 2px solid #333640;
+  background: #000;
+  transform: none;
+  z-index: 1;
+}
+.fan-card[data-id="value"] .fan-phone-frame img { object-fit: contain; }
+.fan-card[data-id="value"] .fan-phone-frame:nth-child(2) {
+  transform: translate(-100%, 6%) rotate(-11deg) scale(.87);
+  z-index: 0;
+}
+.fan-card[data-id="value"] .fan-phone-frame:nth-child(3) {
+  transform: translate(100%, 6%) rotate(11deg) scale(.87);
+  z-index: 0;
+}
+
+.project-detail {
+  --card-chip-bg: #ddf1ff;
+  --card-ink: #173f66;
+  padding: 0;
+  margin: auto;
+  width: min(920px, 94vw);
+  max-height: 92dvh;
+  border: 3px solid white;
+  border-radius: 30px;
+  background: #fffdf7;
+  color: var(--card-ink);
+  box-shadow: 0 8px #b3dafa, 0 26px 70px #12325455;
+  font: 400 16px/1.5 var(--font-ui);
+  overflow: hidden;
+}
+.project-detail::backdrop { background: #132d4b88; }
+.detail-body {
+  display: grid;
+  grid-template-columns: 43% 1fr;
+  gap: 24px 34px;
+  max-height: calc(92dvh - 6px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+}
+.project-detail button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 3px #afceea;
+  border: 0;
+  font: 500 22px/1 var(--font-ui);
+  color: inherit;
+  cursor: pointer;
+}
+.project-detail button:hover { background: #ffedb2; }
+.detail-close { position: absolute; z-index: 2; right: 18px; top: 16px; }
+.detail-body header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px 16px;
+  padding-right: 38px;
+}
+.detail-body header img { border-radius: 16px; }
+.detail-body small { font-weight: 500; color: #47688c; }
+.detail-body header h3 { font: 600 36px/1 var(--font-ui); margin: 0; }
+.detail-body header p { grid-column: 1/-1; font-size: 19px; margin: 0; }
+.detail-body a {
+  grid-column: 1/-1;
+  justify-self: start;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: #193e63;
+  box-shadow: 0 4px #0c2948;
+  color: white;
+  font-weight: 500;
+  text-decoration: none;
+}
+.detail-body a:hover { background: #21629b; }
+.detail-body figure {
+  grid-column: 1;
+  grid-row: 1/3;
+  margin: 0;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  border-radius: 24px;
+  padding: 16px 0;
+  background: radial-gradient(#fff9 1.3px, transparent 1.5px) center / 18px 18px, linear-gradient(#bfe4ff, #dcd7ff);
+}
+.detail-gallery {
+  display: flex;
+  scroll-snap-type: x mandatory;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.detail-gallery img {
+  flex: none;
+  width: 100%;
+  height: min(530px, 92dvh - 156px);
+  object-fit: contain;
+  scroll-snap-align: center;
+  filter: drop-shadow(0 6px 7px #1b355330);
+}
+.detail-body figcaption {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: center;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 12px 0;
+  font: 500 14px/1.25 var(--font-ui);
+}
+.detail-story h4 { font: 600 22px/1.2 var(--font-ui); margin: 0 0 6px; }
+.detail-story p { margin: 0 0 22px; color: #355575; }
+.detail-story li { font-size: 14px; padding: 7px 12px; }
+@media (max-width: 720px), (max-height: 480px) {
+  .detail-body { display: flex; flex-direction: column; padding: 20px 16px; gap: 20px; }
+  .detail-body header { padding: 0; }
+  .detail-body header div { padding-right: 36px; }
+  .detail-body header p { font-size: 17px; }
+  .detail-body figure { position: static; width: 100%; }
+  .detail-gallery img { height: min(46dvh, 450px); }
+  .detail-close { right: 10px; top: 12px; }
+}
+@media (max-width: 360px) {
+  .fan-card[data-id="value"] .fan-card-head { gap: 5px; padding: 0; }
+  .fan-card-head img ~ .fan-card-badge { padding-inline: 6px; font-size: 9px; }
+  .fan-card[data-id="value"] .fan-card-tech li { font-size: 11px; padding-inline: 6px; }
+}
