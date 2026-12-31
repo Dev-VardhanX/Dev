@@ -1,4 +1,4 @@
-/* Matte Clay Physics Footer — frameless full-width sky floor covering heading & play area */
+/* Matte Clay Physics Footer + Full-Page Frameless Physics Layer */
 .clay-footer {
   position: relative;
   min-height: clamp(540px, 72svh, 690px);
@@ -6,7 +6,7 @@
   background: linear-gradient(180deg, #a5daff 0%, #92d0ff 56%, #82c6ff 100%);
   color: #183c63;
   text-align: center;
-  overflow: clip;
+  overflow-x: clip;
 }
 
 .clay-footer-head {
@@ -47,19 +47,21 @@
   color: rgba(24, 60, 99, 0.86);
 }
 
-/* Full-footer physics zone — shapes can fly and stack right over & above "Let's connect" */
+/* Full-document transparent overlay — empty space passes clicks & scrolls straight through! */
 .clay-arena {
   position: absolute;
-  inset: 0;
-  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 15;
   background: transparent;
-  overflow: hidden;
-  touch-action: pan-y;
+  overflow: clip;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Draggable matte clay shape links */
+/* Draggable matte clay shape links & toy blocks */
 .clay-shape {
   position: absolute;
   left: 0;
@@ -70,6 +72,7 @@
   color: inherit;
   transform-origin: 50% 50%;
   will-change: transform;
+  pointer-events: auto;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-drag: none;

@@ -9,10 +9,9 @@ interface ToyBlockConfig {
   shape: ToyShapeKind;
   fill: string;
   stroke: string;
-  spawnX: number; // fraction of arenaW
-  spawnY: number; // fraction of arenaH (for dynamic drop)
-  angle?: number; // upright offset radians
-  restOrder?: number;
+  spawnX: number; // fraction of docW
+  spawnY: number; // fraction of footer height
+  angle?: number;
 }
 
 interface ShapeItem {
@@ -26,20 +25,54 @@ interface ShapeItem {
   renderAngleOffset: number;
   fontPx: number;
   iconPx: number;
-  // Subtle dense-clay impact wobble spring
   squash: number;
   squashVel: number;
   squashAngle: number;
+  ignoredSolidMask: number;
 }
+
+interface SolidEntry {
+  body: Matter.Body;
+  bit: number;
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  angle: number;
+  radius: number;
+}
+
+interface SolidSpec {
+  key: string;
+  groupEl: Element;
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  angle: number;
+  radius: number;
+}
+
+// Collision categories:
+// bit 0 = outer document walls (always solid)
+// bit 1 = movable clay shapes (always collide with each other)
+// bits 4..30 = unique bit per solid element group (independent one-way upward pass-through!)
+const CAT_WALL = 0x0001;
+const CAT_SHAPE = 0x0002;
+const ALL_SOLIDS_MASK = 0x7ffffff0;
+const MASK_ALL = CAT_WALL | CAT_SHAPE | ALL_SOLIDS_MASK;
+const SOLID_FIRST_BIT = 4;
+const MAX_SOLID_BITS = 27;
 
 // 120 Hz fixed physics substeps for crisp stacking, true rolling, and rock-solid resting
 const SUBSTEP_DT = 1000 / 120;
 const MAX_SUBSTEPS = 6;
-const WALL_THICKNESS = 220;
+const WALL_THICKNESS = 260;
 const MAX_SPEED_PER_SUBSTEP = 22;
 const MAX_ANGULAR_SPEED = 0.24;
 const STROKE_W = 2.6;
 const STROKE_INSET = STROKE_W * 0.5;
+const EDGE_SCROLL_ZONE = 96;
 
 // Matte clay link shape base dimensions (at scale = 1)
 const CIRCLE_R = 86;
@@ -51,16 +84,197 @@ const PILL_W = 240;
 const PILL_H = 96;
 const PILL_CHAMFER = 34;
 
-// Empty matte clay building blocks — designed to stack, bridge, lean, topple & tell little stories!
+// Visible cards, boards, and buttons whose bounding box IS their exact visible shape
+const BOX_SOLID_SELECTORS = [
+  '.wall-frame',
+  '.skill-board',
+  '.fan-card.is-front .fan-card-surface',
+  '.skills-options button',
+  '.gallery-controls button',
+  '.showcase-controls button',
+].join(', ');
+
+// Headings & text blocks — measured strictly via tight Range glyph rects (NEVER full-width block box!)
+const TEXT_SOLID_SELECTORS = [
+  'h1#title',
+  '.intro',
+  '#achievements-title',
+  '#skills-title',
+  '#wall-title',
+  '#footer-title',
+].join(', ');
+
+function getRotationRad(el: Element): number {
+  const tr = getComputedStyle(el).transform;
+  if (!tr || tr === 'none') return 0;
+  const m = new DOMMatrixReadOnly(tr);
+  return Math.atan2(m.b, m.a);
+}
+
+function isVisiblyRendered(el: Element): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  const cs = getComputedStyle(el);
+  if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.1) {
+    return false;
+  }
+  const rect = el.getBoundingClientRect();
+  return rect.width >= 8 && rect.height >= 8;
+}
+
+function collectSolidSpecs(): SolidSpec[] {
+  const specs: SolidSpec[] = [];
+  const sx = window.scrollX;
+  const sy = window.scrollY;
+
+  // 1. Exact visible cards, boards & buttons
+  document.querySelectorAll(BOX_SOLID_SELECTORS).forEach((el, idx) => {
+    if (!isVisiblyRendered(el)) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 24 || rect.height < 16) return;
+    const cs = getComputedStyle(el);
+    const rawStr = cs.borderTopLeftRadius.split(' ')[0] || '0';
+    const rawR = rawStr.endsWith('%')
+      ? (parseFloat(rawStr) / 100) * rect.width
+      : parseFloat(rawStr) || 0;
+    const radius = Math.min(rawR, Math.min(rect.width, rect.height) * 0.5 - 2);
+    specs.push({
+      key: `box:${idx}:${el.className}`,
+      groupEl: el,
+      cx: rect.left + sx + rect.width * 0.5,
+      cy: rect.top + sy + rect.height * 0.5,
+      w: rect.width,
+      h: rect.height,
+      angle: getRotationRad(el),
+      radius,
+    });
+  });
+
+  // 2. Exact tight ink-fitted rects around visible font glyphs (zero invisible sky shelves!)
+  const range = document.createRange();
+  document.querySelectorAll(TEXT_SOLID_SELECTORS).forEach((rootEl, rootIdx) => {
+    if (!isVisiblyRendered(rootEl)) return;
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+    const lineBuckets: Array<{
+      parent: HTMLElement;
+      left: number;
+      right: number;
+      top: number;
+      bottom: number;
+      angle: number;
+      isCursive: boolean;
+    }> = [];
+
+    let node = walker.nextNode();
+    while (node) {
+      if (node.textContent && node.textContent.trim().length > 0 && node.parentElement) {
+        const parent = node.parentElement;
+        if (!isVisiblyRendered(parent)) {
+          node = walker.nextNode();
+          continue;
+        }
+        const parentCs = getComputedStyle(parent);
+        const angle = getRotationRad(parent);
+        const isCursive = parentCs.fontFamily.includes('Caveat');
+        const fontSize = parseFloat(parentCs.fontSize) || 16;
+
+        // If rotated inline span (e.g. slanted "connect" / "mark"), use its exact unrotated box + angle!
+        if (Math.abs(angle) > 0.015 && parent !== rootEl && parent.offsetWidth > 0 && parent.offsetHeight > 0) {
+          const r = parent.getBoundingClientRect();
+          const inkH = Math.min(parent.offsetHeight, fontSize * (isCursive ? 0.78 : 0.8));
+          const yShift = isCursive ? fontSize * 0.09 : 0;
+          specs.push({
+            key: `txtrot:${rootIdx}:${specs.length}`,
+            groupEl: rootEl,
+            cx: r.left + sx + r.width * 0.5,
+            cy: r.top + sy + r.height * 0.5 + yShift,
+            w: parent.offsetWidth * 0.98,
+            h: Math.max(12, inkH),
+            angle,
+            radius: Math.min(8, inkH * 0.28),
+          });
+          node = walker.nextNode();
+          continue;
+        }
+
+        // Trim whitespace so trailing spaces don't extend the box into empty sky
+        const text = node.textContent;
+        const startOffset = text.search(/\S/);
+        const endOffset = text.trimEnd().length;
+        if (startOffset < 0 || endOffset <= startOffset) {
+          node = walker.nextNode();
+          continue;
+        }
+        range.setStart(node, startOffset);
+        range.setEnd(node, endOffset);
+        const rects = range.getClientRects();
+
+        for (const r of rects) {
+          if (r.width < 4 || r.height < 6) continue;
+          // Merge contiguous inline words on the same line within the same parent/rotation
+          const match = lineBuckets.find(
+            (b) =>
+              b.parent === parent &&
+              Math.abs(b.top - r.top) < 6 &&
+              Math.abs(b.bottom - r.bottom) < 6 &&
+              r.left <= b.right + 18 &&
+              r.right >= b.left - 18,
+          );
+          if (match) {
+            match.left = Math.min(match.left, r.left);
+            match.right = Math.max(match.right, r.right);
+            match.top = Math.min(match.top, r.top);
+            match.bottom = Math.max(match.bottom, r.bottom);
+          } else {
+            lineBuckets.push({
+              parent,
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
+              angle: 0,
+              isCursive,
+            });
+          }
+        }
+      }
+      node = walker.nextNode();
+    }
+
+    lineBuckets.forEach((b, bIdx) => {
+      const rawH = b.bottom - b.top;
+      const isBigDisplay = rawH > 72;
+      // Tightly trim line-box ascender/descender whitespace so shapes touch visible ink top!
+      const trimTop = rawH * (isBigDisplay ? 0.19 : b.isCursive ? 0.22 : 0.18);
+      const trimBottom = rawH * (isBigDisplay ? 0.13 : b.isCursive ? 0.16 : 0.14);
+      const h = Math.max(12, rawH - trimTop - trimBottom);
+      const w = b.right - b.left;
+      if (w < 8) return;
+      specs.push({
+        key: `txt:${rootIdx}:${bIdx}`,
+        groupEl: rootEl,
+        cx: b.left + sx + w * 0.5,
+        cy: b.top + sy + trimTop + h * 0.5,
+        w,
+        h,
+        angle: b.angle,
+        radius: Math.min(8, h * 0.25),
+      });
+    });
+  });
+
+  return specs;
+}
+
+// Empty matte clay building blocks — purely for stacking, bridging & storytelling
 const TOY_BLOCKS: readonly ToyBlockConfig[] = [
-  { id: 'toy-cube-cream', shape: 'cube',   fill: '#fff5d4', stroke: '#dfca93', spawnX: 0.28, spawnY: 0.68, angle: -0.05 },
-  { id: 'toy-beam-sky',   shape: 'beam',   fill: '#dceeff', stroke: '#9fc5e8', spawnX: 0.50, spawnY: 0.42, angle: 0.02 },
-  { id: 'toy-pillar-red', shape: 'pillar', fill: '#ffccc6', stroke: '#e19c94', spawnX: 0.73, spawnY: 0.64, angle: 0.03 },
-  { id: 'toy-roof-gold',  shape: 'roof',   fill: '#ffecb0', stroke: '#dfc270', spawnX: 0.29, spawnY: 0.46, angle: -0.03 },
-  { id: 'toy-cube-peach', shape: 'cube',   fill: '#ffd9c2', stroke: '#e0ad8e', spawnX: 0.91, spawnY: 0.66, angle: 0.06 },
-  { id: 'toy-dome-lilac', shape: 'dome',   fill: '#e6ddff', stroke: '#b8aae5', spawnX: 0.08, spawnY: 0.46, angle: 0.0 },
-  { id: 'toy-pebble-mint',shape: 'pebble', fill: '#bdf2d9', stroke: '#86c8a8', spawnX: 0.64, spawnY: 0.39, angle: 0.0 },
-  { id: 'toy-hex-blue',   shape: 'hex',    fill: '#d2dcff', stroke: '#9caee4', spawnX: 0.85, spawnY: 0.45, angle: 0.05 },
+  { id: 'toy-cube-cream',  shape: 'cube',   fill: '#fff5d4', stroke: '#dfca93', spawnX: 0.28, spawnY: 0.68, angle: -0.05 },
+  { id: 'toy-beam-sky',    shape: 'beam',   fill: '#dceeff', stroke: '#9fc5e8', spawnX: 0.50, spawnY: 0.42, angle: 0.02 },
+  { id: 'toy-pillar-red',  shape: 'pillar', fill: '#ffccc6', stroke: '#e19c94', spawnX: 0.73, spawnY: 0.64, angle: 0.03 },
+  { id: 'toy-roof-gold',   shape: 'roof',   fill: '#ffecb0', stroke: '#dfc270', spawnX: 0.29, spawnY: 0.46, angle: -0.03 },
+  { id: 'toy-cube-peach',  shape: 'cube',   fill: '#ffd9c2', stroke: '#e0ad8e', spawnX: 0.91, spawnY: 0.66, angle: 0.06 },
+  { id: 'toy-dome-lilac',  shape: 'dome',   fill: '#e6ddff', stroke: '#b8aae5', spawnX: 0.08, spawnY: 0.46, angle: 0.0 },
+  { id: 'toy-pebble-mint', shape: 'pebble', fill: '#bdf2d9', stroke: '#86c8a8', spawnX: 0.64, spawnY: 0.39, angle: 0.0 },
+  { id: 'toy-hex-blue',    shape: 'hex',    fill: '#d2dcff', stroke: '#9caee4', spawnX: 0.85, spawnY: 0.45, angle: 0.05 },
 ];
 
 const ICONS: Record<FooterLinkConfig['id'], string> = {
@@ -74,8 +288,8 @@ const ICONS: Record<FooterLinkConfig['id'], string> = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h6.8L19 7.7V18a3 3 0 0 1-3 3H7.5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M13.5 3v4.5a1 1 0 0 0 1 1H19M8.5 12.2h7M8.5 16h4.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>',
 };
 
-function computeScale(arenaWidth: number): number {
-  return Math.max(0.42, Math.min(1.0, arenaWidth / 1180));
+function computeScale(width: number): number {
+  return Math.max(0.42, Math.min(1.0, width / 1180));
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -90,7 +304,6 @@ function buildPolygonPath(points: Array<{ x: number; y: number }>): string {
   );
 }
 
-// Compute exact SVG polygon matching Matter.js body vertices relative to centroid at angle=0 upright
 function polygonSvgFromBody(
   body: Matter.Body,
   uprightOffset: number,
@@ -130,8 +343,10 @@ function circleSvg(r: number, fill: string, stroke: string): string {
 }
 
 function createLinkPhysics(config: FooterLinkConfig, x: number, y: number, scale: number) {
+  const filter = { category: CAT_SHAPE, mask: MASK_ALL };
   if (config.shape === 'circle') {
     const body = Matter.Bodies.circle(x, y, CIRCLE_R * scale, {
+      collisionFilter: filter,
       restitution: 0.42,
       friction: 0.62,
       frictionStatic: 0.78,
@@ -145,6 +360,7 @@ function createLinkPhysics(config: FooterLinkConfig, x: number, y: number, scale
 
   if (config.shape === 'triangle') {
     const body = Matter.Bodies.polygon(x, y, 3, TRIANGLE_R * scale, {
+      collisionFilter: filter,
       chamfer: { radius: TRIANGLE_CHAMFER * scale },
       restitution: 0.22,
       friction: 0.78,
@@ -160,6 +376,7 @@ function createLinkPhysics(config: FooterLinkConfig, x: number, y: number, scale
 
   if (config.shape === 'square') {
     const body = Matter.Bodies.rectangle(x, y, SQUARE_SIZE * scale, SQUARE_SIZE * scale, {
+      collisionFilter: filter,
       chamfer: { radius: SQUARE_CHAMFER * scale },
       restitution: 0.26,
       friction: 0.72,
@@ -173,6 +390,7 @@ function createLinkPhysics(config: FooterLinkConfig, x: number, y: number, scale
   }
 
   const body = Matter.Bodies.rectangle(x, y, PILL_W * scale, PILL_H * scale, {
+    collisionFilter: filter,
     chamfer: { radius: PILL_CHAMFER * scale },
     restitution: 0.34,
     friction: 0.65,
@@ -196,6 +414,7 @@ function createLinkPhysics(config: FooterLinkConfig, x: number, y: number, scale
 
 function createToyPhysics(config: ToyBlockConfig, x: number, y: number, scale: number) {
   const common = {
+    collisionFilter: { category: CAT_SHAPE, mask: MASK_ALL },
     friction: 0.76,
     frictionStatic: 0.9,
     frictionAir: 0.003,
@@ -248,7 +467,6 @@ function createToyPhysics(config: ToyBlockConfig, x: number, y: number, scale: n
       return { body, boxW: box * scale, boxH: box * scale, renderAngleOffset: -Math.PI / 2, polyBox: box, svgKind: 'poly' as const, w: box, h: box, r: 0 };
     }
     case 'dome': {
-      // Smooth convex semicircle dome (flat bottom, curved top — zero concave dependency!)
       const R = 64 * scale;
       const steps = 14;
       const verts: Matter.Vector[] = [];
@@ -290,6 +508,8 @@ function createToyPhysics(config: ToyBlockConfig, x: number, y: number, scale: n
 
 export function mountFooter(footer: HTMLElement): void {
   const arena = footer.querySelector<HTMLElement>('.clay-arena')!;
+  // Reparent arena to <body> so shapes can travel across the ENTIRE website!
+  document.body.append(arena);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   const engine = Matter.Engine.create({
@@ -300,20 +520,39 @@ export function mountFooter(footer: HTMLElement): void {
   });
   const world = engine.world;
 
-  let arenaW = Math.max(280, arena.clientWidth);
-  let arenaH = Math.max(260, arena.clientHeight);
-  let currentScale = computeScale(arenaW);
+  let docW = Math.max(280, document.documentElement.clientWidth);
+  let docH = Math.max(600, Math.ceil(footer.offsetTop + footer.offsetHeight));
+  let currentScale = computeScale(docW);
   let walls: Matter.Body[] = [];
+  const solids = new Map<string, SolidEntry>();
+  const groupBits = new Map<Element, number>();
+  const usedSolidBits = new Set<number>();
+
+  function getGroupBit(groupEl: Element): number {
+    const existing = groupBits.get(groupEl);
+    if (existing !== undefined) return existing;
+    for (let i = 0; i < MAX_SOLID_BITS; i++) {
+      const bit = 1 << (SOLID_FIRST_BIT + i);
+      if (!usedSolidBits.has(bit)) {
+        usedSolidBits.add(bit);
+        groupBits.set(groupEl, bit);
+        return bit;
+      }
+    }
+    return 1 << SOLID_FIRST_BIT;
+  }
   let items: ShapeItem[] = [];
-  let visible = false;
   let hasDroppedOnce = false;
   let rafId = 0;
   let lastNow = performance.now();
   let accumulator = 0;
+  let solidsDirty = true;
 
   let activeItem: ShapeItem | null = null;
   let activePointerId: number | null = null;
   let dragConstraint: Matter.Constraint | null = null;
+  let dragClientX = 0;
+  let dragClientY = 0;
   let downClientX = 0;
   let downClientY = 0;
   let downTime = 0;
@@ -321,22 +560,116 @@ export function mountFooter(footer: HTMLElement): void {
   let suppressClickId: string | null = null;
   let suppressClickTimer = 0;
 
+  function measureDocBounds(): { width: number; height: number; footerTop: number; footerH: number } {
+    const fRect = footer.getBoundingClientRect();
+    const footerTop = window.scrollY + fRect.top;
+    const footerH = fRect.height;
+    return {
+      width: Math.max(280, document.documentElement.clientWidth),
+      height: Math.max(600, Math.ceil(footerTop + footerH)),
+      footerTop,
+      footerH,
+    };
+  }
+
   function buildWalls(): void {
+    arena.style.height = `${docH}px`;
     if (walls.length) Matter.Composite.remove(world, walls);
     const opts: Matter.IChamferableBodyDefinition = {
       isStatic: true,
+      collisionFilter: { category: CAT_WALL, mask: MASK_ALL },
       restitution: 0.25,
       friction: 0.85,
       frictionStatic: 0.95,
       slop: 0.01,
     };
     walls = [
-      Matter.Bodies.rectangle(arenaW * 0.5, arenaH + WALL_THICKNESS * 0.5, arenaW + WALL_THICKNESS * 2, WALL_THICKNESS, opts),
-      Matter.Bodies.rectangle(arenaW * 0.5, -WALL_THICKNESS * 0.5, arenaW + WALL_THICKNESS * 2, WALL_THICKNESS, opts),
-      Matter.Bodies.rectangle(-WALL_THICKNESS * 0.5, arenaH * 0.5, WALL_THICKNESS, arenaH + WALL_THICKNESS * 2, opts),
-      Matter.Bodies.rectangle(arenaW + WALL_THICKNESS * 0.5, arenaH * 0.5, WALL_THICKNESS, arenaH + WALL_THICKNESS * 2, opts),
+      Matter.Bodies.rectangle(docW * 0.5, docH + WALL_THICKNESS * 0.5, docW + WALL_THICKNESS * 2, WALL_THICKNESS, opts),
+      Matter.Bodies.rectangle(docW * 0.5, -WALL_THICKNESS * 0.5, docW + WALL_THICKNESS * 2, WALL_THICKNESS, opts),
+      Matter.Bodies.rectangle(-WALL_THICKNESS * 0.5, docH * 0.5, WALL_THICKNESS, docH + WALL_THICKNESS * 2, opts),
+      Matter.Bodies.rectangle(docW + WALL_THICKNESS * 0.5, docH * 0.5, WALL_THICKNESS, docH + WALL_THICKNESS * 2, opts),
     ];
     Matter.Composite.add(world, walls);
+  }
+
+  // Keep immovable static Matter.js colliders tightly aligned with real visible boards, buttons & glyphs
+  function syncSolids(): void {
+    const specs = collectSolidSpecs();
+    const seenKeys = new Set<string>();
+    const activeGroups = new Set<Element>();
+
+    for (const sp of specs) {
+      seenKeys.add(sp.key);
+      activeGroups.add(sp.groupEl);
+
+      const existing = solids.get(sp.key);
+      if (
+        existing &&
+        Math.abs(existing.w - sp.w) < 2 &&
+        Math.abs(existing.h - sp.h) < 2 &&
+        Math.abs(existing.radius - sp.radius) < 2
+      ) {
+        if (Math.abs(existing.cx - sp.cx) > 0.5 || Math.abs(existing.cy - sp.cy) > 0.5) {
+          Matter.Body.setPosition(existing.body, { x: sp.cx, y: sp.cy });
+          existing.cx = sp.cx;
+          existing.cy = sp.cy;
+        }
+        if (Math.abs(existing.angle - sp.angle) > 0.005) {
+          Matter.Body.setAngle(existing.body, sp.angle);
+          existing.angle = sp.angle;
+        }
+        continue;
+      }
+
+      const bit = existing ? existing.bit : getGroupBit(sp.groupEl);
+      if (existing) {
+        Matter.Composite.remove(world, existing.body);
+      }
+
+      const body = Matter.Bodies.rectangle(sp.cx, sp.cy, sp.w, sp.h, {
+        isStatic: true,
+        angle: sp.angle,
+        collisionFilter: { category: bit, mask: CAT_SHAPE },
+        chamfer: sp.radius > 2 ? { radius: sp.radius } : undefined,
+        restitution: 0.24,
+        friction: 0.82,
+        frictionStatic: 0.92,
+        slop: 0.015,
+      });
+      Matter.Composite.add(world, body);
+      solids.set(sp.key, {
+        body,
+        bit,
+        cx: sp.cx,
+        cy: sp.cy,
+        w: sp.w,
+        h: sp.h,
+        angle: sp.angle,
+        radius: sp.radius,
+      });
+    }
+
+    for (const [key, entry] of solids) {
+      if (!seenKeys.has(key)) {
+        Matter.Composite.remove(world, entry.body);
+        solids.delete(key);
+      }
+    }
+    for (const [el, bit] of groupBits) {
+      if (!activeGroups.has(el)) {
+        usedSolidBits.delete(bit);
+        groupBits.delete(el);
+      }
+    }
+
+    if (import.meta.env.DEV) {
+      (window as unknown as Record<string, unknown>).__claySolids = () =>
+        [...solids.entries()].map(([key, s]) => ({
+          key,
+          verts: s.body.vertices.map((v) => [Math.round(v.x), Math.round(v.y)]),
+        }));
+    }
+    solidsDirty = false;
   }
 
   function applyShapeSize(item: ShapeItem): void {
@@ -353,6 +686,12 @@ export function mountFooter(footer: HTMLElement): void {
     }
   }
 
+  function updateDragPoint(): void {
+    if (!dragConstraint) return;
+    dragConstraint.pointA.x = clamp(dragClientX + window.scrollX, 8, Math.max(8, docW - 8));
+    dragConstraint.pointA.y = clamp(dragClientY + window.scrollY, 8, Math.max(8, docH - 8));
+  }
+
   function attachDragHandlers(el: HTMLElement, item: ShapeItem): void {
     el.addEventListener('dragstart', (e) => e.preventDefault());
 
@@ -361,14 +700,16 @@ export function mountFooter(footer: HTMLElement): void {
       if (activePointerId !== null) return;
       activeItem = item;
       activePointerId = e.pointerId;
+      dragClientX = e.clientX;
+      dragClientY = e.clientY;
       downClientX = e.clientX;
       downClientY = e.clientY;
       downTime = performance.now();
       movedFar = false;
 
-      const rect = arena.getBoundingClientRect();
-      const px = clamp(e.clientX - rect.left, 10, Math.max(10, arenaW - 10));
-      const py = clamp(e.clientY - rect.top, 10, Math.max(10, arenaH - 10));
+      syncSolids();
+      const px = clamp(e.clientX + window.scrollX, 10, Math.max(10, docW - 10));
+      const py = clamp(e.clientY + window.scrollY, 10, Math.max(10, docH - 10));
 
       dragConstraint = Matter.Constraint.create({
         pointA: { x: px, y: py },
@@ -398,18 +739,52 @@ export function mountFooter(footer: HTMLElement): void {
     }
   }
 
+  // Per-solid one-way upward pass-through: dragging up through one element NEVER disables others!
+  function updateShapeSolidMask(item: ShapeItem): void {
+    const body = item.body;
+    const isHeld = item === activeItem && dragConstraint !== null;
+    const pullY = isHeld && dragConstraint ? dragConstraint.pointA.y : body.position.y;
+    let nextIgnored = 0;
+
+    for (const entry of solids.values()) {
+      const sb = entry.body.bounds;
+      const horizOverlap = body.bounds.max.x > sb.min.x && body.bounds.min.x < sb.max.x;
+      const overlapsNow =
+        horizOverlap &&
+        Matter.Bounds.overlaps(body.bounds, sb) &&
+        Matter.Collision.collides(body, entry.body) !== null;
+
+      if (isHeld) {
+        const stillBelowTop = body.bounds.max.y > sb.min.y + 6;
+        const liftingAcross =
+          pullY < sb.min.y + 12 || (pullY < body.position.y - 28 && body.bounds.min.y < sb.max.y + 24);
+        const alreadyIgnored = (item.ignoredSolidMask & entry.bit) !== 0;
+
+        if ((horizOverlap && stillBelowTop && liftingAcross) || (alreadyIgnored && overlapsNow)) {
+          nextIgnored |= entry.bit;
+        }
+      } else if ((item.ignoredSolidMask & entry.bit) !== 0 && overlapsNow) {
+        // Keep ONLY this specific solid disabled until the shape exits it (never disables boards below!)
+        nextIgnored |= entry.bit;
+      }
+    }
+
+    item.ignoredSolidMask = nextIgnored;
+    body.collisionFilter.mask = MASK_ALL & ~nextIgnored;
+  }
+
   function clampIfEscaped(body: Matter.Body, forceClamp = false): void {
     const halfW = (body.bounds.max.x - body.bounds.min.x) * 0.5;
     const halfH = (body.bounds.max.y - body.bounds.min.y) * 0.5;
     const minX = halfW;
-    const maxX = Math.max(halfW, arenaW - halfW);
+    const maxX = Math.max(halfW, docW - halfW);
     const minY = halfH;
-    const maxY = Math.max(halfH, arenaH - halfH);
+    const maxY = Math.max(halfH, docH - halfH);
     const out =
       body.position.x < -8 ||
-      body.position.x > arenaW + 8 ||
+      body.position.x > docW + 8 ||
       body.position.y < -8 ||
-      body.position.y > arenaH + 8;
+      body.position.y > docH + 8;
 
     if (forceClamp || out) {
       const nx = clamp(body.position.x, minX, maxX);
@@ -464,6 +839,16 @@ export function mountFooter(footer: HTMLElement): void {
     }
     items = [];
 
+    const m = measureDocBounds();
+    docW = m.width;
+    docH = m.height;
+    currentScale = computeScale(docW);
+    buildWalls();
+    syncSolids();
+
+    const footerTop = m.footerTop;
+    const footerH = m.footerH;
+
     // 1. Link shapes
     const linkXs: Record<FooterLinkConfig['id'], number> = {
       github: 0.16,
@@ -485,11 +870,11 @@ export function mountFooter(footer: HTMLElement): void {
     };
 
     for (const config of FOOTER_LINKS) {
-      const pad = Math.min(88 * currentScale, arenaW * 0.15);
-      const x = clamp(arenaW * linkXs[config.id], pad, arenaW - pad);
+      const pad = Math.min(88 * currentScale, docW * 0.15);
+      const x = clamp(docW * linkXs[config.id], pad, docW - pad);
       const y = resting
-        ? arenaH - linkFloorH[config.id] * currentScale
-        : Math.max(96 * currentScale, arenaH * linkDropY[config.id]);
+        ? docH - linkFloorH[config.id] * currentScale
+        : footerTop + Math.max(160 * currentScale, footerH * linkDropY[config.id]);
 
       const spec = createLinkPhysics(config, x, y, currentScale);
       const baseAngle = config.shape === 'triangle' ? Math.PI / 2 : 0;
@@ -535,6 +920,7 @@ export function mountFooter(footer: HTMLElement): void {
         squash: 0,
         squashVel: 0,
         squashAngle: Math.PI * 0.5,
+        ignoredSolidMask: 0,
       };
       applyShapeSize(item);
       attachDragHandlers(el, item);
@@ -542,25 +928,25 @@ export function mountFooter(footer: HTMLElement): void {
       items.push(item);
     }
 
-    // 2. Empty decorative clay building blocks (no links — purely for stacking & play!)
+    // 2. Empty decorative clay building blocks
     const toyRestSlots = [
-      { x: 0.08, yOff: 27 }, // dome
-      { x: 0.28, yOff: 42 }, // cream cube
-      { x: 0.50, yOff: 21 }, // sky beam
-      { x: 0.72, yOff: 62 }, // pillar
-      { x: 0.92, yOff: 42 }, // peach cube
-      { x: 0.28, yOff: 120 }, // roof (above cream cube)
-      { x: 0.64, yOff: 56 }, // pebble
-      { x: 0.84, yOff: 120 }, // hex
+      { x: 0.08, yOff: 27 },
+      { x: 0.28, yOff: 42 },
+      { x: 0.50, yOff: 21 },
+      { x: 0.72, yOff: 62 },
+      { x: 0.92, yOff: 42 },
+      { x: 0.28, yOff: 120 },
+      { x: 0.64, yOff: 56 },
+      { x: 0.84, yOff: 120 },
     ];
 
     TOY_BLOCKS.forEach((toy, idx) => {
-      const pad = Math.min(64 * currentScale, arenaW * 0.12);
+      const pad = Math.min(64 * currentScale, docW * 0.12);
       const slot = toyRestSlots[idx];
-      const x = clamp(arenaW * (resting ? slot.x : toy.spawnX), pad, arenaW - pad);
+      const x = clamp(docW * (resting ? slot.x : toy.spawnX), pad, docW - pad);
       const y = resting
-        ? arenaH - slot.yOff * currentScale
-        : Math.max(58 * currentScale, arenaH * toy.spawnY);
+        ? docH - slot.yOff * currentScale
+        : footerTop + Math.max(150 * currentScale, footerH * toy.spawnY);
 
       const spec = createToyPhysics(toy, x, y, currentScale);
       const baseAngle = toy.shape === 'roof' ? Math.PI / 2 : 0;
@@ -594,6 +980,7 @@ export function mountFooter(footer: HTMLElement): void {
         squash: 0,
         squashVel: 0,
         squashAngle: Math.PI * 0.5,
+        ignoredSolidMask: 0,
       };
       applyShapeSize(item);
       attachDragHandlers(el, item);
@@ -601,21 +988,34 @@ export function mountFooter(footer: HTMLElement): void {
       items.push(item);
     });
 
-    // Under reduced motion keep resting shapes neatly inside bounds
     if (resting) {
       for (const item of items) clampIfEscaped(item.body, true);
     }
     renderItems();
   }
 
+  function anyShapeActiveOrNearViewport(): boolean {
+    if (activeItem) return true;
+    const viewTop = window.scrollY - 260;
+    const viewBottom = window.scrollY + window.innerHeight + 260;
+    for (const item of items) {
+      const b = item.body.bounds;
+      if (b.max.y >= viewTop && b.min.y <= viewBottom) return true;
+      const spd = Math.hypot(item.body.velocity.x, item.body.velocity.y);
+      if (spd > 0.12 || Math.abs(item.body.angularVelocity) > 0.008) return true;
+      if (item.ignoredSolidMask !== 0) return true;
+    }
+    return false;
+  }
+
   function onPointerMove(e: PointerEvent): void {
     if (!activeItem || !dragConstraint || e.pointerId !== activePointerId) return;
+    dragClientX = e.clientX;
+    dragClientY = e.clientY;
     if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 7) {
       movedFar = true;
     }
-    const rect = arena.getBoundingClientRect();
-    dragConstraint.pointA.x = clamp(e.clientX - rect.left, 8, Math.max(8, arenaW - 8));
-    dragConstraint.pointA.y = clamp(e.clientY - rect.top, 8, Math.max(8, arenaH - 8));
+    updateDragPoint();
   }
 
   function onPointerEnd(e: PointerEvent): void {
@@ -668,6 +1068,9 @@ export function mountFooter(footer: HTMLElement): void {
   });
 
   function substep(dtSec: number): void {
+    for (const item of items) {
+      updateShapeSolidMask(item);
+    }
     Matter.Engine.update(engine, SUBSTEP_DT);
 
     for (const item of items) {
@@ -698,7 +1101,26 @@ export function mountFooter(footer: HTMLElement): void {
 
   function frame(now: number): void {
     rafId = 0;
-    if (!visible && !activeItem) return;
+    if (!anyShapeActiveOrNearViewport()) return;
+
+    // Auto-scroll smoothly when dragging a shape near the top or bottom edge of the screen!
+    if (activeItem && dragConstraint) {
+      let scrollDelta = 0;
+      if (dragClientY < EDGE_SCROLL_ZONE) {
+        scrollDelta = -Math.ceil((EDGE_SCROLL_ZONE - dragClientY) * 0.22);
+      } else if (dragClientY > window.innerHeight - EDGE_SCROLL_ZONE) {
+        scrollDelta = Math.ceil((dragClientY - (window.innerHeight - EDGE_SCROLL_ZONE)) * 0.22);
+      }
+      if (scrollDelta !== 0) {
+        window.scrollBy(0, scrollDelta);
+        updateDragPoint();
+        solidsDirty = true;
+      }
+    }
+
+    if (solidsDirty) {
+      syncSolids();
+    }
 
     const rawDt = Math.min(Math.max(now - lastNow, 0), 50);
     lastNow = now;
@@ -740,20 +1162,26 @@ export function mountFooter(footer: HTMLElement): void {
   }
 
   function handleResize(): void {
-    const nextW = Math.max(280, arena.clientWidth);
-    const nextH = Math.max(260, arena.clientHeight);
-    if (nextW === arenaW && nextH === arenaH) return;
+    const m = measureDocBounds();
+    const widthChanged = Math.abs(m.width - docW) >= 2;
+    const heightChanged = Math.abs(m.height - docH) >= 2;
+    if (!widthChanged && !heightChanged) {
+      solidsDirty = true;
+      return;
+    }
 
     const prevScale = currentScale;
-    arenaW = nextW;
-    arenaH = nextH;
-    currentScale = computeScale(arenaW);
+    const prevDocH = docH;
+    docW = m.width;
+    docH = m.height;
+    currentScale = computeScale(docW);
     buildWalls();
+    syncSolids();
 
     if (Math.abs(currentScale - prevScale) > 0.03) {
       const saved = items.map((item) => ({
         x: item.body.position.x,
-        y: item.body.position.y,
+        y: item.body.position.y + (docH - prevDocH),
         angle: item.body.angle,
       }));
       createItems(reduced.matches);
@@ -766,44 +1194,70 @@ export function mountFooter(footer: HTMLElement): void {
         clampIfEscaped(it.body, true);
       });
     } else {
-      for (const item of items) clampIfEscaped(item.body, true);
+      for (const item of items) {
+        if (heightChanged && item.body.position.y > prevDocH - 220) {
+          Matter.Body.setPosition(item.body, {
+            x: item.body.position.x,
+            y: item.body.position.y + (docH - prevDocH),
+          });
+        }
+        clampIfEscaped(item.body, true);
+      }
     }
     renderItems();
+    if (!reduced.matches && anyShapeActiveOrNearViewport()) startLoop();
   }
 
-  buildWalls();
   createItems(true);
 
-  new ResizeObserver(handleResize).observe(arena);
+  window.addEventListener(
+    'scroll',
+    () => {
+      solidsDirty = true;
+      if (activeItem) updateDragPoint();
+      if (!reduced.matches && anyShapeActiveOrNearViewport()) startLoop();
+    },
+    { passive: true },
+  );
+
+  // Refresh dynamic colliders (active Project card, Skills tab height, etc.) after UI clicks/transitions
+  window.addEventListener('click', () => {
+    solidsDirty = true;
+    window.setTimeout(() => { solidsDirty = true; }, 420);
+  }, { passive: true });
+
+  new ResizeObserver(handleResize).observe(document.documentElement);
+  new ResizeObserver(() => {
+    solidsDirty = true;
+    handleResize();
+  }).observe(footer);
+
+  // Trigger playful initial drop the first time the visitor reaches the bottom footer
+  new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting && !hasDroppedOnce && !reduced.matches) {
+        hasDroppedOnce = true;
+        createItems(false);
+        startLoop();
+      } else if (entry.isIntersecting && !reduced.matches) {
+        startLoop();
+      }
+    },
+    { threshold: 0.01, rootMargin: '120px' },
+  ).observe(footer);
 
   reduced.addEventListener('change', () => {
     createItems(reduced.matches);
     if (reduced.matches) stopLoop();
-    else if (visible) startLoop();
+    else if (anyShapeActiveOrNearViewport()) startLoop();
   });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopLoop();
       clearDrag();
-    } else if (visible && !reduced.matches) {
+    } else if (!reduced.matches && anyShapeActiveOrNearViewport()) {
       startLoop();
     }
   });
-
-  new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) {
-        if (!hasDroppedOnce && !reduced.matches) {
-          hasDroppedOnce = true;
-          createItems(false);
-        }
-        if (!reduced.matches) startLoop();
-      } else if (!activeItem) {
-        stopLoop();
-      }
-    },
-    { threshold: 0.01, rootMargin: '80px' },
-  ).observe(footer);
 }
