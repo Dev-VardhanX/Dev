@@ -43,7 +43,10 @@
   overflow: visible;
   height: calc(30px + var(--peg, 17px) + var(--sheet-height, 160px) + 96px);
 }
-.achievements.rope-overlay { z-index: 18; }
+/* The movable trophy lives in the document-wide clay layer (15).
+   Raise only the clothesline above it, leaving the sky and title below. */
+.achievements.rope-overlay { z-index: auto; }
+.rope-overlay .achievements-viewport { z-index: 18; }
 .rope-overlay .rope-svg,
 .rope-overlay .paper-stage,
 .rope-overlay .achievements-track {
@@ -52,7 +55,7 @@
   top: 0;
   width: var(--rope-width);
 }
-.rope-overlay .rope-svg { height: 100%; overflow: hidden; z-index: 6; }
+.rope-overlay .rope-svg { height: 100%; overflow: hidden; }
 .rope-overlay .achievements-track { top: calc(30px + var(--peg)); }
 
 /* The empty space between clips must pass through to the SVG stroke. */

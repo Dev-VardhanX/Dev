@@ -64,7 +64,10 @@ function createPaperMaterial(texture: THREE.Texture): THREE.ShaderMaterial {
       void main() {
         vUv = uv;
         vNormal = normalize(normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        // Compress depth only after computing the surface normals. Each
+        // print gets its own depth range, including the curled corners.
+        vec3 paper = vec3(position.xy, position.z * .05);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(paper, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
@@ -388,7 +391,7 @@ export class PaperClothesline {
         const j = r * NX + c;
         const sx = b.anchorX + cos * x - sin * down;
         const sy = -b.anchorY - sin * x - cos * down;
-        pos.setXYZ(j, sx, sy, z + index * 1.6);
+        pos.setXYZ(j, sx, sy, z + index * 420);
         const height = Math.max(0, 5 + z);
         shadow.setXYZ(j, sx + 2 + height * .18, sy - 4 - height * .3, -140 + index * .5);
         lift.setX(j, height);

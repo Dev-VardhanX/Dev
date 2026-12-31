@@ -118,10 +118,26 @@ for (const width of [375, 1280]) {
       }
     });
     for (let step = 0; step < 720; step++) {
+      // Throw a toy at the exposed knot. The sheets can cushion a drop so
+      // the rope need not touch the ground on its own.
+      if (step === 600) {
+        const knot = rope.nodes[0];
+        Matter.Body.setPosition(balls[0], { x: knot.x, y: knot.y + 300 - radius - 14 });
+        Matter.Body.setVelocity(balls[0], { x: 0, y: 12 });
+      }
       line.beforeStep();
       Matter.Engine.update(engine, 1000 / 120);
       line.afterStep(width, height, engine.pairs.list, 1 / 120);
-      if (balls.some((b, i) => Math.abs(b.position.x - width * ts[i]) > 3)) moved = true;
+      for (const [i, a] of anchors.entries()) {
+        line.syncAnchor(a, i);
+        const n = rope.nodes[Math.round(ts[i] * (rope.nodeCount - 1))];
+        const radius = a.h / 2 + a.pegLength;
+        assert.equal(a.x, n.x);
+        assert.equal(a.y, n.y);
+        assert.ok(Math.abs(a.flex.body.position.x + radius * Math.sin(a.physicalAngle) - n.x) < .01);
+        assert.ok(Math.abs(a.flex.body.position.y - radius * Math.cos(a.physicalAngle) - n.y - 300) < .01);
+      }
+      if (step < 600 && balls.some((b, i) => Math.abs(b.position.x - width * ts[i]) > 3)) moved = true;
       for (const b of line.group.bodies) {
         for (const part of b.parts.length > 1 ? b.parts.slice(1) : b.parts) {
           assert.ok(part.vertices.every(v => v.y <= height + .01));

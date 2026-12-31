@@ -107,7 +107,7 @@ export class LooseLine {
     for (const [i, flex] of this.sheets.entries()) {
       const sheet = flex.body;
       // Restore the hanging angle about the clip, with drag on the free edge.
-      // The torque fades at rest so a sheet can lean against a toy.
+      // The torque weakens at rest so a sheet can lean against a toy.
       const moving = Math.min(1, sheet.speed / 5);
       const swing = Math.sin(sheet.angle) * (.001 + .005 * moving);
       Body.setAngularVelocity(sheet, sheet.angularVelocity * .93 - swing);
