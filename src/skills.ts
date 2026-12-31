@@ -1,16 +1,20 @@
 import './skills.css';
-import { sampleSkills } from './data/skills';
+import { skills } from './data/skills';
 import { mountSkillBoardDraw, type PencilDrawBridge } from './skillsBoardDraw';
 
 export function mountSkills(section: HTMLElement): PencilDrawBridge {
   const buttons = section.querySelectorAll<HTMLButtonElement>('[data-category]');
   const board = section.querySelector<HTMLElement>('.skill-board')!;
-  const list = section.querySelector('ul')!;
+  const list = board.querySelector<HTMLUListElement>('#skills-list')!;
+  const sample = board.querySelector<HTMLElement>('.sample-tape')!;
+  const releases = board.querySelector<HTMLElement>('.android-releases')!;
 
   function select(button: HTMLButtonElement) {
     const category = button.dataset.category!;
     buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-    const tiles = sampleSkills[category].map(([label, icon, color], index) => {
+    sample.hidden = category === 'android';
+    releases.hidden = category !== 'android';
+    const tiles = skills[category].map(([label, icon, color], index) => {
       const tile = document.createElement('li');
       tile.style.animationDelay = index * 35 + 'ms';
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
