@@ -171,6 +171,14 @@ html:has(.clay-arena .is-held) {
   --card-btn-shadow: #113c66;
 }
 
+.fan-card[data-palette='coral'] {
+  --card-surface: #ffd9ce;
+  --card-ink: #471c12;
+  --card-art-bg: linear-gradient(160deg, #fff1ec 0%, #ffcab8 100%);
+  --card-btn-bg: #d33f15;
+  --card-btn-shadow: #8c280b;
+}
+
 .fan-card-surface {
   position: relative;
   display: flex;
@@ -614,26 +622,32 @@ html:has(.clay-arena .is-held) {
   }
 }
 
-/* App screens on the featured card */
-.fan-card[data-id="value"].is-front { cursor: pointer; }
+/* App screens on featured cards */
+.fan-card[data-id="value"].is-front,
+.fan-card[data-id="picedit"].is-front { cursor: pointer; }
 .fan-card-head img { border-radius: 10px; }
 .fan-card-head img + h3 { margin-right: auto; }
 .fan-card-head img ~ .fan-card-badge { background: #e5fff0; color: #116447; font-size: 10px; }
+.fan-card-head img ~ .fan-card-badge[data-status="review"] { background: #fff3d6; color: #8c4b00; }
 .fan-card button.fan-btn { border: 0; cursor: pointer; }
-.fan-card[data-id="value"] .fan-phone-frame {
+.fan-card[data-id="value"] .fan-phone-frame,
+.fan-card[data-id="picedit"] .fan-phone-frame {
   position: absolute;
   aspect-ratio: 1080 / 2400;
   border: 2px solid #333640;
-  background: #000;
+  background: #0a0a0a;
   transform: none;
   z-index: 1;
 }
-.fan-card[data-id="value"] .fan-phone-frame img { object-fit: contain; }
-.fan-card[data-id="value"] .fan-phone-frame:nth-child(2) {
+.fan-card[data-id="value"] .fan-phone-frame img,
+.fan-card[data-id="picedit"] .fan-phone-frame img { object-fit: contain; }
+.fan-card[data-id="value"] .fan-phone-frame:nth-child(2),
+.fan-card[data-id="picedit"] .fan-phone-frame:nth-child(2) {
   transform: translate(-100%, 6%) rotate(-11deg) scale(.87);
   z-index: 0;
 }
-.fan-card[data-id="value"] .fan-phone-frame:nth-child(3) {
+.fan-card[data-id="value"] .fan-phone-frame:nth-child(3),
+.fan-card[data-id="picedit"] .fan-phone-frame:nth-child(3) {
   transform: translate(100%, 6%) rotate(11deg) scale(.87);
   z-index: 0;
 }
@@ -648,7 +662,7 @@ html:has(.project-detail[open]) { background: black; }
   --nav-height: 68px;
   margin: 0;
   padding: 0;
-  width: 100vw;
+  width: 100%;
   height: 100dvh;
   max-width: none;
   max-height: none;
@@ -681,7 +695,7 @@ html:has(.project-detail[open]) { background: black; }
   padding-inline: clamp(8px, 3vw, 64px);
   height: var(--nav-height);
 }
-.project-detail button {
+.detail-nav button {
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -690,7 +704,7 @@ html:has(.project-detail[open]) { background: black; }
   color: #ccc;
   cursor: pointer;
 }
-.project-detail button:hover { background: #222; color: white; }
+.detail-nav button:hover { background: #222; color: white; }
 .detail-body {
   display: grid;
   grid-template-columns: 45% 1fr;
@@ -724,7 +738,8 @@ html:has(.project-detail[open]) { background: black; }
   position: sticky;
   top: 0;
 }
-.value-device {
+.value-device,
+.picedit-device {
   position: relative;
   width: min(100%, 375px, (100dvh - 169px) * .45);
   aspect-ratio: 412/915;
@@ -733,6 +748,67 @@ html:has(.project-detail[open]) { background: black; }
   background: #000;
   box-shadow: 0 0 0 3px #222, 0 0 0 5px #666, 0 0 0 6px #171717;
   border-radius: 12% / 5.4%;
+}
+.project-detail[data-project="picedit"] {
+  --card-chip-bg: #1e1e1e;
+  --card-ink: #f2f2f2;
+  background:
+    radial-gradient(rgba(244, 95, 60, 0.14) 0%, transparent 48%) 88% 12% / 640px 640px no-repeat,
+    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    #0a0a0a;
+  color: #f2f2f2;
+}
+.project-detail[data-project="picedit"] .detail-body header h3 {
+  font-family: 'PicEditMochi', Roboto, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #f2f2f2;
+}
+.project-detail[data-project="picedit"] .detail-body header img {
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  margin-bottom: 14px;
+}
+.project-detail[data-project="picedit"] .detail-body small {
+  color: #ff9b82;
+  letter-spacing: 0.14em;
+}
+.project-detail[data-project="picedit"] .detail-body a {
+  background: #f45f3c;
+  color: #0a0a0a;
+  font-weight: 600;
+}
+.project-detail[data-project="picedit"] .detail-body a:hover {
+  background: #ff7a59;
+}
+.project-detail[data-project="picedit"] .detail-story h4 {
+  font-family: 'PicEditMochi', Roboto, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #f2f2f2;
+}
+.project-detail[data-project="picedit"] .detail-story .fan-card-tech li {
+  background: #1a1a1a;
+  border: 1px solid #2c2c30;
+  color: #f2f2f2;
+  box-shadow: none;
+}
+.project-detail[data-project="picedit"] .picedit-device {
+  background: #0a0a0a;
+  box-shadow: 0 0 0 3px #1e1e1e, 0 0 0 5px #3d3d42, 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+.picedit-shutter-flash {
+  position: absolute;
+  inset: 0;
+  border: 4px solid #f45f3c;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+}
+@media (max-width: 720px), (max-height: 480px) {
+  .picedit-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
+  .project-detail[data-project="picedit"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 .detail-body figcaption { margin-top: 19px; font-size: 13px; color: #aaa; text-align: center; }
 .detail-story h4 { font: 500 21px/1.25 Roboto, sans-serif; margin: 0 0 10px; }

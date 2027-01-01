@@ -1,9 +1,28 @@
 import '@fontsource/roboto/latin-400.css';
 import '@fontsource/roboto/latin-500.css';
 import { playValueSplash } from './valueSplash';
+import { playPicEditSplash } from './picedit/splash';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
+function shutterFrames(rect: DOMRect) {
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  const top = Math.max(0, rect.top);
+  const right = Math.max(0, vw - rect.right);
+  const bottom = Math.max(0, vh - rect.bottom);
+  const left = Math.max(0, rect.left);
+  return [
+    { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 28px)` },
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+  ];
+}
+
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
+  const isValue = project.id === 'value';
+  const isPicEdit = project.id === 'picedit';
+  const hasSplash = isValue || isPicEdit;
+  const deviceClass = isPicEdit ? 'picedit-device' : 'value-device';
+
   const dialog = document.createElement('dialog');
   dialog.className = 'project-detail';
   dialog.dataset.project = project.id;
@@ -18,11 +37,11 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
         <img alt="" width="56" height="56">
         <div><small></small><h3 id="detail-title"></h3></div>
         <p></p>
-        <a target="_blank" rel="noopener noreferrer">View on Google Play ↗</a>
+        <a target="_blank" rel="noopener noreferrer"></a>
       </header>
       <figure>
-        <div class="value-device"></div>
-        <figcaption>Try the app · Swipe to change modes</figcaption>
+        <div class="${deviceClass}"></div>
+        <figcaption></figcaption>
       </figure>
       <div class="detail-story"></div>
     </div>`;
@@ -30,7 +49,12 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.querySelector('small')!.textContent = details.role;
   dialog.querySelector('h3')!.textContent = project.name;
   dialog.querySelector('p')!.textContent = details.subtitle;
-  dialog.querySelector('a')!.href = details.store;
+  const storeLink = dialog.querySelector('a')!;
+  storeLink.href = details.store;
+  storeLink.textContent = details.storeLabel ?? 'View on Google Play ↗';
+  dialog.querySelector('figcaption')!.textContent =
+    details.caption ?? 'Try the app · Swipe to change modes';
+
   const story = dialog.querySelector('.detail-story')!;
   for (const section of details.sections) {
     const title = document.createElement('h4');
@@ -53,24 +77,29 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const back = dialog.querySelector<HTMLButtonElement>('.detail-close')!;
   const replay = dialog.querySelector<HTMLButtonElement>('.detail-replay')!;
-  const isValue = project.id === 'value';
-  replay.hidden = !isValue;
+  replay.hidden = !hasSplash;
   if (isValue) void document.fonts.load('500 22px Roboto', 'VALUE').catch(() => {});
+
   const origin = card.querySelector('.fan-card-head img') ?? card;
   const rect = origin.getBoundingClientRect();
   const center = (rect.x + rect.width / 2) + 'px ' + (rect.y + rect.height / 2) + 'px';
-  const mask = [
-    { clipPath: 'circle(0px at ' + center + ')' },
-    { clipPath: 'circle(150vmax at ' + center + ')' },
-  ];
+  const mask = isPicEdit
+    ? shutterFrames(card.getBoundingClientRect())
+    : [
+        { clipPath: 'circle(0px at ' + center + ')' },
+        { clipPath: 'circle(150vmax at ' + center + ')' },
+      ];
+
   const body = dialog.querySelector<HTMLElement>('.detail-body')!;
   let cancelSplash: (() => void) | undefined;
   let closing = false;
   function intro() {
     if (closing || !dialog.open) return;
+    cancelSplash?.();
     dialog.classList.add('launching');
     body.inert = true;
-    cancelSplash = playValueSplash(dialog, reduced, () => {
+    const play = isPicEdit ? playPicEditSplash : playValueSplash;
+    cancelSplash = play(dialog, reduced, () => {
       cancelSplash = undefined;
       dialog.classList.remove('launching');
       body.inert = false;
@@ -78,15 +107,38 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     });
   }
   replay.onclick = intro;
-  if (isValue) dialog.classList.add('launching');
+  if (hasSplash) dialog.classList.add('launching');
   document.body.append(dialog);
   dialog.showModal();
+
+  // Brief coral aperture rim flash on PicEdit shutter transition
+  if (isPicEdit && !reduced) {
+    const flash = document.createElement('div');
+    flash.className = 'picedit-shutter-flash';
+    dialog.append(flash);
+    const fa = flash.animate(
+      [{ opacity: 0.9 }, { opacity: 0 }],
+      { duration: 480, easing: 'ease-out' }
+    );
+    fa.onfinish = () => flash.remove();
+  }
+
   let dispose: (() => void) | undefined;
-  if (isValue) void import('./value/phone').then(({ mountPhone }) => {
-    if (dialog.open) dispose = mountPhone(dialog.querySelector<HTMLElement>('.value-device')!, reduced);
+  if (isValue) {
+    void import('./value/phone').then(({ mountPhone }) => {
+      if (dialog.open) dispose = mountPhone(dialog.querySelector<HTMLElement>('.value-device')!, reduced);
+    });
+  } else if (isPicEdit) {
+    void import('./picedit/phone').then(({ mountPicEditPhone }) => {
+      if (dialog.open) dispose = mountPicEditPhone(dialog.querySelector<HTMLElement>('.picedit-device')!);
+    });
+  }
+
+  const enter = dialog.animate(mask, {
+    duration: reduced ? 0 : isPicEdit ? 420 : 450,
+    easing: isPicEdit ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
   });
-  const enter = dialog.animate(mask, { duration: reduced ? 0 : 450, easing: 'cubic-bezier(.5,0,.25,1)' });
-  if (isValue) enter.onfinish = intro;
+  if (hasSplash) enter.onfinish = intro;
 
   function close() {
     if (closing) return;

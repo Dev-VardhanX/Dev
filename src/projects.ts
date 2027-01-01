@@ -125,7 +125,10 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
     head.prepend(icon);
     const status = document.createElement('span');
     status.className = 'fan-card-badge';
-    status.textContent = 'On Google Play';
+    status.textContent = project.details.status ?? 'On Google Play';
+    if (project.details.status && project.details.status.toLowerCase().includes('review')) {
+      status.dataset.status = 'review';
+    }
     head.append(status);
   }
 

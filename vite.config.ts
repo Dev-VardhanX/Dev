@@ -16,7 +16,7 @@ function attachApi(server: ViteDevServer | PreviewServer) {
 export default defineConfig({
   plugins: [{ name: 'portfolio-api', configureServer: attachApi, configurePreviewServer: attachApi }],
   server: {
-    watch: { ignored: ['**/.wall-data/**'] },
+    watch: { ignored: ['**/.wall-data/**', '**/scratch/**'] },
     host: true,
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.wall-data/**', '**/*.sqlite*'] },
     port: 5173,
