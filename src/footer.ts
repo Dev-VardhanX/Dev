@@ -1251,16 +1251,15 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
       el.className = `clay-shape ${config.href ? 'clay-link' : 'clay-toy'} clay-shape--${config.shape}${spec.polyBox ? ' clay-shape--poly' : ''}`;
       el.dataset.id = config.id;
       el.draggable = false;
-      el.setAttribute('aria-label', config.ariaLabel);
       if (el instanceof HTMLAnchorElement && config.href) {
+        el.setAttribute('aria-label', config.ariaLabel);
         el.href = config.href;
         if (config.external) {
           el.target = '_blank';
           el.rel = 'noopener noreferrer';
         }
       } else {
-        el.setAttribute('role', 'img');
-        el.title = config.ariaLabel;
+        el.setAttribute('aria-hidden', 'true');
       }
 
       el.innerHTML = spec.polyBox
@@ -1271,10 +1270,12 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
             ? rectSvg(SQUARE_SIZE, SQUARE_SIZE, SQUARE_CHAMFER, spec.fill, spec.stroke)
             : rectSvg(PILL_W, PILL_H, PILL_CHAMFER, spec.fill, spec.stroke);
 
-      const contentEl = document.createElement('span');
-      contentEl.className = 'clay-shape-content';
-      contentEl.innerHTML = `${ICONS[config.id]}<span>${config.label}</span>`;
-      el.append(contentEl);
+      const contentEl = config.href ? document.createElement('span') : null;
+      if (contentEl) {
+        contentEl.className = 'clay-shape-content';
+        contentEl.innerHTML = `${ICONS[config.id]}<span>${config.label}</span>`;
+        el.append(contentEl);
+      }
 
       const item: ShapeItem = {
         id: config.id,

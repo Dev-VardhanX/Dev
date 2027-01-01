@@ -42,6 +42,6 @@ export const FOOTER_LINKS: readonly FooterLinkConfig[] = [
     label: 'Resume',
     shape: 'pill',
     external: false,
-    ariaLabel: 'Resume (coming soon)',
+    ariaLabel: 'View resume',
   },
 ] as const;
