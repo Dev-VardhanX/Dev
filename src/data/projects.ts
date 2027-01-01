@@ -67,10 +67,6 @@ export const projects: ProjectRecord[] = [
           ],
         },
         {
-          title: 'My contribution',
-          body: 'I came up with the idea and designed how VALUE should look and feel. AI agents wrote the code under my direction. I tested the app and handled publishing it on Google Play.',
-        },
-        {
           title: 'My first Play Store rejection',
           body: 'I’d made the GitHub repository hosting my privacy policy private. The link I submitted with the app no longer worked, and Google Play rejected my first submission. I made the repository public again, resubmitted VALUE and got it published. That’s when I learned how much there is to shipping an app after the code is done.',
         },
@@ -117,8 +113,8 @@ export const projects: ProjectRecord[] = [
           ],
         },
         {
-          title: 'What I built',
-          body: 'I designed PicEdit and used AI coding agents to help implement it. I chose how each tool should work, tested it on real devices and shipped the updates.',
+          title: 'From testing to release',
+          body: 'Before shipping, I tested how PicEdit handled real photos, purchases and refunds on Android devices.',
           points: [
             { label: 'Privacy', text: 'The Android app doesn’t request internet access. Photo processing happens on the device.' },
             { label: 'Lossless cleanup', text: 'PicEdit removes EXIF and GPS data from JPEG, PNG and WebP files without re-encoding the image. It checks each output to make sure the data is gone.' },
@@ -141,7 +137,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'tilo',
     name: 'Tilo',
-    description: 'Mix 105 widgets with nine themes to design your home screen.',
+    description: 'Give all your widgets the same look with one tap.',
     tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Material 3', 'DataStore', 'WorkManager', 'ExifInterface', 'Google Play Billing', 'KSP'],
     alt: 'Tilo showing its Explore widget library, live Day Trip theme editor, and wallpapers',
     screenshot: '/projects/tilo/shot-explore.png',
@@ -149,7 +145,7 @@ export const projects: ProjectRecord[] = [
     isPhoneShot: true,
     details: {
       icon: '/projects/tilo/icon.svg',
-      subtitle: 'Widgets & Wallpapers · 105 Active Widgets, 9 Themes',
+      subtitle: '105 widgets, nine themes and 24 wallpapers for your Android home screen.',
       role: 'Solo personal project',
       status: 'Closed testing',
       store: '',
@@ -160,20 +156,20 @@ export const projects: ProjectRecord[] = [
       ],
       sections: [
         {
-          title: 'One layout, many looks',
-          body: 'I separated widget layouts from their colors and textures. Pick a clock or a planner and try a new theme without rebuilding your home screen.',
+          title: 'It started with a timer',
+          body: 'I was thinking about adding a home screen widget to VALUE, my timer app. Then I thought, why stop at a timer? I could build a separate app with a whole collection of widgets that look good together. That’s how Tilo started.',
         },
         {
-          title: 'Try it',
-          body: 'Set up a live clock, start a Pomodoro timer or save a favorite wallpaper. The preview includes 32 widgets and 12 wallpapers.',
+          title: 'One theme for the whole set',
+          body: 'I designed Tilo so you can pick the widgets you actually use and make them match in one go. Pick a theme under “Apply look to all.” Your clock, planner and timer keep their layouts while their colors and textures change together.',
         },
         {
           title: 'Behind the build',
-          body: 'I draw widgets on Android Canvas and store their configuration in Room. A custom backup flow handles the fact that Android assigns new widget IDs after a restore.',
+          body: 'Tilo draws each widget with Android Canvas and saves its settings in Room. When Android gives a restored widget a new ID, Tilo matches it back to its saved settings.',
         },
         {
           title: 'In this preview',
-          body: 'Launcher pinning, system data, billing and backups are simulated. The Android library includes 105 active widgets and 24 wallpapers.',
+          body: 'Try a live clock, start a Pomodoro timer or browse 32 widgets and 12 wallpapers. Adding widgets to the home screen, system data, purchases and backups are simulated here.',
         },
       ],
     },
