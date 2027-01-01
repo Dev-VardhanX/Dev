@@ -4,6 +4,7 @@ import { playValueSplash } from './valueSplash';
 import { playPicEditSplash } from './picedit/splash';
 import { playTiloIntro } from './tilo/intro';
 import { playLiltNibSplash } from './liltnib/splash';
+import { playSnapShopSplash } from './snapshop/splash';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
 function shutterFrames(rect: DOMRect) {
@@ -26,13 +27,38 @@ function tileRevealFrames() {
   ];
 }
 
+function squircleRevealFrames(rect: DOMRect) {
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  const size = Math.max(rect.width, rect.height, 44);
+  const cx = rect.x + rect.width / 2;
+  const cy = rect.y + rect.height / 2;
+  const top = Math.max(0, cy - size / 2);
+  const right = Math.max(0, vw - (cx + size / 2));
+  const bottom = Math.max(0, vh - (cy + size / 2));
+  const left = Math.max(0, cx - size / 2);
+  return [
+    { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 28%)`, opacity: 0.85 },
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+  ];
+}
+
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
   const isValue = project.id === 'value';
   const isPicEdit = project.id === 'picedit';
   const isTilo = project.id === 'tilo';
   const isLilt = project.id === 'liltnib';
-  const hasSplash = isValue || isPicEdit || isTilo || isLilt;
-  const deviceClass = isPicEdit ? 'picedit-device' : isTilo ? 'tilo-device' : isLilt ? 'liltnib-device' : 'value-device';
+  const isSnap = project.id === 'snapshop';
+  const hasSplash = isValue || isPicEdit || isTilo || isLilt || isSnap;
+  const deviceClass = isPicEdit
+    ? 'picedit-device'
+    : isTilo
+      ? 'tilo-device'
+      : isLilt
+        ? 'liltnib-device'
+        : isSnap
+          ? 'snapshop-device'
+          : 'value-device';
 
   const dialog = document.createElement('dialog');
   dialog.className = 'project-detail';
@@ -50,7 +76,11 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
         <p></p>
         ${
           details.store
-            ? '<a target="_blank" rel="noopener noreferrer"></a>'
+            ? `<div class="detail-links"><a target="_blank" rel="noopener noreferrer"></a>${
+                details.secondaryStore
+                  ? '<a class="detail-secondary-link" target="_blank" rel="noopener noreferrer"></a>'
+                  : ''
+              }</div>`
             : `<span class="detail-status-pill">${details.status ?? 'Closed testing'}</span>`
         }
       </header>
@@ -68,6 +98,19 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   if (storeLink && details.store) {
     storeLink.href = details.store;
     storeLink.textContent = details.storeLabel ?? 'View on Google Play ↗';
+  }
+  const secondaryLink = dialog.querySelector('header a.detail-secondary-link') as HTMLAnchorElement | null;
+  if (secondaryLink && details.secondaryStore) {
+    secondaryLink.href = details.secondaryStore.url;
+    secondaryLink.textContent = details.secondaryStore.label;
+  }
+  if (isSnap && details.status) {
+    const header = dialog.querySelector('header')!;
+    const p = header.querySelector('p')!;
+    const pill = document.createElement('span');
+    pill.className = 'detail-status-pill';
+    pill.textContent = `${details.status} · Not on Google Play`;
+    header.insertBefore(pill, p);
   }
   dialog.querySelector('figcaption')!.textContent =
     details.caption ?? 'Try the app · Swipe to change modes';
@@ -109,10 +152,12 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
             { clipPath: 'ellipse(0% 0% at ' + center + ')' },
             { clipPath: 'ellipse(140% 130% at ' + center + ')' },
           ]
-        : [
-            { clipPath: 'circle(0px at ' + center + ')' },
-            { clipPath: 'circle(150vmax at ' + center + ')' },
-          ];
+        : isSnap
+          ? squircleRevealFrames(rect)
+          : [
+              { clipPath: 'circle(0px at ' + center + ')' },
+              { clipPath: 'circle(150vmax at ' + center + ')' },
+            ];
 
   const body = dialog.querySelector<HTMLElement>('.detail-body')!;
   let cancelSplash: (() => void) | undefined;
@@ -122,7 +167,15 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     cancelSplash?.();
     dialog.classList.add('launching');
     body.inert = true;
-    const play = isPicEdit ? playPicEditSplash : isTilo ? playTiloIntro : isLilt ? playLiltNibSplash : playValueSplash;
+    const play = isPicEdit
+      ? playPicEditSplash
+      : isTilo
+        ? playTiloIntro
+        : isLilt
+          ? playLiltNibSplash
+          : isSnap
+            ? playSnapShopSplash
+            : playValueSplash;
     cancelSplash = play(dialog, reduced, () => {
       cancelSplash = undefined;
       dialog.classList.remove('launching');
@@ -147,6 +200,22 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     fa.onfinish = () => flash.remove();
   }
 
+  // Brief indigo/mint corner-bracket flash on SnapShop viewfinder transition
+  if (isSnap && !reduced) {
+    const flash = document.createElement('div');
+    flash.className = 'snapshop-scanner-flash';
+    dialog.append(flash);
+    const fa = flash.animate(
+      [
+        { opacity: 0, transform: 'scale(0.86)' },
+        { opacity: 0.95, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(1.04)' },
+      ],
+      { duration: 540, easing: 'cubic-bezier(.22,1,.36,1)' }
+    );
+    fa.onfinish = () => flash.remove();
+  }
+
   let dispose: (() => void) | undefined;
   if (isValue) {
     void import('./value/phone').then(({ mountPhone }) => {
@@ -164,11 +233,15 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     void import('./liltnib/phone').then(({ mountLiltNibPhone }) => {
       if (dialog.open) dispose = mountLiltNibPhone(dialog.querySelector<HTMLElement>('.liltnib-device')!);
     });
+  } else if (isSnap) {
+    void import('./snapshop/phone').then(({ mountSnapShopPhone }) => {
+      if (dialog.open) dispose = mountSnapShopPhone(dialog.querySelector<HTMLElement>('.snapshop-device')!);
+    });
   }
 
   const enter = dialog.animate(mask, {
-    duration: reduced ? 0 : isPicEdit ? 420 : isTilo ? 380 : 450,
-    easing: isPicEdit || isTilo ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
+    duration: reduced ? 0 : isPicEdit ? 420 : isTilo ? 380 : isSnap ? 440 : 450,
+    easing: isPicEdit || isTilo || isSnap ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
   });
   if (hasSplash) enter.onfinish = intro;
 

@@ -5,6 +5,7 @@ export interface ProjectDetails {
   store: string;
   status?: string;
   storeLabel?: string;
+  secondaryStore?: { url: string; label: string };
   caption?: string;
   sideShots: string[];
   sections: { title: string; body: string }[];
@@ -18,7 +19,7 @@ export interface ProjectRecord {
   alt: string;
   demo?: string;
   screenshot: string;
-  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny';
+  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny' | 'indigo';
   isPhoneShot?: boolean;
   isSample?: boolean;
   details?: ProjectDetails;
@@ -219,13 +220,60 @@ export const projects: ProjectRecord[] = [
     },
   },
   {
-    id: 'sample-04',
-    name: 'Sample Project 04',
-    description: 'Placeholder slot for another featured project with screenshot and links.',
-    tech: ['Sample', 'Coming soon'],
-    alt: 'Soft sunny gold placeholder preview frame for a future project',
-    screenshot: '/projects/sample-04.svg',
-    palette: 'gold',
-    isSample: true,
+    id: 'snapshop',
+    name: 'SnapShop',
+    description: 'Snap any item or search by text to compare prices across Indian stores in a tactile claymorphic Android app.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Gemini 1.5 Flash', 'SerpApi', 'CameraX', 'ML Kit Image Labeling', 'Retrofit', 'OkHttp', 'Coil', 'Navigation Compose', 'Material 3'],
+    alt: 'SnapShop showing its claymorphic home screen, product search grid, and product details',
+    screenshot: '/projects/snapshop/shot-home.webp',
+    palette: 'indigo',
+    isPhoneShot: true,
+    details: {
+      icon: '/projects/snapshop/icon.webp',
+      subtitle: 'Visual Shopping & Smart Price Comparison',
+      role: 'Solo personal project',
+      status: 'GitHub APK',
+      store: 'https://github.com/Dev-VardhanX/SnapShop/releases/download/v1.0.0/SnapShop.apk',
+      storeLabel: 'Download APK (v1.0.0) ↗',
+      secondaryStore: {
+        url: 'https://github.com/Dev-VardhanX/SnapShop',
+        label: 'View on GitHub ↗',
+      },
+      caption: 'Try the app · Search products, filter deals, scan a sample photo, or save to wishlist',
+      sideShots: [
+        '/projects/snapshop/shot-results.webp',
+        '/projects/snapshop/shot-details.webp',
+      ],
+      sections: [
+        {
+          title: 'Overview',
+          body: 'SnapShop is a native Android shopping and price-comparison app built around visual search. Not published on Google Play—it ships directly as an APK from GitHub Releases. Point your camera at a product, pick a photo from your gallery, or type a query to compare listings, ratings, and direct merchant links across Indian retailers.',
+        },
+        {
+          title: 'The idea',
+          body: 'Finding the exact listing and best store price for something you see in person usually takes bouncing between shopping apps and typing vague guesses. SnapShop pairs multimodal product recognition with Google Shopping aggregation so one photo or query resolves straight to clean store links.',
+        },
+        {
+          title: 'Key features',
+          body: 'Home includes a clay-inset search bar, quick Photo and Gallery visual search actions, Recent Searches chips, a Recently Viewed horizontal carousel, and seven shopping categories. Visual Search runs CameraX capture with Gemini 1.5 Flash recognition, multi-tier query expansion, and an on-device ML Kit Image Labeling fallback. Search Results renders a two-column clay grid with skeleton loading, Sort & Filter bottom sheet (price range, minimum rating, store filter, sort order), Wishlist persistence, Search History with relative timestamps, Product Details with similar-offer comparison, and a direct merchant URL resolver.',
+        },
+        {
+          title: 'Design',
+          body: 'Every surface uses a custom 4-layer claymorphism engine in ClaymorphicSystem.kt—combining a tinted outer drop shadow (#7B83C4 at 25%), soft white top-left highlight, diagonal body gradient, and inner bevel shading drawn with drawWithCache and even-odd shadow rings. Search inputs, active filter chips, and the selected bottom-nav pill invert the lighting (`inset = true`) to feel physically pressed into the #ECEEF9 canvas.',
+        },
+        {
+          title: 'Behind the build',
+          body: 'Structured around MVVM and Clean Architecture with Room (Wishlist, Search History, Recently Viewed), Retrofit/OkHttp, Coil, CameraX, and Jetpack Compose Navigation. MerchantUrlResolver unwraps single- and double-encoded Google redirect links, strips tracking parameters, and builds direct search deep-links for Flipkart, Amazon.in, Myntra, Croma, Reliance Digital, Tata CLiQ, Meesho, Nykaa, AJIO, and JioMart. RecognizedProductInfo deduplicates words and avoids repeating brand names in algorithmic fallback queries.',
+        },
+        {
+          title: 'My contribution',
+          body: 'Solo developer—I designed the 4-layer clay UI system and brand logo integration, built all nine Compose screens and ViewModels, implemented the Gemini Vision + ML Kit fallback pipeline, Room persistence, SerpApi shopping repository, and MerchantUrlResolver with unit tests.',
+        },
+        {
+          title: 'Notes on this web preview',
+          body: 'All nine screens, navigation, local persistence (wishlist, recently viewed, search history), Sort & Filter math, numeric price parsing, query generation, and MerchantUrlResolver run directly in the browser using TypeScript ports of the Kotlin classes. Because Gemini, SerpApi, and live keys stay out of this public portfolio, live network calls and CameraX/ML Kit inference are simulated with a curated local Indian e-commerce catalog, studio vector product art, and instant sample photo scanning (plus local image upload preview). Tapping View Deal displays the resolved direct merchant URL safely instead of placing orders.',
+        },
+      ],
+    },
   },
 ];

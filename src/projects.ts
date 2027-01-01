@@ -130,6 +130,7 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
       const low = project.details.status.toLowerCase();
       if (low.includes('review')) status.dataset.status = 'review';
       else if (low.includes('testing')) status.dataset.status = 'testing';
+      else if (low.includes('github') || low.includes('apk')) status.dataset.status = 'github';
     }
     head.append(status);
   }

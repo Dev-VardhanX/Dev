@@ -195,6 +195,14 @@ html:has(.clay-arena .is-held) {
   --card-btn-shadow: #b83c30;
 }
 
+.fan-card[data-palette='indigo'] {
+  --card-surface: #dfe3ff;
+  --card-ink: #1e1b4b;
+  --card-art-bg: linear-gradient(160deg, #f4f5ff 0%, #d4d9ff 100%);
+  --card-btn-bg: #4f46e5;
+  --card-btn-shadow: #312e81;
+}
+
 .fan-card-surface {
   position: relative;
   display: flex;
@@ -642,19 +650,23 @@ html:has(.clay-arena .is-held) {
 .fan-card[data-id="value"].is-front,
 .fan-card[data-id="picedit"].is-front,
 .fan-card[data-id="tilo"].is-front,
-.fan-card[data-id="liltnib"].is-front { cursor: pointer; }
+.fan-card[data-id="liltnib"].is-front,
+.fan-card[data-id="snapshop"].is-front { cursor: pointer; }
 .fan-card-head img { border-radius: 10px; }
 .fan-card-head img + h3 { margin-right: auto; }
 .fan-card-head img ~ .fan-card-badge { background: #e5fff0; color: #116447; font-size: 10px; }
 .fan-card-head img ~ .fan-card-badge[data-status="review"] { background: #fff3d6; color: #8c4b00; }
 .fan-card-head img ~ .fan-card-badge[data-status="testing"] { background: #1c1c1a; color: #e0fa63; }
+.fan-card-head img ~ .fan-card-badge[data-status="github"] { background: #eef0ff; color: #4338ca; box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.22); }
 .fan-card[data-id="liltnib"] .fan-card-head img ~ .fan-card-badge[data-status="testing"] { background: #171b43; color: #ffdb48; }
 .fan-card[data-id="liltnib"] .fan-card-head img { background: #ffe45c; }
+.fan-card[data-id="snapshop"] .fan-card-head img { background: #ffffff; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.16); }
 .fan-card button.fan-btn { border: 0; cursor: pointer; }
 .fan-card[data-id="value"] .fan-phone-frame,
 .fan-card[data-id="picedit"] .fan-phone-frame,
 .fan-card[data-id="tilo"] .fan-phone-frame,
-.fan-card[data-id="liltnib"] .fan-phone-frame {
+.fan-card[data-id="liltnib"] .fan-phone-frame,
+.fan-card[data-id="snapshop"] .fan-phone-frame {
   position: absolute;
   aspect-ratio: 1080 / 2400;
   border: 2px solid #333640;
@@ -670,21 +682,28 @@ html:has(.clay-arena .is-held) {
   background: #a8deff;
   border-color: #171b43;
 }
+.fan-card[data-id="snapshop"] .fan-phone-frame {
+  background: #eceef9;
+  border-color: #3730a3;
+}
 .fan-card[data-id="value"] .fan-phone-frame img,
 .fan-card[data-id="picedit"] .fan-phone-frame img,
 .fan-card[data-id="tilo"] .fan-phone-frame img,
-.fan-card[data-id="liltnib"] .fan-phone-frame img { object-fit: contain; }
+.fan-card[data-id="liltnib"] .fan-phone-frame img,
+.fan-card[data-id="snapshop"] .fan-phone-frame img { object-fit: contain; }
 .fan-card[data-id="value"] .fan-phone-frame:nth-child(2),
 .fan-card[data-id="picedit"] .fan-phone-frame:nth-child(2),
 .fan-card[data-id="tilo"] .fan-phone-frame:nth-child(2),
-.fan-card[data-id="liltnib"] .fan-phone-frame:nth-child(2) {
+.fan-card[data-id="liltnib"] .fan-phone-frame:nth-child(2),
+.fan-card[data-id="snapshop"] .fan-phone-frame:nth-child(2) {
   transform: translate(-100%, 6%) rotate(-11deg) scale(.87);
   z-index: 0;
 }
 .fan-card[data-id="value"] .fan-phone-frame:nth-child(3),
 .fan-card[data-id="picedit"] .fan-phone-frame:nth-child(3),
 .fan-card[data-id="tilo"] .fan-phone-frame:nth-child(3),
-.fan-card[data-id="liltnib"] .fan-phone-frame:nth-child(3) {
+.fan-card[data-id="liltnib"] .fan-phone-frame:nth-child(3),
+.fan-card[data-id="snapshop"] .fan-phone-frame:nth-child(3) {
   transform: translate(100%, 6%) rotate(11deg) scale(.87);
   z-index: 0;
 }
@@ -778,7 +797,8 @@ html:has(.project-detail[open]) { background: black; overflow: hidden; }
 .value-device,
 .picedit-device,
 .tilo-device,
-.liltnib-device {
+.liltnib-device,
+.snapshop-device {
   position: relative;
   width: min(100%, 375px, (100dvh - 169px) * .45);
   aspect-ratio: 412/915;
@@ -787,6 +807,220 @@ html:has(.project-detail[open]) { background: black; overflow: hidden; }
   background: #000;
   box-shadow: 0 0 0 3px #222, 0 0 0 5px #666, 0 0 0 6px #171717;
   border-radius: 12% / 5.4%;
+}
+html:has(.project-detail[data-project="snapshop"][open]) { background: #eceef9; }
+.project-detail[data-project="snapshop"] {
+  --card-chip-bg: #ffffff;
+  --card-ink: #1e1b4b;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(129, 140, 248, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 86% 78%, rgba(16, 185, 129, 0.14) 0%, transparent 40%),
+    linear-gradient(160deg, #f3f4fc 0%, #eceef9 55%, #e5e8f8 100%);
+  color: #1e1b4b;
+  color-scheme: light;
+}
+.project-detail[data-project="snapshop"] .detail-nav button {
+  color: #312e81;
+  font-weight: 600;
+}
+.project-detail[data-project="snapshop"] .detail-nav button:hover {
+  background: #ffffff;
+  color: #4f46e5;
+  box-shadow: 4px 5px 12px rgba(123, 131, 196, 0.28), -3px -3px 8px rgba(255, 255, 255, 0.85);
+}
+.project-detail[data-project="snapshop"] .detail-body header img {
+  display: block;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 4px;
+  margin-bottom: 14px;
+  box-shadow:
+    6px 8px 16px rgba(123, 131, 196, 0.3),
+    -4px -4px 12px rgba(255, 255, 255, 0.9),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.95);
+}
+.project-detail[data-project="snapshop"] .detail-body small {
+  color: #4f46e5;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.project-detail[data-project="snapshop"] .detail-body header h3 {
+  font-family: Roboto, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #1e1b4b;
+}
+.project-detail[data-project="snapshop"] .detail-body header p {
+  color: #475569;
+}
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.project-detail[data-project="snapshop"] .detail-body a {
+  padding: 13px 22px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #6366f1, #4f46e5);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow:
+    6px 10px 20px rgba(79, 70, 229, 0.35),
+    -3px -3px 10px rgba(255, 255, 255, 0.7),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.38),
+    inset -2px -2px 4px rgba(49, 46, 129, 0.25);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.project-detail[data-project="snapshop"] .detail-body a:hover {
+  background: linear-gradient(145deg, #5b5ef0, #4338ca);
+  transform: translateY(-1px);
+}
+.project-detail[data-project="snapshop"] .detail-body a.detail-secondary-link {
+  background: linear-gradient(145deg, #ffffff, #f2f3fc);
+  color: #312e81;
+  box-shadow:
+    6px 8px 16px rgba(123, 131, 196, 0.28),
+    -4px -4px 10px rgba(255, 255, 255, 0.9),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.95),
+    inset -2px -2px 4px rgba(59, 63, 128, 0.1);
+}
+.project-detail[data-project="snapshop"] .detail-body a.detail-secondary-link:hover {
+  background: #ffffff;
+  color: #4f46e5;
+}
+.project-detail[data-project="snapshop"] .detail-status-pill {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #eef0ff;
+  color: #4f46e5;
+  font: 700 11px/1 Roboto, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  box-shadow: 2px 3px 6px rgba(123, 131, 196, 0.2), -2px -2px 5px rgba(255, 255, 255, 0.9);
+}
+.project-detail[data-project="snapshop"] .detail-body figcaption {
+  color: #64748b;
+  font-weight: 500;
+}
+.project-detail[data-project="snapshop"] .detail-story h4 {
+  font-family: Roboto, sans-serif;
+  font-weight: 700;
+  color: #1e1b4b;
+}
+.project-detail[data-project="snapshop"] .detail-story p {
+  color: #475569;
+}
+.project-detail[data-project="snapshop"] .detail-story .fan-card-tech li {
+  background: linear-gradient(145deg, #ffffff, #f2f3fc);
+  color: #312e81;
+  font-weight: 600;
+  box-shadow:
+    4px 5px 10px rgba(123, 131, 196, 0.22),
+    -3px -3px 8px rgba(255, 255, 255, 0.9),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+}
+.project-detail[data-project="snapshop"] .snapshop-device {
+  background: #eceef9;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 0 0 6px #d6daf0,
+    18px 26px 52px rgba(59, 63, 128, 0.26),
+    -10px -10px 28px rgba(255, 255, 255, 0.88);
+}
+.snapshop-splash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #eceef9;
+  user-select: none;
+  z-index: 30;
+}
+.snapshop-splash-card {
+  width: 130px;
+  height: 130px;
+  border-radius: 36px;
+  background: linear-gradient(145deg, #ffffff, #f2f4fc);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    12px 18px 28px rgba(123, 131, 196, 0.30),
+    -9px -9px 20px rgba(255, 255, 255, 0.90),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.95),
+    inset -4px -4px 8px rgba(59, 63, 128, 0.10);
+}
+.snapshop-splash-card img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  display: block;
+}
+.snapshop-splash-title {
+  margin: 28px 0 0;
+  font: 900 32px/1.15 Roboto, sans-serif;
+  letter-spacing: -0.5px;
+  color: #1e1b4b;
+  text-align: center;
+}
+.snapshop-splash-tagline {
+  margin: 8px 0 0;
+  font: 500 15px/1.3 Roboto, sans-serif;
+  color: #64748b;
+  text-align: center;
+}
+.snapshop-splash-badge {
+  margin: 20px 0 0;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #f6f7ff, #e7e9ff);
+  color: #4f46e5;
+  font: 700 11px/1.2 Roboto, sans-serif;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  box-shadow:
+    3px 4px 8px rgba(123, 131, 196, 0.22),
+    -2px -2px 6px rgba(255, 255, 255, 0.9),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+}
+.snapshop-scanner-flash {
+  position: absolute;
+  inset: 18px;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+}
+.snapshop-scanner-flash::before,
+.snapshop-scanner-flash::after {
+  content: '';
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-color: #4f46e5;
+  border-style: solid;
+}
+.snapshop-scanner-flash::before {
+  top: 0;
+  left: 0;
+  border-width: 5px 0 0 5px;
+  border-top-left-radius: 24px;
+}
+.snapshop-scanner-flash::after {
+  bottom: 0;
+  right: 0;
+  border-width: 0 5px 5px 0;
+  border-bottom-right-radius: 24px;
+  border-color: #10b981;
+}
+@media (max-width: 720px), (max-height: 480px) {
+  .snapshop-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
+  .project-detail[data-project="snapshop"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 html:has(.project-detail[data-project="liltnib"][open]) { background: #bfe6ff; }
 .project-detail[data-project="liltnib"] {
