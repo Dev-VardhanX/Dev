@@ -2,7 +2,7 @@
 .clay-footer {
   position: relative;
   min-height: clamp(440px, 57svh, 570px);
-  padding: clamp(36px, 5vw, 64px) 0 env(safe-area-inset-bottom);
+  padding: clamp(12px, 1.5vw, 22px) 0 env(safe-area-inset-bottom);
   background:
     url('./cloud-bank.svg') bottom center / max(680px, 65%) auto repeat-x,
     url('/twinkles.svg') center / min(100%, 1540px) auto no-repeat,
@@ -23,7 +23,7 @@
 
 
 .clay-footer-hint {
-  margin: 20px auto 0;
+  margin: clamp(26px, 2.8vw, 40px) auto 0;
   font: 500 clamp(14px, 1.4vw, 17px)/1.35 var(--font-ui);
   color: rgba(24, 60, 99, 0.86);
 }
