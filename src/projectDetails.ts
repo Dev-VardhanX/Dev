@@ -3,6 +3,7 @@ import '@fontsource/roboto/latin-500.css';
 import { playValueSplash } from './valueSplash';
 import { playPicEditSplash } from './picedit/splash';
 import { playTiloIntro } from './tilo/intro';
+import { playLiltNibSplash } from './liltnib/splash';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
 function shutterFrames(rect: DOMRect) {
@@ -29,8 +30,9 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   const isValue = project.id === 'value';
   const isPicEdit = project.id === 'picedit';
   const isTilo = project.id === 'tilo';
-  const hasSplash = isValue || isPicEdit || isTilo;
-  const deviceClass = isPicEdit ? 'picedit-device' : isTilo ? 'tilo-device' : 'value-device';
+  const isLilt = project.id === 'liltnib';
+  const hasSplash = isValue || isPicEdit || isTilo || isLilt;
+  const deviceClass = isPicEdit ? 'picedit-device' : isTilo ? 'tilo-device' : isLilt ? 'liltnib-device' : 'value-device';
 
   const dialog = document.createElement('dialog');
   dialog.className = 'project-detail';
@@ -39,7 +41,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.innerHTML = `
     <div class="detail-nav">
       <button class="detail-close" autofocus>← Back to portfolio</button>
-      <button class="detail-replay">${isTilo ? 'Replay intro ↻' : 'Replay splash ↻'}</button>
+      <button class="detail-replay">${isTilo || isLilt ? 'Replay intro ↻' : 'Replay splash ↻'}</button>
     </div>
     <div class="detail-body">
       <header>
@@ -102,10 +104,15 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     ? shutterFrames(card.getBoundingClientRect())
     : isTilo
       ? tileRevealFrames()
-      : [
-          { clipPath: 'circle(0px at ' + center + ')' },
-          { clipPath: 'circle(150vmax at ' + center + ')' },
-        ];
+      : isLilt
+        ? [
+            { clipPath: 'ellipse(0% 0% at ' + center + ')' },
+            { clipPath: 'ellipse(140% 130% at ' + center + ')' },
+          ]
+        : [
+            { clipPath: 'circle(0px at ' + center + ')' },
+            { clipPath: 'circle(150vmax at ' + center + ')' },
+          ];
 
   const body = dialog.querySelector<HTMLElement>('.detail-body')!;
   let cancelSplash: (() => void) | undefined;
@@ -115,7 +122,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     cancelSplash?.();
     dialog.classList.add('launching');
     body.inert = true;
-    const play = isPicEdit ? playPicEditSplash : isTilo ? playTiloIntro : playValueSplash;
+    const play = isPicEdit ? playPicEditSplash : isTilo ? playTiloIntro : isLilt ? playLiltNibSplash : playValueSplash;
     cancelSplash = play(dialog, reduced, () => {
       cancelSplash = undefined;
       dialog.classList.remove('launching');
@@ -152,6 +159,10 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   } else if (isTilo) {
     void import('./tilo/phone').then(({ mountTiloPhone }) => {
       if (dialog.open) dispose = mountTiloPhone(dialog.querySelector<HTMLElement>('.tilo-device')!);
+    });
+  } else if (isLilt) {
+    void import('./liltnib/phone').then(({ mountLiltNibPhone }) => {
+      if (dialog.open) dispose = mountLiltNibPhone(dialog.querySelector<HTMLElement>('.liltnib-device')!);
     });
   }
 

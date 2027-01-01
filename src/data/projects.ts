@@ -18,7 +18,7 @@ export interface ProjectRecord {
   alt: string;
   demo?: string;
   screenshot: string;
-  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime';
+  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny';
   isPhoneShot?: boolean;
   isSample?: boolean;
   details?: ProjectDetails;
@@ -167,14 +167,56 @@ export const projects: ProjectRecord[] = [
     },
   },
   {
-    id: 'sample-03',
-    name: 'Sample Project 03',
-    description: 'Placeholder slot for an upcoming Android or creative app showcase card.',
-    tech: ['Sample', 'Coming soon'],
-    alt: 'Soft pink placeholder preview frame for a future project',
-    screenshot: '/projects/sample-03.svg',
-    palette: 'pink',
-    isSample: true,
+    id: 'liltnib',
+    name: 'LiltNib',
+    description: 'Draw lines, shapes, and mandalas on a 32×20 musical canvas and hear them loop across synthesized instruments.',
+    tech: ['Kotlin', 'Jetpack Compose', 'AudioTrack Synth', 'Material 3', 'ExifInterface', 'Play Billing', 'WAV/MIDI/MP4 Export'],
+    alt: 'LiltNib showing the frog mascot home screen, musical drawing canvas, and song library',
+    screenshot: '/projects/liltnib/shot-home.png',
+    palette: 'sunny',
+    isPhoneShot: true,
+    details: {
+      icon: '/projects/liltnib/icon-fg.png',
+      subtitle: 'Musical Drawing Studio · Draw Your Sound',
+      role: 'Solo personal project',
+      status: 'Closed testing',
+      store: '',
+      caption: 'Try the app · Turn on sound, draw on the paper, or tap Ode to Joy',
+      sideShots: [
+        '/projects/liltnib/shot-mandala.png',
+        '/projects/liltnib/shot-song.png',
+      ],
+      sections: [
+        {
+          title: 'Overview',
+          body: 'LiltNib turns a 32×20 drawing canvas into a looping musical instrument. Every stroke maps to pitch and time—draw left to right for melody, paint vertically for chords, or switch into Mandala radial symmetry mode to turn geometric art into looping polyrhythms.',
+        },
+        {
+          title: 'The idea',
+          body: 'Music sequencers usually look like spreadsheets. I wanted a tactile toybox where drawing feels playful and immediate—sketches play back notes right under your finger, built-in songs let you hear how melodies look on the grid, and every voice shares one deterministic sample engine for live playback and export.',
+        },
+        {
+          title: 'Key features',
+          body: 'Android includes 24 synthesized and recorded voices across nine families (Piano, Guitar, Organ, Drums, Mallets, Synth, Winds, Brass, Strings), 3–16-fold Mandala symmetry with mirroring, nine color palettes, multi-frame sequence mode, built-in songs (Ode to Joy, Jingle Bells, Lantern Trail, Kite Race, Violet Hour), step-by-step tracing templates, and WAV, MIDI, PNG, and MP4 export.',
+        },
+        {
+          title: 'Design',
+          body: 'Bright sky-blue backdrops (#A8DEFF), warm cream beveled toy keys (#FFF3DE), sunny yellow (#FFDB48), cherry accents (#FF6859), a rainbow Fredoka wordmark, and a custom frog mascot keep the studio inviting without heavy chrome.',
+        },
+        {
+          title: 'Behind the build',
+          body: 'Core music logic sits in pure Kotlin: `Grid.kt` ray-marches every pointer segment across grid cell boundaries so fast swipes never skip columns, `Creative.kt` maps Cartesian points to polar coordinates before symmetry transforms, and `Synth.kt` builds reusable voice waveforms with soft peak limiting.',
+        },
+        {
+          title: 'My contribution',
+          body: 'Solo developer—I designed the toy-key UI and vector artwork, built the Compose drawing studio and onboarding tour, wrote the grid/symmetry engine, audio synthesizer, loop clock, song transcriptions, and export pipeline.',
+        },
+        {
+          title: 'Notes on this web preview',
+          body: 'This browser version runs a live Web Audio API synthesizer modeled on `Synth.kt`, exact `Grid.kt` boundary-crossing hit detection, `Creative.kt` Mandala symmetry, expanding note blooms, all nine color palettes, localStorage sketch saving, PNG export, and all five built-in song melodies. The Android app additionally bundles recorded PCM samples, multi-frame sequencing, tracing templates, 24 voices, and WAV/MIDI/MP4 export.',
+        },
+      ],
+    },
   },
   {
     id: 'sample-04',
