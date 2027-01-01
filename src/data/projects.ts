@@ -2,7 +2,6 @@ export interface ProjectDetails {
   icon: string;
   title?: string;
   subtitle: string;
-  showTechLine?: boolean;
   role: string;
   store: string;
   status?: string;
@@ -80,7 +79,6 @@ export const projects: ProjectRecord[] = [
       icon: '/projects/picedit/icon.webp',
       title: 'PicEdit: Photo Toolkit',
       subtitle: 'An offline Android photo toolkit. No ads, no account, and your photos never leave your phone.',
-      showTechLine: true,
       role: 'Solo personal project',
       status: 'Under review',
       store: 'https://play.google.com/store/apps/details?id=com.devvardhan.imagetoolkit',

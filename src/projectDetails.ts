@@ -151,14 +151,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.querySelector('header img')!.setAttribute('src', details.icon);
   dialog.querySelector('small')!.textContent = details.role;
   dialog.querySelector('h3')!.textContent = details.title ?? project.name;
-  const subtitle = dialog.querySelector('p')!;
-  subtitle.textContent = details.subtitle;
-  if (details.showTechLine) {
-    const line = document.createElement('div');
-    line.className = 'detail-tech-line';
-    line.textContent = project.tech.join(' · ');
-    subtitle.after(line);
-  }
+  dialog.querySelector('p')!.textContent = details.subtitle;
   const storeLink = dialog.querySelector('header a') as HTMLAnchorElement | null;
   if (storeLink && details.store) {
     storeLink.href = details.store;
@@ -173,7 +166,9 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     const pill = document.createElement('span');
     pill.className = 'detail-status-pill';
     pill.textContent = details.status ?? 'On Google Play';
-    dialog.querySelector('.detail-links')!.before(pill);
+    const links = dialog.querySelector('.detail-links')!;
+    if (isPicEdit) links.append(pill);
+    else links.before(pill);
   }
   dialog.querySelector('figcaption')!.textContent =
     details.caption ?? 'Try the app · Swipe to change modes';
@@ -212,8 +207,15 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     item.textContent = name;
     tech.append(item);
   }
-  technical.append(stack, tech);
-  if (!details.showTechLine || technical.querySelector('p')) story.append(technical);
+  if (isPicEdit) {
+    const section = document.createElement('section');
+    section.className = 'detail-stack';
+    section.append(stack, tech);
+    story.prepend(section);
+  } else {
+    technical.append(stack, tech);
+  }
+  if (technical.childElementCount > 1) story.append(technical);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const back = dialog.querySelector<HTMLButtonElement>('.detail-close')!;
