@@ -514,13 +514,19 @@ async function init(): Promise<void> {
 
 // Wait for the first painted portrait and heading, never for remote activity feeds.
 const arrival = document.getElementById('arrival')!;
+// Count time already spent showing the star while the main bundle loaded.
+const timeoutAnimation = arrival.getAnimations()[0];
+const minimumIntro = new Promise<void>((resolve) => {
+  const elapsed = Number(timeoutAnimation?.currentTime ?? 0);
+  window.setTimeout(resolve, Math.max(0, 1200 - elapsed));
+});
 const avatarReady = init().catch((err) => {
   console.error('Failed to initialize jiggly avatar:', err);
   portrait.style.background = 'url(/assets/avatar_original.webp) center bottom / contain no-repeat';
 });
-Promise.allSettled([avatarReady, document.fonts.load('650 48px Fredoka')]).then(() => {
+Promise.allSettled([minimumIntro, avatarReady, document.fonts.load('650 48px Fredoka')]).then(() => {
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (performance.now() < 140 || performance.now() >= 4000) return arrival.remove();
+    if (Number(timeoutAnimation?.currentTime) >= 4000) return arrival.remove();
     arrival.classList.add('ready');
     window.setTimeout(() => arrival.remove(), 420);
   }));
