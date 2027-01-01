@@ -20,6 +20,7 @@ export interface ProjectRecord {
   id: string;
   name: string;
   description: string;
+  pageTitle: string;
   tech: string[];
   alt: string;
   demo?: string;
@@ -34,6 +35,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'value',
     name: 'VALUE',
+    pageTitle: 'VALUE | Minimalist Android Timer and Stopwatch',
     description: 'My first app on Google Play. A free, monochrome timer and stopwatch.',
     tech: ['Kotlin', 'Jetpack Compose', 'Material 3', 'DataStore', 'Android Foreground Services', 'Exact Alarms', 'Python'],
     alt: 'VALUE counting down from five minutes inside a white ring',
@@ -80,6 +82,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'picedit',
     name: 'PicEdit',
+    pageTitle: 'PicEdit | Offline Photo Toolkit for Android',
     description: 'Edit photos offline on Android. No ads, no account, no uploads.',
     tech: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Play Billing', 'Google Play Console'],
     alt: 'PicEdit showing its Print-Shop home poster grid and offline photo tools',
@@ -137,6 +140,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'tilo',
     name: 'Tilo',
+    pageTitle: 'Tilo | Matching Android Home Screen Widgets',
     description: 'Give all your widgets the same look with one tap.',
     tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Material 3', 'DataStore', 'WorkManager', 'ExifInterface', 'Google Play Billing', 'KSP'],
     alt: 'Tilo showing its Explore widget library, live Day Trip theme editor, and wallpapers',
@@ -177,6 +181,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'liltnib',
     name: 'LiltNib',
+    pageTitle: 'LiltNib | Draw Music on Android',
     description: 'Draw a pattern and hear it loop as music.',
     tech: ['Kotlin', 'Jetpack Compose', 'AudioTrack Synth', 'Material 3', 'ExifInterface', 'Play Billing', 'WAV/MIDI/MP4 Export'],
     alt: 'LiltNib showing the frog mascot home screen, musical drawing canvas, and song library',
@@ -225,6 +230,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'snapshop',
     name: 'SnapShop',
+    pageTitle: 'SnapShop | Visual Product Search and Price Comparison',
     description: 'Search with one photo and compare prices across Indian stores.',
     tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Gemini Flash', 'SerpApi', 'CameraX', 'ML Kit Image Labeling', 'Retrofit', 'OkHttp', 'Coil', 'Navigation Compose', 'Material 3'],
     alt: 'SnapShop showing its claymorphic home screen, product search grid, and product details',
@@ -274,6 +280,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'unikart',
     name: 'UniKart',
+    pageTitle: 'UniKart | Student Marketplace for College Campuses',
     description: 'Buy, rent or swap textbooks and gear with other students.',
     tech: ['Kotlin', 'Jetpack Compose', 'Firebase Auth', 'Cloud Firestore', 'Dagger Hilt', 'Cloudinary', 'Retrofit', 'OkHttp', 'Coil 3', 'Material 3'],
     alt: 'UniKart showing its campus marketplace home feed, Explore filters, and midnight-navy sign-in screen',
@@ -319,6 +326,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'pyazlens',
     name: 'PyazLens',
+    pageTitle: 'PyazLens | AI Onion Grading for Smart India Hackathon',
     description: 'Measure onions and spot defects from a single photo.',
     tech: ['Kotlin', 'YOLO11n-seg', 'FastAPI', 'Jetpack Compose', 'CameraX', 'Retrofit', 'OpenCV', 'EfficientNet-B0', 'Firebase Auth', 'Supabase'],
     alt: 'PyazLens showing its onion inspection home screen, masked segmentation result, and analytics',
@@ -347,6 +355,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'connect4',
     name: 'Connect 4',
+    pageTitle: 'Connect 4 | Multiplayer Web Game',
     description: 'Challenge a friend to four in a row. Play with the sound on.',
     tech: ['Socket.IO', 'Express 5', 'Web Audio API', 'Node.js', 'HTML5', 'CSS3', 'JavaScript'],
     alt: 'Connect 4 Multiplayer active match on a dark neon glassmorphic 6×7 board',

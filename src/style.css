@@ -493,3 +493,29 @@ body:has(dialog[open]) { overflow: hidden; }
   margin-top: 0;
   background-color: #a5daff;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The build includes a readable portfolio for slow scripts and no WebGL. */
+#reading-view {
+  max-width: 48rem;
+  margin: auto;
+  padding: 1.5rem;
+  font: 400 1.125rem/1.55 var(--font-ui);
+}
+#reading-view h2 { all: revert; }
+#reading-view h2::before, #reading-view h2::after { display: none; }
+#reading-view a { color: #135682; }
+#reading-view li { margin-bottom: .6em; }
+#reading-view img { max-width: 100%; max-height: 26rem; }
+#reading-view ~ *, body:has(#reading-view) > footer { display: none; }
+@media (scripting: none) {
+  #arrival { display: none; }
+}

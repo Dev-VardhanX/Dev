@@ -1,6 +1,23 @@
 import './projects.css';
 import { projects, type ProjectRecord } from './data/projects';
 import { openProject } from './projectDetails';
+import { pageInfo, projectPath } from './data/site';
+
+function linkedProject() {
+  const url = new URL(location.href);
+  return url.pathname.match(/^\/work\/([a-z0-9-]+)\/?$/)?.[1] ?? url.searchParams.get('project');
+}
+
+function updatePageInfo(project?: ProjectRecord) {
+  const { title, url, tags, schema } = pageInfo(project);
+  document.title = title;
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+  for (const [name, content] of Object.entries(tags)) {
+    document.querySelector(`meta[name="${name}"],meta[property="${name}"]`)?.setAttribute('content', content);
+  }
+  const data = document.querySelector('#page-schema');
+  if (data) data.textContent = JSON.stringify(schema);
+}
 
 interface SlotPose {
   tx: number;      // % of card width
@@ -166,7 +183,9 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
   actions.className = 'fan-card-actions';
 
   if (project.details) {
-    const explore = document.createElement('button');
+    const explore = document.createElement('a');
+    explore.href = projectPath(project.id);
+    explore.setAttribute('aria-label', 'Explore ' + project.name);
     explore.className = 'fan-btn fan-btn--primary';
     explore.textContent = 'Explore project';
     explore.setAttribute('aria-haspopup', 'dialog');
@@ -292,6 +311,8 @@ export function mountProjects(section: HTMLElement): void {
         e.preventDefault();
         goTo(index);
       } else if (project.details) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
         showProject(index, true);
       }
     });
@@ -357,20 +378,23 @@ export function mountProjects(section: HTMLElement): void {
   function showProject(index: number, push: boolean) {
     const project = projects[index];
     if (active || !project.details) return;
-    if (push) {
-      const url = new URL(location.href);
-      url.searchParams.set('project', project.id);
-      url.hash = '';
-      history.pushState({ ...history.state, fromDeck: true }, '', url);
-    }
+    const target = new URL(location.href);
+    target.pathname = projectPath(project.id);
+    target.searchParams.delete('project');
+    target.hash = '';
+    if (push) history.pushState({ ...history.state, fromDeck: true }, '', target);
+    else if (target.href !== location.href) history.replaceState(history.state, '', target);
+    updatePageInfo(project);
     const detail = openProject(project, project.details, cards[index]);
     active = detail;
     detail.addEventListener('close', () => {
       active = undefined;
       const url = new URL(location.href);
-      if (url.searchParams.get('project') !== project.id) return;
+      updatePageInfo();
+      if (linkedProject() !== project.id) return;
       if (history.state?.fromDeck) history.back();
       else {
+        url.pathname = '/';
         url.searchParams.delete('project');
         history.replaceState(history.state, '', url);
       }
@@ -378,7 +402,7 @@ export function mountProjects(section: HTMLElement): void {
   }
 
   function followLink() {
-    const id = new URLSearchParams(location.search).get('project');
+    const id = linkedProject();
     const index = projects.findIndex(p => p.id === id);
     if (active && active.dataset.project !== id) {
       if (index >= 0) active.addEventListener('close', followLink, { once: true });
@@ -388,7 +412,7 @@ export function mountProjects(section: HTMLElement): void {
     }
     if (index < 0) return;
     requestAnimationFrame(() => {
-      if (active || new URLSearchParams(location.search).get('project') !== id) return;
+      if (active || linkedProject() !== id) return;
       scrollToUnwrapped(index, index, true);
       showProject(index, false);
     });
