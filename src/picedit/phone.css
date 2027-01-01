@@ -1,25 +1,10 @@
-/* PicEdit faithful Android design system — strictly scoped to .picedit-phone and .picedit-splash */
+/* PicEdit faithful Android design system — strictly scoped to .picedit-phone */
 
 @font-face {
   font-family: 'PicEditMochi';
   src: url('/projects/picedit/home_mochi.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
-}
-
-.picedit-splash {
-  position: absolute;
-  inset: 0;
-  background: #0a0a0a;
-  z-index: 20;
-  user-select: none;
-  pointer-events: none;
-}
-
-.picedit-splash canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 .picedit-phone {
