@@ -6,6 +6,7 @@ import { playTiloIntro } from './tilo/intro';
 import { playLiltNibSplash } from './liltnib/splash';
 import { playSnapShopSplash } from './snapshop/splash';
 import { playUniKartIntro } from './unikart/intro';
+import { playPyazLensSplash } from './pyazlens/splash';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
 function shutterFrames(rect: DOMRect) {
@@ -52,6 +53,10 @@ function awningRevealFrames() {
 }
 
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
+  if (project.id === 'pyazlens') {
+    openPyazLensShowcase(project, card);
+    return;
+  }
   const isValue = project.id === 'value';
   const isPicEdit = project.id === 'picedit';
   const isTilo = project.id === 'tilo';
@@ -294,6 +299,99 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.onclose = () => {
     cancelSplash?.();
     dispose?.();
+    dialog.remove();
+    card.querySelector('button')?.focus({ preventScroll: true });
+  };
+}
+
+function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'project-detail launching';
+  dialog.dataset.project = project.id;
+  dialog.setAttribute('aria-label', `${project.name} flagship showcase`);
+
+  const host = document.createElement('div');
+  host.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden;';
+  dialog.append(host);
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const origin = card.querySelector('.fan-card-head img') ?? card;
+  const rect = origin.getBoundingClientRect();
+  const center = `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`;
+  const irisMask = [
+    { clipPath: `circle(0px at ${center})` },
+    { clipPath: `circle(155vmax at ${center})` },
+  ];
+
+  let cancelSplash: (() => void) | undefined;
+  let disposeShowcase: (() => void) | undefined;
+  let closing = false;
+
+  const playIntro = () => {
+    if (closing || !dialog.open) return;
+    cancelSplash?.();
+    dialog.classList.add('launching');
+    host.inert = true;
+    cancelSplash = playPyazLensSplash(dialog, reduced, () => {
+      cancelSplash = undefined;
+      dialog.classList.remove('launching');
+      host.inert = false;
+      host.querySelector<HTMLButtonElement>('.pl-tb-back')?.focus({ preventScroll: true });
+    });
+  };
+
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    cancelSplash?.();
+    if (reduced) {
+      dialog.close();
+      return;
+    }
+    dialog.animate(irisMask, { direction: 'reverse', duration: 320, easing: 'ease-in-out' })
+      .onfinish = () => dialog.close();
+  };
+
+  document.body.append(dialog);
+  dialog.showModal();
+
+  if (!reduced) {
+    const flash = document.createElement('div');
+    flash.className = 'pyazlens-iris-flash';
+    dialog.append(flash);
+    const fa = flash.animate(
+      [
+        { opacity: 0, transform: 'scale(0.35)' },
+        { opacity: 0.9, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(1.45)' },
+      ],
+      { duration: 540, easing: 'cubic-bezier(.22,1,.36,1)' },
+    );
+    fa.onfinish = () => flash.remove();
+  }
+
+  void import('./pyazlens/showcase').then(({ mountPyazLensShowcase }) => {
+    if (dialog.open) {
+      disposeShowcase = mountPyazLensShowcase(host, {
+        onClose: close,
+        onReplaySplash: playIntro,
+      });
+    }
+  });
+
+  const enter = dialog.animate(irisMask, {
+    duration: reduced ? 0 : 460,
+    easing: 'cubic-bezier(.22,1,.36,1)',
+  });
+  enter.onfinish = playIntro;
+
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  dialog.onclose = () => {
+    cancelSplash?.();
+    disposeShowcase?.();
     dialog.remove();
     card.querySelector('button')?.focus({ preventScroll: true });
   };

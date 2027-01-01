@@ -19,7 +19,7 @@ export interface ProjectRecord {
   alt: string;
   demo?: string;
   screenshot: string;
-  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny' | 'indigo' | 'violet';
+  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny' | 'indigo' | 'violet' | 'plum';
   isPhoneShot?: boolean;
   isSample?: boolean;
   details?: ProjectDetails;
@@ -327,6 +327,34 @@ export const projects: ProjectRecord[] = [
           body: 'UniKart has no separate splash screen on Android—MainActivity routes directly to Login or Home. This showcase plays a brief storefront awning intro built from UniKart’s transparent logo mark before dropping into a signed-in demo student account (tap Account → Logout to test Login/Register). All listing CRUD, SOLD toggling, favourites, animated Explore filtering, form validation, and WhatsApp URI generation run locally in the browser via localStorage; Firebase Auth, Firestore, and Cloudinary uploads are simulated locally so no real accounts or messages are touched.',
         },
       ],
+    },
+  },
+  {
+    id: 'pyazlens',
+    name: 'PyazLens',
+    description: 'SIH26031 onion inspection ecosystem: Android app, 2-stage AI pipeline, and FastAPI backend.',
+    tech: ['Kotlin', 'YOLO11n-seg', 'FastAPI', 'Jetpack Compose', 'CameraX', 'Retrofit', 'OpenCV', 'EfficientNet-B0', 'Firebase Auth', 'Supabase'],
+    alt: 'PyazLens showing its onion inspection home screen, masked segmentation result, and analytics',
+    screenshot: '/projects/pyazlens/shot-home.webp',
+    palette: 'plum',
+    isPhoneShot: true,
+    details: {
+      icon: '/projects/pyazlens/icon.webp',
+      subtitle: 'Flagship Ecosystem · Android, AI/ML & Backend',
+      role: 'Android App · AI/ML Models · Backend APIs (Team Web Portal)',
+      status: 'SIH26031',
+      store: 'https://pyazlens.vercel.app',
+      storeLabel: 'Live Web Portal ↗',
+      secondaryStore: {
+        url: 'https://github.com/Dev-VardhanX/PyazLens',
+        label: 'GitHub Repo ↗',
+      },
+      caption: 'Explore all 5 tabs · Overview, Mobile App, AI / ML, Backend & Architecture, Web Portal',
+      sideShots: [
+        '/projects/pyazlens/shot-result.webp',
+        '/projects/pyazlens/shot-stats.webp',
+      ],
+      sections: [],
     },
   },
 ];
