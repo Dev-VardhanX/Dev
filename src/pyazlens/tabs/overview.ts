@@ -33,9 +33,9 @@ const ARCH_NODES: ArchNode[] = [
     label: 'Web Portal',
     sub: 'HTML · CSS · JS on Vercel',
     owner: 'team',
-    badge: 'Built by teammates',
+    badge: 'Built by Khushi',
     color: '#A78BFA',
-    summary: 'Team-built responsive web interface deployed on Vercel that shares the same FastAPI backend and Firebase Auth.',
+    summary: 'Khushi’s web portal deployed on Vercel that shares the same FastAPI backend and Firebase Auth.',
     details: [
       'Proxies /api/backend/* server-side through Vercel rewrites.',
       'Uses Firebase Anonymous Auth compat SDK + localStorage caching.',
@@ -95,10 +95,10 @@ const ARCH_NODES: ArchNode[] = [
     owner: 'me',
     badge: 'Trained by me',
     color: '#E879F9',
-    summary: 'Multi-label defect classifier fine-tuned end-to-end on 1,459 onion crops across 6 defect classes.',
+    summary: 'Multi-label defect classifier fine-tuned end-to-end on a dataset of 1,041 distinct onion images across 6 defect classes.',
     details: [
       'Sigmoid outputs across Rotten, Sprouted, Cut/Crack, Skin Damage, Sunburned, Misshapen.',
-      'Held-out test set (147 images) ranges from 0.98 F1 (Sprouted) to 0.62 F1 (Sunburned).',
+      'The training and test lists share 55 images, so scores may be optimistic.',
       'Best checkpoint saved at epoch 26 (val macro-F1 0.832).',
     ],
     targetTab: 'ai',
@@ -143,21 +143,18 @@ export function renderOverviewTab(
 
   const draw = () => {
     const active = ARCH_NODES.find((n) => n.id === selectedId) ?? ARCH_NODES[0];
+    const expanded = host.querySelector<HTMLDetailsElement>('.pl-architecture')?.open;
     host.innerHTML = `
       <div class="pl-overview-grid">
         <section class="pl-hero-band">
           <div class="pl-hero-copy">
-            <span class="pl-eyebrow">SIH26031 · FULL-STACK COMPUTER VISION ECOSYSTEM</span>
-            <h2>End-to-end onion quality inspection, from <em>pocket camera</em> to graded batch report.</h2>
-            <p class="pl-lead">
-              PyazLens pairs a bilingual Kotlin/Compose Android app, a two-stage PyTorch &amp; YOLO11n-seg vision pipeline,
-              and a Firebase-authenticated FastAPI + Supabase backend—turning a photo with a ₹10 coin into calibrated millimeter
-              sizing, multi-label defect detection, and Grade A / URS / REJECT decisions.
-            </p>
+            <span class="pl-eyebrow">Smart India Hackathon 2026 · SIH26031</span>
+            <h2>Pyaz<em>Lens</em></h2>
+            <p class="pl-lead">The same onions can get different grades at different procurement centers. We wanted to make grading more consistent with just a phone and a ₹10 coin.</p>
+            <p class="pl-lead">Place the coin beside the onions and take a photo. PyazLens uses the coin as a scale to estimate each onion’s size, flag visible defects and suggest a grade.</p>
             <div class="pl-hero-actions">
-              <button type="button" class="pl-btn pl-btn--green" data-go="ai">Explore AI Demo →</button>
-              <button type="button" class="pl-btn pl-btn--ghost" data-go="mobile">Try Android App</button>
-              <button type="button" class="pl-btn pl-btn--ghost" data-go="backend">Trace Backend Flow</button>
+              <button type="button" class="pl-btn pl-btn--green" data-go="mobile">Try the app →</button>
+              <button type="button" class="pl-btn pl-btn--ghost" data-go="ai">Inspect a sample</button>
             </div>
             <div class="pl-ext-links">
               <a href="https://github.com/Dev-VardhanX/PyazLens" target="_blank" rel="noopener noreferrer">
@@ -168,77 +165,23 @@ export function renderOverviewTab(
               </a>
             </div>
           </div>
-          <div class="pl-hero-metrics">
-            <div class="pl-stat-tile">
-              <strong>3</strong>
-              <span>Core pillars built by me<small>Android · AI/ML · Backend</small></span>
-            </div>
-            <div class="pl-stat-tile">
-              <strong>2</strong>
-              <span>Chained vision models<small>YOLO11n-seg → EfficientNet-B0</small></span>
-            </div>
-            <div class="pl-stat-tile">
-              <strong>13</strong>
-              <span>FastAPI REST endpoints<small>Auth · Inference · History</small></span>
-            </div>
-            <div class="pl-stat-tile">
-              <strong>27 mm</strong>
-              <span>₹10 coin calibration<small>Pixel-to-mm hull sizing</small></span>
-            </div>
+          <img class="pl-batch-photo" src="/projects/pyazlens/samples/batch-mixed-a.webp" alt="A batch of onions photographed with a ₹10 coin for scale">
+        </section>
+
+        <section class="pl-surface-card pl-two-col-prose">
+          <div>
+            <h3>Our six-person team</h3>
+            <p>We qualified through our college’s internal hackathon and submitted PyazLens to Smart India Hackathon 2026.</p>
+            <p>I built the Android app and backend and trained both AI models. Khushi built the web portal.</p>
+          </div>
+          <div>
+            <h3>How we collected 1,125 images</h3>
+            <p>All six of us helped build our own dataset. We used 84 photos of onions and coins to teach the first model to find them, and 1,041 images of individual onions to teach the second model to spot six kinds of defects.</p>
           </div>
         </section>
 
-        <section class="pl-surface-card">
-          <div class="pl-section-head">
-            <div>
-              <h3>My Contribution Breakdown</h3>
-              <p>Clear ownership across the team submission for SIH26031.</p>
-            </div>
-            <span class="pl-pill-tag">Team Project · Honest Attribution</span>
-          </div>
-          <div class="pl-contrib-grid">
-            <article class="pl-contrib-card is-mine">
-              <div class="pl-contrib-icon">${plIcons.camera}</div>
-              <div>
-                <span class="pl-owner-tag is-mine">Built by me</span>
-                <h4>Android Application</h4>
-                <p>Kotlin, Jetpack Compose, Material 3, CameraX capture, Retrofit API client, Firebase Phone OTP &amp; anonymous auth, bilingual English/Hindi UI, interactive result masks, and PDF generation.</p>
-              </div>
-            </article>
-            <article class="pl-contrib-card is-mine">
-              <div class="pl-contrib-icon">${plIcons.cpu}</div>
-              <div>
-                <span class="pl-owner-tag is-mine">Trained by me</span>
-                <h4>AI / ML Pipeline</h4>
-                <p>Trained both YOLO11n-seg (onion + ₹10 coin segmentation) and EfficientNet-B0 (6-class multi-label defect classifier), evaluated splits, calibrated sizing geometry, and exported production checkpoints.</p>
-              </div>
-            </article>
-            <article class="pl-contrib-card is-mine">
-              <div class="pl-contrib-icon">${plIcons.server}</div>
-              <div>
-                <span class="pl-owner-tag is-mine">Built by me</span>
-                <h4>Backend &amp; Integration</h4>
-                <p>Designed the 13-endpoint FastAPI service, Firebase Admin token verification, OpenCV crop/convex-hull math, grading_service.py engine, Supabase Postgres/Storage wiring, and end-to-end client integration.</p>
-              </div>
-            </article>
-            <article class="pl-contrib-card is-team">
-              <div class="pl-contrib-icon">${plIcons.globe}</div>
-              <div>
-                <span class="pl-owner-tag is-team">Built by teammates</span>
-                <h4>Web Portal</h4>
-                <p>The responsive browser portal at pyazlens.vercel.app (scanner UI, insights view, and Vercel rewrite proxy) was developed by my teammates and connects to my backend API.</p>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section class="pl-surface-card">
-          <div class="pl-section-head">
-            <div>
-              <h3>Interactive System Architecture</h3>
-              <p>Click any component to inspect its exact role, data contract, and ownership.</p>
-            </div>
-          </div>
+        <details class="pl-surface-card pl-architecture" ${expanded ? 'open' : ''}>
+          <summary>How the app, models and backend work together</summary>
           <div class="pl-arch-layout">
             <div class="pl-arch-diagram" role="list" aria-label="PyazLens system architecture">
               <div class="pl-arch-tier">
@@ -297,34 +240,7 @@ export function renderOverviewTab(
               }
             </aside>
           </div>
-        </section>
-
-        <section class="pl-surface-card pl-two-col-prose">
-          <div>
-            <h3>The Real-World Problem</h3>
-            <p>Onion grading at farms and mandis is subjective, slow, and hard to standardize without scales or calipers. PyazLens brings repeatable visual inspection to a standard smartphone camera using an everyday ₹10 Indian coin (27.0 mm known diameter) as the physical calibration reference—no specialized hardware required.</p>
-          </div>
-          <div>
-            <h3>Verified Tech Stack</h3>
-            <ul class="pl-tech-chips">
-              <li>Kotlin</li>
-              <li>Jetpack Compose</li>
-              <li>CameraX</li>
-              <li>Retrofit</li>
-              <li>Material 3</li>
-              <li>FastAPI 0.141</li>
-              <li>Uvicorn</li>
-              <li>OpenCV 5.0</li>
-              <li>PyTorch 2.14</li>
-              <li>TorchVision 0.29</li>
-              <li>YOLO11n-seg</li>
-              <li>EfficientNet-B0</li>
-              <li>Firebase Auth</li>
-              <li>Supabase Postgres</li>
-              <li>Supabase Storage</li>
-            </ul>
-          </div>
-        </section>
+        </details>
       </div>
     `;
 

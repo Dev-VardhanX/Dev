@@ -14,7 +14,7 @@ const TABS: { id: PyazTabId; label: string; short: string }[] = [
   { id: 'overview', label: 'Overview', short: 'Overview' },
   { id: 'mobile', label: 'Mobile App', short: 'Mobile' },
   { id: 'ai', label: 'AI / ML', short: 'AI / ML' },
-  { id: 'backend', label: 'Backend & Architecture', short: 'Backend' },
+  { id: 'backend', label: 'Backend', short: 'Backend' },
   { id: 'portal', label: 'Web Portal', short: 'Portal' },
 ];
 
@@ -40,7 +40,7 @@ export function mountPyazLensShowcase(
         </div>
         <div class="pl-tab-bar" role="tablist" aria-label="Project sections">
           ${TABS.map(
-            (t) => `<button type="button" role="tab" aria-selected="${t.id === activeTab}" class="pl-tab-btn ${t.id === activeTab ? 'is-active' : ''}" data-tab="${t.id}"><span>${t.label}</span></button>`,
+            (t) => `<button type="button" role="tab" aria-selected="${t.id === activeTab}" class="pl-tab-btn ${t.id === activeTab ? 'is-active' : ''}" data-tab="${t.id}"><span class="pl-tab-long">${t.label}</span><span class="pl-tab-short">${t.short}</span></button>`,
           ).join('')}
         </div>
         <div class="pl-tb-right">
@@ -79,16 +79,12 @@ export function mountPyazLensShowcase(
         <div class="pl-mobile-layout">
           <div class="pl-mobile-phone-col">
             <div class="pl-device-frame"></div>
-            <p class="pl-phone-cap">Interactive recreation of the Kotlin/Compose Android app · Bilingual English &amp; हिंदी</p>
+            <p class="pl-phone-cap">Interactive demo · English &amp; हिंदी</p>
           </div>
           <aside class="pl-mobile-info-col">
             <section class="pl-surface-card">
-              <span class="pl-owner-tag is-mine">Built by me · Kotlin + Jetpack Compose</span>
-              <h3>Android Application Showcase</h3>
-              <p class="pl-lead-dark">
-                Every core screen from <code>PyazLens</code> runs interactively inside the phone—powered by the
-                exact verified outputs of my trained <code>YOLO11n-seg</code> and <code>EfficientNet-B0</code> models.
-              </p>
+              <h3>Try an onion inspection</h3>
+              <p class="pl-lead-dark">Start a scan with a sample photo. Tap an onion in the result to see its size and check for defects.</p>
               <div class="pl-quick-jumps">
                 <button type="button" class="pl-btn pl-btn--plum" data-jump="language">Onboarding Flow</button>
                 <button type="button" class="pl-btn pl-btn--outline-plum" data-jump="scan">CameraX Scan</button>
@@ -99,13 +95,8 @@ export function mountPyazLensShowcase(
               </div>
             </section>
             <section class="pl-surface-card">
-              <h4>What’s Faithful to the Android Source</h4>
-              <ul class="pl-audit-list">
-                <li><strong>Exact bilingual copy:</strong> English &amp; Hindi strings ported straight from <code>AppStrings.kt</code>. Toggle live in <em>Settings → App Language</em> or jump to Onboarding.</li>
-                <li><strong>3-state History chips:</strong> Tap a grade chip to cycle <em>Neutral → Include (✓) → Exclude (✕)</em>, matching <code>HistoryScreen.kt</code>.</li>
-                <li><strong>Interactive OnionInspectionViewer:</strong> Tap any onion mask on the photo to highlight and expand its measurements &amp; 6 defect probabilities.</li>
-                <li><strong>Safe browser equivalents:</strong> CameraX capture uses verified test batches, Firebase Phone OTP accepts any 6 digits locally, and data persists in <code>localStorage</code>.</li>
-              </ul>
+              <h4>About this demo</h4>
+              <p class="pl-lead-dark">The demo uses sample batches and saved model results. Any six digits work for sign-in. Your history stays in this browser.</p>
               <div class="pl-ext-links is-dark">
                 <a href="https://github.com/Dev-VardhanX/PyazLens" target="_blank" rel="noopener noreferrer">
                   Android Repo on GitHub ${plIcons.external}

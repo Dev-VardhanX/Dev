@@ -263,8 +263,8 @@ export function renderM2TestBars(host: HTMLElement): void {
   host.innerHTML = `
     <div class="pl-chart-head">
       <div>
-        <h4>Held-Out Test Set Performance (147 Images)</h4>
-        <p class="pl-chart-sub">Rounded macro-F1 ≈ <b>${verifiedMetrics.model2.testMetrics.macroF1Rounded.toFixed(3)}</b> · Precision / Recall / F1 per defect class</p>
+        <h4>Defect scores · 147 test rows</h4>
+        <p class="pl-chart-sub">55 images also appear in training. Scores may be optimistic. Macro-F1 ≈ <b>${verifiedMetrics.model2.testMetrics.macroF1Rounded.toFixed(3)}</b> · Precision / Recall / F1 per defect class</p>
       </div>
     </div>
     <div class="pl-legend">
@@ -300,8 +300,8 @@ export function renderM2ClassDist(host: HTMLElement): void {
   host.innerHTML = `
     <div class="pl-chart-head">
       <div>
-        <h4>Defect Dataset Distribution (1,459 Images)</h4>
-        <p class="pl-chart-sub">70/20/10 split (1,021 train / 291 val / 147 test) · 361 healthy · 619 multi-label (≥2 defects)</p>
+        <h4>Defect labels · 1,041 distinct images</h4>
+        <p class="pl-chart-sub">1,459 label rows (1,021 train / 291 val / 147 test) · 361 healthy · 619 multi-label (≥2 defects)</p>
       </div>
     </div>
     <div class="pl-dist-bars">

@@ -5,12 +5,10 @@ export function renderPortalTab(host: HTMLElement): void {
     <div class="pl-portal-grid">
       <section class="pl-surface-card pl-portal-hero">
         <div>
-          <span class="pl-owner-tag is-team">Built by teammates · Connects to my FastAPI backend</span>
+          <span class="pl-owner-tag is-team">Built by Khushi</span>
           <h3>PyazLens Web Portal</h3>
           <p class="pl-lead-dark">
-            While I built the Android application, both AI/ML models, and the FastAPI + Supabase backend,
-            my teammates developed the companion browser portal deployed on Vercel so users without the Android APK
-            can upload photos, review grading breakdowns, and inspect batch insights directly in a browser.
+            Khushi connected the portal to the same backend as the Android app. You can upload photos, review grades and explore batch results in your browser.
           </p>
           <div class="pl-portal-actions">
             <a href="https://pyazlens.vercel.app" target="_blank" rel="noopener noreferrer" class="pl-btn pl-btn--plum">
@@ -56,7 +54,7 @@ export function renderPortalTab(host: HTMLElement): void {
           <h4>Android App vs. Web Portal</h4>
           <table class="pl-compare-table">
             <thead>
-              <tr><th>Capability</th><th>Android (Mine)</th><th>Web Portal (Team)</th></tr>
+              <tr><th>Capability</th><th>Android (Mine)</th><th>Web Portal (Khushi)</th></tr>
             </thead>
             <tbody>
               <tr><td>Capture flow</td><td>CameraX + Gallery</td><td>File input / <code>capture</code></td></tr>

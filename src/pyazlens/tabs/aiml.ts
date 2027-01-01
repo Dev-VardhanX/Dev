@@ -15,7 +15,6 @@ import {
   renderM2TrainingChart,
   verifiedMetrics,
 } from '../charts';
-import { plIcons } from '../icons';
 
 const GRADE_COLOR = {
   'Grade A': { stroke: '#73C943', fill: 'rgba(115, 201, 67, 0.28)', badgeBg: '#EAF7E5', badgeInk: '#2E7217' },
@@ -215,11 +214,9 @@ export function renderAiMlTab(host: HTMLElement, samples: VerifiedSample[]): voi
       <section class="pl-surface-card pl-ai-hero">
         <div class="pl-section-head">
           <div>
-            <span class="pl-owner-tag is-mine">Trained by me · Option A · Verified Checkpoint Outputs</span>
-            <h3>Interactive Two-Stage AI Inspector</h3>
-            <p>Generated offline from the real <code>YOLO11n-seg</code> (5.71 MiB) and <code>EfficientNet-B0</code> (15.61 MiB) checkpoints on held-out test images. Trained weights stay protected off this public site.</p>
+            <h3>Inspect a batch</h3>
+            <p>Choose a photo and tap an onion to see its size and possible defects. The demo uses saved results from our two models.</p>
           </div>
-          <div class="pl-shield-note">${plIcons.shield} Weights protected</div>
         </div>
 
         <div class="pl-batch-tabs" role="tablist" aria-label="Verified sample batches">
@@ -291,13 +288,13 @@ export function renderAiMlTab(host: HTMLElement, samples: VerifiedSample[]): voi
             <span class="pl-stage-kicker">STAGE 2 · MULTI-LABEL DEFECTS</span>
             <h4>EfficientNet-B0 · 15.61 MiB</h4>
             <dl>
-              <div><dt>Dataset</dt><dd>1,459 images (1,021 / 291 / 147 split)</dd></div>
+              <div><dt>Dataset</dt><dd>1,041 distinct images · 1,459 label rows</dd></div>
               <div><dt>Classes</dt><dd>6 sigmoid labels (${verifiedMetrics.model2.multiLabelImages} multi-label)</dd></div>
               <div><dt>Input / Batch</dt><dd>224×224 · ImageNet norm · batch 16</dd></div>
               <div><dt>Loss / Optim</dt><dd>BCEWithLogitsLoss · Adam (lr=1e-4)</dd></div>
               <div><dt>Epochs</dt><dd>40 run (20 + 20 resumed)</dd></div>
               <div><dt>Best Epoch 26</dt><dd>Val Macro-F1 <b>0.832</b></dd></div>
-              <div><dt>Test Set (147)</dt><dd>Rounded Macro-F1 ≈ <b>${verifiedMetrics.model2.testMetrics.macroF1Rounded.toFixed(3)}</b></dd></div>
+              <div><dt>Test (147 rows, overlaps training)</dt><dd>Rounded Macro-F1 ≈ <b>${verifiedMetrics.model2.testMetrics.macroF1Rounded.toFixed(3)}</b></dd></div>
             </dl>
           </div>
         </div>
@@ -315,7 +312,7 @@ export function renderAiMlTab(host: HTMLElement, samples: VerifiedSample[]): voi
         <div class="pl-limitations-box">
           <h4>Verified Scope &amp; Limitations</h4>
           <ul>
-            <li><strong>Dataset provenance &amp; GPU name:</strong> Not recorded inside the training scripts/notebooks; omitted rather than guessed.</li>
+            <li><strong>Dataset overlap:</strong> The training and test lists share 55 images. These scores may overstate performance on new photos.</li>
             <li><strong>URS size bounds:</strong> <code>grading_service.py</code> still marks <code>URS_MIN_MM = 0.0</code> and <code>URS_MAX_MM = 1000.0</code> with a <code># TODO</code> comment.</li>
             <li><strong>Single-angle visibility:</strong> Defects on the underside of an onion cannot be seen from one overhead photograph.</li>
             <li><strong>False positives kept visible:</strong> Batch #4 includes corner region #24 (cloth/hand edge) and Model 1 val confusion matrix shows 5 background→onion false positives.</li>

@@ -327,8 +327,8 @@ export const projects: ProjectRecord[] = [
     isPhoneShot: true,
     details: {
       icon: '/projects/pyazlens/icon.webp',
-      subtitle: 'Flagship Ecosystem · Android, AI/ML & Backend',
-      role: 'Android App · AI/ML Models · Backend APIs (Team Web Portal)',
+      subtitle: 'Onion grading for Smart India Hackathon 2026',
+      role: 'Android app, AI models and backend · Team of six',
       status: 'Team project',
       store: 'https://pyazlens.vercel.app',
       storeLabel: 'Live Web Portal ↗',
@@ -336,7 +336,7 @@ export const projects: ProjectRecord[] = [
         url: 'https://github.com/Dev-VardhanX/PyazLens',
         label: 'GitHub Repo ↗',
       },
-      caption: 'Explore all 5 tabs · Overview, Mobile App, AI / ML, Backend & Architecture, Web Portal',
+      caption: 'Try an inspection with a sample photo.',
       sideShots: [
         '/projects/pyazlens/shot-result.webp',
         '/projects/pyazlens/shot-stats.webp',

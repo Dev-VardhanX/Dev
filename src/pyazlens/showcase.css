@@ -478,41 +478,16 @@ html:has(.project-detail[data-project="pyazlens"][open]) {
 
 .pl-ext-links svg { width: 14px; height: 14px; }
 
-.pl-hero-metrics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.pl-stat-tile {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+.pl-batch-photo {
+  justify-self: center;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  object-fit: cover;
   border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
+.pl-architecture summary { cursor: pointer; font-weight: 700; }
+.pl-architecture[open] summary { margin-bottom: 20px; }
 
-.pl-stat-tile strong {
-  font: 900 30px/1 Roboto, sans-serif;
-  color: #8ee55e;
-}
-
-.pl-stat-tile span {
-  font: 700 13px/1.25 Roboto, sans-serif;
-  color: #fff;
-}
-
-.pl-stat-tile small {
-  display: block;
-  font-weight: 400;
-  color: #d5bdd7;
-  font-size: 11px;
-  margin-top: 2px;
-}
-
-/* Ownership & Contributions */
 .pl-pill-tag {
   background: #f2eaf4;
   color: #511d50;
@@ -520,42 +495,6 @@ html:has(.project-detail[data-project="pyazlens"][open]) {
   border-radius: 999px;
   font: 700 11px/1 Roboto, sans-serif;
 }
-
-.pl-contrib-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-
-.pl-contrib-card {
-  display: flex;
-  gap: 14px;
-  padding: 16px;
-  border-radius: 18px;
-  border: 1.5px solid #e9e5ea;
-  background: #ffffff;
-}
-
-.pl-contrib-card.is-mine { border-color: rgba(115, 201, 67, 0.45); }
-.pl-contrib-card.is-team { border-color: rgba(139, 92, 246, 0.35); background: #faf8ff; }
-
-.pl-contrib-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: #511d50;
-  color: #8ee55e;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.pl-contrib-card.is-team .pl-contrib-icon {
-  background: #ede9fe;
-  color: #5b21b6;
-}
-
-.pl-contrib-icon svg { width: 22px; height: 22px; }
 
 .pl-owner-tag {
   display: inline-block;
@@ -570,12 +509,7 @@ html:has(.project-detail[data-project="pyazlens"][open]) {
 .pl-owner-tag.is-mine { background: #eaf7e5; color: #2f7019; }
 .pl-owner-tag.is-team { background: #ede9fe; color: #5b21b6; }
 
-.pl-contrib-card p {
-  margin: 5px 0 0;
-  font-size: 13px;
-  line-height: 1.48;
-  color: #574c5d;
-}
+
 
 /* Interactive Architecture Diagram */
 .pl-arch-layout {
@@ -1307,13 +1241,11 @@ html:has(.project-detail[data-project="pyazlens"][open]) {
 @media (max-width: 820px) {
   .pl-mobile-layout { grid-template-columns: 1fr; }
   .pl-mobile-phone-col { position: static; }
-  .pl-contrib-grid { grid-template-columns: 1fr; }
   .pl-two-stage { grid-template-columns: 1fr; }
   .pl-tb-brand span, .pl-tb-badge { display: none; }
 }
 
 @media (max-width: 560px) {
-  .pl-hero-metrics { grid-template-columns: 1fr 1fr; }
   .pl-batch-tabs { grid-template-columns: 1fr; }
   .pl-arch-tier { grid-template-columns: 1fr; }
   .pl-arch-connector { margin-left: 14px; }
@@ -1334,4 +1266,13 @@ html:has(.project-detail[data-project="pyazlens"][open]) {
   .pl-tb-brand { display: none; }
   .pl-topbar { padding-inline: 8px; gap: 6px; }
   .pl-tb-back, .pl-tb-copy, .pl-tb-replay { font-size: 12px; padding: 8px 7px; }
+}
+
+.pl-tab-short { display: none; }
+@media (max-width: 600px) {
+  .pl-tab-long { display: none; }
+  .pl-tab-short { display: inline; }
+  .pl-tab-bar { gap: 0; }
+  .pl-tab-btn { flex: 1; padding: 10px 3px; font-size: clamp(11px, 3.2vw, 13px); }
+  .pl-batch-photo { max-width: 260px; }
 }
