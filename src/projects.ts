@@ -99,10 +99,10 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
     phone.append(img);
     art.append(phone);
     if (project.details) {
-      for (const shot of project.details.gallery.slice(1, 3)) {
+      for (const shot of project.details.sideShots) {
         const side = phone.cloneNode(false) as HTMLElement;
         const preview = img.cloneNode() as HTMLImageElement;
-        preview.src = shot.src;
+        preview.src = shot;
         preview.alt = '';
         side.append(preview);
         art.append(side);

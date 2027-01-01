@@ -1,0 +1,106 @@
+.value-phone {
+  position:absolute; inset:0 auto auto 0; width:412px; height:915px;
+  transform-origin:top left; background:#000; color:white;
+  font:400 16px/1.35 Roboto,sans-serif; user-select:none;
+  touch-action:pan-y; overflow:hidden; padding:48px 20px 38px;
+  --digits:"Droid Sans Mono",monospace;
+}
+.value-phone::after { content:""; position:absolute; bottom:10px; left:142px; width:128px; height:4px; border-radius:4px; background:#eee; }
+.value-phone::before { content:""; position:absolute; top:11px; left:199px; width:14px; height:14px; border-radius:100%; background:radial-gradient(#182135,#060608 50%); box-shadow:0 0 0 1px #161616; }
+.project-detail .value-phone button {
+  padding:0; border:0; color:inherit; background:none;
+  font:500 16px Roboto,sans-serif; cursor:pointer; touch-action:pan-y;
+  transition:background .16s,color .16s,opacity .18s,scale .14s;
+}
+.value-phone button:focus-visible { outline:2px solid #aaa; outline-offset:3px; }
+.value-phone button:active { scale:.97; }
+.value-phone button:disabled { opacity:.35; cursor:default; }
+.value-phone button svg { display:block; width:22px; margin:auto; }
+.value-phone button.v-icon { width:48px; height:48px; border:1px solid #333; font-size:25px; }
+.value-phone button.v-icon:hover { background:#1c1c1c; }
+.value-phone h5 { font:300 24px/32px Roboto,sans-serif; margin:22px 0; }
+.value-phone small { display:block; text-transform:uppercase; font:500 11px/16px Roboto,sans-serif; letter-spacing:1.5px; color:#8a8a8a; margin:24px 0 6px; }
+.value-phone button.v-main, .value-phone button.v-outline { flex:1; height:56px; background:white; color:black; letter-spacing:.4px; }
+.value-phone button.v-outline { background:black; color:white; border:1px solid white; }
+.value-phone button.v-main:hover { background:#ddd; }
+.project-detail .value-phone .v-entry {
+  display:flex; align-items:center; justify-content:space-between; width:100%; min-height:54px;
+  border-radius:0; text-align:left; font:400 16px/1.35 Roboto,sans-serif; border-bottom:1px solid #202020;
+}
+.project-detail .value-phone .v-entry:hover { background:#111; }
+.value-phone .v-entry span:last-child { font-size:14px; color:#999; }
+.v-entry em { display:block; font:400 11px Roboto,sans-serif; margin-top:4px; color:#888; }
+.v-entry i { width:48px; height:28px; background:#333; border-radius:20px; padding:4px; }
+.v-entry i::before { content:""; display:block; border-radius:50%; background:white; width:20px; height:20px; }
+.v-entry i.on { background:white; }
+.v-entry i.on::before { background:black; transform:translateX(20px); }
+.v-policy { color:#ccc; line-height:1.7; }
+.v-home { height:100%; margin:0 -4px; display:flex; flex-direction:column; }
+.v-top { display:flex; align-items:center; gap:8px; margin:0 4px; }
+.v-top b,.v-finish b { font:500 12px Roboto,sans-serif; letter-spacing:3px; color:#888; margin-right:auto; }
+.v-modes { position:relative; margin:16px auto 10px; display:flex; width:216px; height:38px; border-radius:38px; background:#0d0d0d; border:1px solid #333; padding:2px; }
+.v-modes::before { content:""; background:white; border-radius:30px; position:absolute; width:105px; height:32px; transition:transform .35s cubic-bezier(.22,.85,.24,1.15); }
+.v-watch .v-modes::before { transform:translateX(105px); }
+.v-modes button[data-do] { flex:1; position:relative; font-size:12px; letter-spacing:.2px; color:#aaa; }
+.v-home:not(.v-watch) [data-do=timer],.v-watch .v-modes [data-do=watch] { color:black; }
+.v-picker { position:relative; flex:1; text-align:center; }
+.v-picker h5 { margin-top:16px; }
+.v-wheels { position:absolute; top:50%; left:16px; right:16px; display:flex; justify-content:space-between; transform:translateY(-49%); }
+.v-wheels > div { position:relative; width:96px; }
+.v-wheels small { margin:0 0 8px; letter-spacing:2px; }
+.v-wheels button[aria-label] { width:100%; height:36px; color:#888; font:400 21px Roboto,sans-serif; }
+.v-wheels button[aria-label]:hover { color:#fff; }
+.v-wheels [role=spinbutton] { overflow:hidden; height:168px; position:relative; touch-action:none; cursor:ns-resize; }
+.v-wheels [role=spinbutton]::before { content:""; position:absolute; inset:56px 0; border-block:1px solid #333; }
+.v-wheels [role=spinbutton] div { margin-top:-56px; }
+.v-wheels span { display:block; font:400 42px/56px var(--digits); }
+.v-wheels > div+div::before { content:":"; position:absolute; font:36px/56px var(--digits); left:-26px; top:110px; color:#888; }
+.v-actions { display:flex; gap:16px; align-items:center; }
+.v-actions .v-icon[aria-label] { width:56px; height:56px; border-color:white; }
+.v-dial { position:relative; display:grid; place-items:center; flex:1; }
+.v-dial canvas { width:380px; display:block; }
+.v-dial output { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.v-watch:not(.v-full) .v-dial { flex:none; margin:0 auto; height:313px; }
+.v-watch:not(.v-full) .v-dial canvas { width:300px; }
+.v-laps { flex:1; overflow-y:auto; scrollbar-width:none; overscroll-behavior:contain; border:1px solid #333; border-radius:14px 14px 0 0; margin-top:8px; background:#080808; padding:0 14px; }
+.v-laps > div { display:grid; grid-template-columns:1.25fr 1fr 1fr; align-items:center; min-height:48px; border-bottom:1px solid #222; font:13px var(--digits); }
+.v-laps > div:first-child { position:sticky; top:0; background:#080808; color:#888; font:500 11px Roboto,sans-serif; letter-spacing:1.6px; z-index:1; }
+.v-laps span+span { text-align:right; }
+.v-laps span:nth-child(2) { color:#888; }
+.v-laps b { background:white; color:black; border-radius:4px; padding:4px; font:500 10px Roboto,sans-serif; }
+.v-laps b.worst { background:#222; color:#888; }
+.v-full .v-modes,.v-full .v-top b { display:none; }
+.v-full .v-top { position:absolute; right:16px; top:36px; z-index:1; }
+.v-full .v-actions { position:absolute; bottom:40px; inset-inline:16px; }
+.v-full .v-dial { transform:translateY(-5px); }
+.v-full .v-top,.v-full .v-actions { transition:opacity .22s; }
+.v-hidden .v-top,.v-hidden .v-actions { opacity:0; pointer-events:none; }
+.v-finish { height:100%; display:flex; flex-direction:column; align-items:center; }
+.v-finish div { width:280px; height:280px; display:grid; place-content:center; border:5px solid white; border-radius:50%; margin:auto; font:44px var(--digits); text-align:center; animation:v-pulse 1s ease-in-out infinite alternate; }
+.v-finish .v-main[data-do] { flex:none; width:100%; }
+@keyframes v-pulse { to { opacity:.45; transform:scale(.96); } }
+
+.v-gallery { text-align:center; display:flex; flex-direction:column; height:100%; justify-content:space-between; }
+.v-title { position:relative; min-height:92px; }
+.v-title strong { display:block; font:500 22px/30px Roboto,sans-serif; letter-spacing:.5px; }
+.v-title > span { color:#888; font-size:12px; }
+.v-title button { position:absolute; top:0; right:0; }
+.v-progress { display:flex; gap:6px; justify-content:center; margin:0 auto 16px; }
+.v-progress i { height:3px; width:32px; border-radius:3px; background:#333; }
+.v-progress i.current { background:white; }
+.v-track { display:flex; gap:16px; margin: auto 0 auto 22px; transition:transform .38s cubic-bezier(.2,.8,.2,1); }
+.value-phone .v-choice[data-do] { display:flex; flex:0 0 328px; flex-direction:column; gap:12px; padding:14px; border:1px solid #333; border-radius:22px; background:#090909; opacity:.6; scale:.94; transition:opacity .28s,scale .32s; }
+.value-phone .v-choice.current { opacity:1; scale:1; }
+.value-phone .v-choice.selected { box-shadow:inset 0 0 0 2px white; }
+.v-choice canvas { width:298px; border-radius:14px; background:black; }
+.v-choice b { font-weight:500; line-height:24px; letter-spacing:.5px; }
+.v-choice span { background:black; color:white; border:1px solid white; width:92%; align-self:center; border-radius:24px; line-height:42px; }
+.v-choice.selected span { background:white; color:black; }
+.v-dots { display:flex; margin-bottom:24px; justify-content:center; }
+.v-dots button[data-do] { width:24px; height:32px; display:grid; place-items:center; }
+.v-dots button::before { content:""; width:6px; height:6px; background:#444; border-radius:50%; }
+.v-dots .current::before { background:white; width:8px; height:8px; }
+.v-arrows { display:flex; justify-content:center; gap:32px; }
+@media (prefers-reduced-motion: reduce) {
+  .value-phone *,.value-phone *::before { transition:none !important; animation:none !important; }
+}

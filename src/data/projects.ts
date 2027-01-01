@@ -3,7 +3,7 @@ export interface ProjectDetails {
   subtitle: string;
   role: string;
   store: string;
-  gallery: { src: string; caption: string; phone?: boolean }[];
+  sideShots: string[];
   sections: { title: string; body: string }[];
 }
 
@@ -21,10 +21,6 @@ export interface ProjectRecord {
   details?: ProjectDetails;
 }
 
-const valueShot = (name: string, caption: string, phone = false) => ({
-  src: `/projects/value/${name}.png`, caption, phone,
-});
-
 // Keep real approved projects at the front; sample cards fill out the 5-card fan for preview.
 export const projects: ProjectRecord[] = [
   {
@@ -41,19 +37,7 @@ export const projects: ProjectRecord[] = [
       subtitle: 'Minimalist Monochrome Timer & Stopwatch',
       role: 'Solo personal project',
       store: 'https://play.google.com/store/apps/details?id=com.devvardhan.value',
-      gallery: [
-        valueShot('circle', 'Circle countdown', true),
-        valueShot('hourglass', 'Hourglass countdown', true),
-        valueShot('laps', 'Stopwatch and lap splits', true),
-        valueShot('setup', 'Setting a five-minute timer', true),
-        valueShot('overview', 'VALUE at a glance'),
-        valueShot('styles', 'Seven timer styles'),
-        valueShot('controls', 'Duration controls'),
-        valueShot('fullscreen', 'Portrait and landscape'),
-        valueShot('stopwatches', 'Four stopwatch styles'),
-        valueShot('sounds', 'Custom alarm sounds'),
-        valueShot('settings', 'Style and alarm settings'),
-      ],
+      sideShots: ['/projects/value/hourglass.png', '/projects/value/laps.png'],
       sections: [
         {
           title: 'Seven ways to see time',

@@ -21,12 +21,8 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
         <a target="_blank" rel="noopener noreferrer">View on Google Play ↗</a>
       </header>
       <figure>
-        <div class="detail-gallery" aria-label="Project screenshots" role="region" tabindex="0"></div>
-        <figcaption>
-          <button aria-label="Previous screenshot">←</button>
-          <span aria-live="polite"></span>
-          <button aria-label="Next screenshot">→</button>
-        </figcaption>
+        <div class="value-device"></div>
+        <figcaption>Try the app · Swipe to change modes</figcaption>
       </figure>
       <div class="detail-story"></div>
     </div>`;
@@ -54,47 +50,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   }
   story.append(stack, tech);
 
-  const strip = dialog.querySelector<HTMLElement>('.detail-gallery')!;
-  const caption = dialog.querySelector('figcaption span')!;
-  const shots = details.gallery;
-  for (const shot of shots) {
-    const image = new Image();
-    image.loading = 'lazy';
-    image.alt = shot.caption;
-    image.src = shot.src;
-    if (shot.phone) image.className = 'phone-shot';
-    const slide = document.createElement('div');
-    slide.append(image);
-    strip.append(slide);
-  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let index = 0;
-  function describe() {
-    caption.textContent = `${shots[index].caption} · ${index + 1}/${shots.length}`;
-  }
-  describe();
-  strip.onscroll = () => {
-    const next = Math.round(strip.scrollLeft / strip.clientWidth);
-    if (next !== index && shots[next]) {
-      index = next;
-      describe();
-    }
-  };
-  function step(direction: number) {
-    const next = (index + direction + shots.length) % shots.length;
-    const wrap = Math.abs(next - index) > 1;
-    strip.scrollTo({ left: next * strip.clientWidth, behavior: reduced || wrap ? 'instant' : 'smooth' });
-  }
-  const [prev, next] = dialog.querySelectorAll<HTMLButtonElement>('figcaption button');
-  prev.onclick = () => step(-1);
-  next.onclick = () => step(1);
-  dialog.onkeydown = (event) => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      step(event.key === 'ArrowLeft' ? -1 : 1);
-    }
-  };
-
   const back = dialog.querySelector<HTMLButtonElement>('.detail-close')!;
   const replay = dialog.querySelector<HTMLButtonElement>('.detail-replay')!;
   const isValue = project.id === 'value';
@@ -125,6 +81,10 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   if (isValue) dialog.classList.add('launching');
   document.body.append(dialog);
   dialog.showModal();
+  let dispose: (() => void) | undefined;
+  if (isValue) void import('./value/phone').then(({ mountPhone }) => {
+    if (dialog.open) dispose = mountPhone(dialog.querySelector<HTMLElement>('.value-device')!, reduced);
+  });
   const enter = dialog.animate(mask, { duration: reduced ? 0 : 450, easing: 'cubic-bezier(.5,0,.25,1)' });
   if (isValue) enter.onfinish = intro;
 
@@ -145,6 +105,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.oncancel = (event) => { event.preventDefault(); close(); };
   dialog.onclose = () => {
     cancelSplash?.();
+    dispose?.();
     dialog.remove();
     card.querySelector('button')?.focus({ preventScroll: true });
   };
