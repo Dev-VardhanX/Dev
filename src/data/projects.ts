@@ -91,7 +91,7 @@ export const projects: ProjectRecord[] = [
       title: 'PicEdit: Photo Toolkit',
       subtitle: 'An offline Android photo toolkit. No ads, no account, and your photos never leave your phone.',
       role: 'Solo personal project',
-      status: 'Under review',
+      status: 'Live',
       store: 'https://play.google.com/store/apps/details?id=com.devvardhan.imagetoolkit',
       storeLabel: 'Google Play ↗',
       caption: 'Try a tool with a photo from your device. Edits stay in this browser. Pro is simulated, and background removal uses a sample photo.',
