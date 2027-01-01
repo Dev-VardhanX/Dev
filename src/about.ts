@@ -1,5 +1,5 @@
 import './about.css';
-import { github, githubUrl, leetcode, leetcodeUrl } from './data/profiles';
+import { github, githubUrl, leetcode, leetcodeUrl, publicEmail } from './data/profiles';
 import {
   type GitHubActivity,
   type LeetCodeStats,
@@ -50,7 +50,11 @@ function buildProfileCard(): HTMLElement {
   photo.loading = 'lazy';
   photo.decoding = 'async';
 
-  head.append(photo, el('h3', 'about-name', ABOUT_PROFILE.name));
+  const identity = el('div');
+  const email = el('a', 'about-email', publicEmail);
+  email.href = `mailto:${publicEmail}`;
+  identity.append(el('h3', 'about-name', ABOUT_PROFILE.name), email);
+  head.append(photo, identity);
 
   const bio = el('p', 'about-bio', ABOUT_PROFILE.bio);
 

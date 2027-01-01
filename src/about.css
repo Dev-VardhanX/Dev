@@ -75,6 +75,15 @@
   letter-spacing: -.02em;
 }
 
+.about-email {
+  display: block;
+  margin-top: 5px;
+  font: 500 clamp(13px, 1.2vw, 16px)/1.35 var(--font-ui);
+  color: #165e94;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
 .about-bio {
   margin: 0 0 11px;
   font: 400 clamp(15px, 1.2vw, 17px)/1.46 var(--font-ui);

@@ -45,7 +45,7 @@ export interface GitHubActivity {
 
 export const ABOUT_PROFILE: AboutProfile = {
   name: 'Dev Vardhan',
-  bio: 'I like seeing how far I can take a simple idea. I started with a countdown timer and ended up drawing an hourglass that empties one grain at a time. That’s my favorite part of building apps.',
+  bio: 'I’m an Android developer who enjoys designing and building apps that solve everyday problems. I also explore AI, machine learning, and web development to bring my ideas to life. I care about how a product looks, feels, and works.',
   education: [
     {
       degree: 'B.Tech. in Computer Science and Engineering (AI & ML)',
