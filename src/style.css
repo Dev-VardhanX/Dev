@@ -340,7 +340,7 @@ h1 {
 .intro {
   position: absolute;
   left: 5%;
-  bottom: max(9%, 58px);
+  bottom: max(22%, 58px);
   margin: 0;
   font-size: clamp(14px, 1.72cqw, 3.35cqh);
   line-height: 1.33;
@@ -350,8 +350,7 @@ h1 {
 
 .intro strong {
   display: block;
-  font: 600 1.47em/1.2 var(--font-ui);
-  margin-bottom: .32em;
+  font: 600 1.6em/1.2 var(--font-ui);
 }
 
 .cue {
