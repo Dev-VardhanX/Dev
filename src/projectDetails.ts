@@ -2,6 +2,7 @@ import '@fontsource/roboto/latin-400.css';
 import '@fontsource/roboto/latin-500.css';
 import { playValueSplash } from './valueSplash';
 import { playPicEditSplash } from './picedit/splash';
+import { playTiloIntro } from './tilo/intro';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
 function shutterFrames(rect: DOMRect) {
@@ -17,11 +18,19 @@ function shutterFrames(rect: DOMRect) {
   ];
 }
 
+function tileRevealFrames() {
+  return [
+    { clipPath: 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)', opacity: 0.4 },
+    { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', opacity: 1 },
+  ];
+}
+
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
   const isValue = project.id === 'value';
   const isPicEdit = project.id === 'picedit';
-  const hasSplash = isValue || isPicEdit;
-  const deviceClass = isPicEdit ? 'picedit-device' : 'value-device';
+  const isTilo = project.id === 'tilo';
+  const hasSplash = isValue || isPicEdit || isTilo;
+  const deviceClass = isPicEdit ? 'picedit-device' : isTilo ? 'tilo-device' : 'value-device';
 
   const dialog = document.createElement('dialog');
   dialog.className = 'project-detail';
@@ -30,14 +39,18 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.innerHTML = `
     <div class="detail-nav">
       <button class="detail-close" autofocus>← Back to portfolio</button>
-      <button class="detail-replay">Replay splash ↻</button>
+      <button class="detail-replay">${isTilo ? 'Replay intro ↻' : 'Replay splash ↻'}</button>
     </div>
     <div class="detail-body">
       <header>
         <img alt="" width="56" height="56">
         <div><small></small><h3 id="detail-title"></h3></div>
         <p></p>
-        <a target="_blank" rel="noopener noreferrer"></a>
+        ${
+          details.store
+            ? '<a target="_blank" rel="noopener noreferrer"></a>'
+            : `<span class="detail-status-pill">${details.status ?? 'Closed testing'}</span>`
+        }
       </header>
       <figure>
         <div class="${deviceClass}"></div>
@@ -49,9 +62,11 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.querySelector('small')!.textContent = details.role;
   dialog.querySelector('h3')!.textContent = project.name;
   dialog.querySelector('p')!.textContent = details.subtitle;
-  const storeLink = dialog.querySelector('a')!;
-  storeLink.href = details.store;
-  storeLink.textContent = details.storeLabel ?? 'View on Google Play ↗';
+  const storeLink = dialog.querySelector('header a') as HTMLAnchorElement | null;
+  if (storeLink && details.store) {
+    storeLink.href = details.store;
+    storeLink.textContent = details.storeLabel ?? 'View on Google Play ↗';
+  }
   dialog.querySelector('figcaption')!.textContent =
     details.caption ?? 'Try the app · Swipe to change modes';
 
@@ -85,10 +100,12 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   const center = (rect.x + rect.width / 2) + 'px ' + (rect.y + rect.height / 2) + 'px';
   const mask = isPicEdit
     ? shutterFrames(card.getBoundingClientRect())
-    : [
-        { clipPath: 'circle(0px at ' + center + ')' },
-        { clipPath: 'circle(150vmax at ' + center + ')' },
-      ];
+    : isTilo
+      ? tileRevealFrames()
+      : [
+          { clipPath: 'circle(0px at ' + center + ')' },
+          { clipPath: 'circle(150vmax at ' + center + ')' },
+        ];
 
   const body = dialog.querySelector<HTMLElement>('.detail-body')!;
   let cancelSplash: (() => void) | undefined;
@@ -98,7 +115,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     cancelSplash?.();
     dialog.classList.add('launching');
     body.inert = true;
-    const play = isPicEdit ? playPicEditSplash : playValueSplash;
+    const play = isPicEdit ? playPicEditSplash : isTilo ? playTiloIntro : playValueSplash;
     cancelSplash = play(dialog, reduced, () => {
       cancelSplash = undefined;
       dialog.classList.remove('launching');
@@ -132,11 +149,15 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     void import('./picedit/phone').then(({ mountPicEditPhone }) => {
       if (dialog.open) dispose = mountPicEditPhone(dialog.querySelector<HTMLElement>('.picedit-device')!);
     });
+  } else if (isTilo) {
+    void import('./tilo/phone').then(({ mountTiloPhone }) => {
+      if (dialog.open) dispose = mountTiloPhone(dialog.querySelector<HTMLElement>('.tilo-device')!);
+    });
   }
 
   const enter = dialog.animate(mask, {
-    duration: reduced ? 0 : isPicEdit ? 420 : 450,
-    easing: isPicEdit ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
+    duration: reduced ? 0 : isPicEdit ? 420 : isTilo ? 380 : 450,
+    easing: isPicEdit || isTilo ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
   });
   if (hasSplash) enter.onfinish = intro;
 
@@ -146,7 +167,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     cancelSplash?.();
     if (reduced) return dialog.close();
     if (enter.playState === 'finished') {
-      dialog.animate(mask, { direction: 'reverse', duration: 320, easing: 'ease-in-out' })
+      dialog.animate(mask, { direction: 'reverse', duration: 300, easing: 'ease-in-out' })
         .onfinish = () => dialog.close();
     } else {
       enter.onfinish = () => dialog.close();

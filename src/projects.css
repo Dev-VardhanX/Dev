@@ -179,6 +179,14 @@ html:has(.clay-arena .is-held) {
   --card-btn-shadow: #8c280b;
 }
 
+.fan-card[data-palette='lime'] {
+  --card-surface: #e9f99a;
+  --card-ink: #1c1c1a;
+  --card-art-bg: linear-gradient(160deg, #faf9f4 0%, #e0fa63 100%);
+  --card-btn-bg: #1c1c1a;
+  --card-btn-shadow: #000000;
+}
+
 .fan-card-surface {
   position: relative;
   display: flex;
@@ -624,14 +632,17 @@ html:has(.clay-arena .is-held) {
 
 /* App screens on featured cards */
 .fan-card[data-id="value"].is-front,
-.fan-card[data-id="picedit"].is-front { cursor: pointer; }
+.fan-card[data-id="picedit"].is-front,
+.fan-card[data-id="tilo"].is-front { cursor: pointer; }
 .fan-card-head img { border-radius: 10px; }
 .fan-card-head img + h3 { margin-right: auto; }
 .fan-card-head img ~ .fan-card-badge { background: #e5fff0; color: #116447; font-size: 10px; }
 .fan-card-head img ~ .fan-card-badge[data-status="review"] { background: #fff3d6; color: #8c4b00; }
+.fan-card-head img ~ .fan-card-badge[data-status="testing"] { background: #1c1c1a; color: #e0fa63; }
 .fan-card button.fan-btn { border: 0; cursor: pointer; }
 .fan-card[data-id="value"] .fan-phone-frame,
-.fan-card[data-id="picedit"] .fan-phone-frame {
+.fan-card[data-id="picedit"] .fan-phone-frame,
+.fan-card[data-id="tilo"] .fan-phone-frame {
   position: absolute;
   aspect-ratio: 1080 / 2400;
   border: 2px solid #333640;
@@ -639,15 +650,22 @@ html:has(.clay-arena .is-held) {
   transform: none;
   z-index: 1;
 }
+.fan-card[data-id="tilo"] .fan-phone-frame {
+  background: #f6f5ef;
+  border-color: #191917;
+}
 .fan-card[data-id="value"] .fan-phone-frame img,
-.fan-card[data-id="picedit"] .fan-phone-frame img { object-fit: contain; }
+.fan-card[data-id="picedit"] .fan-phone-frame img,
+.fan-card[data-id="tilo"] .fan-phone-frame img { object-fit: contain; }
 .fan-card[data-id="value"] .fan-phone-frame:nth-child(2),
-.fan-card[data-id="picedit"] .fan-phone-frame:nth-child(2) {
+.fan-card[data-id="picedit"] .fan-phone-frame:nth-child(2),
+.fan-card[data-id="tilo"] .fan-phone-frame:nth-child(2) {
   transform: translate(-100%, 6%) rotate(-11deg) scale(.87);
   z-index: 0;
 }
 .fan-card[data-id="value"] .fan-phone-frame:nth-child(3),
-.fan-card[data-id="picedit"] .fan-phone-frame:nth-child(3) {
+.fan-card[data-id="picedit"] .fan-phone-frame:nth-child(3),
+.fan-card[data-id="tilo"] .fan-phone-frame:nth-child(3) {
   transform: translate(100%, 6%) rotate(11deg) scale(.87);
   z-index: 0;
 }
@@ -739,7 +757,8 @@ html:has(.project-detail[open]) { background: black; }
   top: 0;
 }
 .value-device,
-.picedit-device {
+.picedit-device,
+.tilo-device {
   position: relative;
   width: min(100%, 375px, (100dvh - 169px) * .45);
   aspect-ratio: 412/915;
@@ -748,6 +767,82 @@ html:has(.project-detail[open]) { background: black; }
   background: #000;
   box-shadow: 0 0 0 3px #222, 0 0 0 5px #666, 0 0 0 6px #171717;
   border-radius: 12% / 5.4%;
+}
+html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
+.project-detail[data-project="tilo"] {
+  --card-chip-bg: #1c1c1a;
+  --card-ink: #f6f5ef;
+  background:
+    linear-gradient(rgba(25, 25, 23, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(25, 25, 23, 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    #f6f5ef;
+  color: #1c1c1a;
+  color-scheme: light;
+}
+.project-detail[data-project="tilo"] .detail-nav button {
+  color: #1c1c1a;
+  font-weight: 600;
+}
+.project-detail[data-project="tilo"] .detail-nav button:hover {
+  background: #e0fa63;
+  color: #191917;
+}
+.project-detail[data-project="tilo"] .detail-body header img {
+  display: block;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  box-shadow: 4px 4px 0 #191917;
+}
+.project-detail[data-project="tilo"] .detail-body small {
+  font-family: 'Space Mono', monospace;
+  color: #4a4741;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.project-detail[data-project="tilo"] .detail-body header h3 {
+  font-family: 'Space Grotesk', Roboto, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #191917;
+}
+.project-detail[data-project="tilo"] .detail-body header p {
+  color: #3f3d37;
+}
+.project-detail[data-project="tilo"] .detail-status-pill {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #1c1c1a;
+  color: #e0fa63;
+  font: 700 13px/1 'Space Grotesk', sans-serif;
+  letter-spacing: 0.03em;
+  box-shadow: 3px 3px 0 #ff623a;
+}
+.project-detail[data-project="tilo"] .detail-body figcaption {
+  color: #555750;
+}
+.project-detail[data-project="tilo"] .detail-story h4 {
+  font-family: 'Space Grotesk', Roboto, sans-serif;
+  font-weight: 700;
+  color: #191917;
+}
+.project-detail[data-project="tilo"] .detail-story p {
+  color: #3f3d37;
+}
+.project-detail[data-project="tilo"] .detail-story .fan-card-tech li {
+  background: #ffffff;
+  color: #191917;
+  border: 2px solid #191917;
+  box-shadow: 2px 2px 0 #191917;
+  font-weight: 600;
+}
+.project-detail[data-project="tilo"] .tilo-device {
+  background: #f6f5ef;
+  box-shadow: 0 0 0 3px #191917, 0 0 0 5px #383834, 0 24px 56px rgba(25, 25, 23, 0.24);
+}
+@media (max-width: 720px), (max-height: 480px) {
+  .tilo-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
+  .project-detail[data-project="tilo"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 .project-detail[data-project="picedit"] {
   --card-chip-bg: #1e1e1e;

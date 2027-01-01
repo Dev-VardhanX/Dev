@@ -18,7 +18,7 @@ export interface ProjectRecord {
   alt: string;
   demo?: string;
   screenshot: string;
-  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral';
+  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime';
   isPhoneShot?: boolean;
   isSample?: boolean;
   details?: ProjectDetails;
@@ -115,16 +115,56 @@ export const projects: ProjectRecord[] = [
     },
   },
   {
-    id: 'forecast',
-    name: 'Pocket Forecast',
-    description: 'A weather app for planning an evening out. Compare temperatures and watch how quickly it cools after sunset.',
-    tech: ['Kotlin', 'Retrofit', 'Jetpack Compose'],
-    alt: 'A sunset over hills with the evening forecast for Bengaluru',
-    demo: '/projects/demo.html?forecast',
-    screenshot: '/projects/forecast.svg',
-    palette: 'lavender',
+    id: 'tilo',
+    name: 'Tilo',
+    description: 'An Android widget and wallpaper studio with 105 active widgets, nine Day Trip themes, and live customization.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Material 3', 'DataStore', 'WorkManager', 'ExifInterface', 'Google Play Billing', 'KSP'],
+    alt: 'Tilo showing its Explore widget library, live Day Trip theme editor, and wallpapers',
+    screenshot: '/projects/tilo/shot-explore.png',
+    palette: 'lime',
     isPhoneShot: true,
-    isSample: true,
+    details: {
+      icon: '/projects/tilo/icon.svg',
+      subtitle: 'Widgets & Wallpapers · 105 Active Widgets, 9 Themes',
+      role: 'Solo personal project',
+      status: 'Closed testing',
+      store: '',
+      caption: 'Try the app · Finish the setup guide, customize a live widget, or browse wallpapers',
+      sideShots: [
+        '/projects/tilo/shot-editor.png',
+        '/projects/tilo/shot-wallpapers.png',
+      ],
+      sections: [
+        {
+          title: 'Overview',
+          body: 'Tilo is a native Android widgets and wallpapers app with 121 registered widget providers (105 active in the Explore library plus 16 retired compatibility entries) alongside 24 bundled wallpapers. Categories span Clocks, Today & calendar, Weather & sky, Plan & focus, Timers & routines, Device controls, Personal touches, and more.',
+        },
+        {
+          title: 'The idea',
+          body: 'Most widget packs scatter styles across rigid one-off templates. Tilo separates widget layouts from visual looks through a shared theme layer so you can swap any widget between nine cohesive palettes—and even bulk-apply a single look to every widget placed on your home screen with one-step undo.',
+        },
+        {
+          title: 'Key features',
+          body: 'Explore organizes widgets into horizontal category carousels, a category drawer, saved favorites, Free/Pro filters, and multi-word search. Tapping any widget opens a live editor with real-time theme previews across Day Trip, Moonbeam, Linen, Matcha, Honey, Sorbet, Lagoon, Ember, and Aurora. My Widgets lists placed instances with bulk “Apply look to all” and undo, while Wallpapers pairs 8 original geometric prints with 16 scenic backdrops.',
+        },
+        {
+          title: 'Design',
+          body: 'The app shell pairs warm paper cream (#F6F5EF / #FAF9F4), charcoal ink (#1C1C1A), acid-lime (#E0FA63) active pills, and soft pastel onboarding accents with crisp geometric widgets. Display headings use Space Grotesk Bold and metadata uses Space Mono Bold, with Zilla Slab and Barlow Condensed bundled for theme styles.',
+        },
+        {
+          title: 'Behind the build',
+          body: 'Built on Jetpack Compose, AppWidget providers rendered via custom Canvas drawing (`DayTrip` & `TripTheme`), Room for local widget data, DataStore for preferences, WorkManager for scheduled refreshes, and Play Billing for a one-time Pro unlock. `allowBackup` is disabled because Android widget IDs do not survive restore across devices; a local backup/restore flow handles migration instead.',
+        },
+        {
+          title: 'My contribution',
+          body: 'Solo developer—I designed the visual system and 4-tile launcher icon, built the Compose UI and onboarding guide, implemented the Canvas widget renderers, Room/DataStore persistence, Play Billing integration, and wallpaper library.',
+        },
+        {
+          title: 'Notes on this web preview',
+          body: 'Tilo’s Android app has no separate splash screen—it opens straight into the Setup Guide on first launch or Explore thereafter. This portfolio adds a brief 4-tile geometric logo intro (derived from `trip_logo.xml`) before launching the real Setup Guide. Thirty-two representative widgets and twelve wallpapers are bundled here to keep the lazy chunk light; widgets like Analog Clock, Daybook Clock, Counter, Tasks, Sticky Note, Pomodoro, Battery, and Year Progress run live in the editor. Native launcher pinning, Room backup, NotificationListenerService (Music), UsageStatsManager (Screen Time), and Play Billing are simulated locally.',
+        },
+      ],
+    },
   },
   {
     id: 'sample-03',

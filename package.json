@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "start": "node server/start.mjs",
-    "test": "node --test server/profiles.test.mjs server/wall.test.mjs src/ropeSim.test.mjs src/valueSplash.test.mjs src/value/clock.test.mjs src/picedit/splash.test.mjs src/picedit/math.test.mjs"
+    "test": "node --test server/profiles.test.mjs server/wall.test.mjs src/ropeSim.test.mjs src/valueSplash.test.mjs src/value/clock.test.mjs src/picedit/splash.test.mjs src/picedit/math.test.mjs src/tilo/themes.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^6.0.1",
