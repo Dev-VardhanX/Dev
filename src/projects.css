@@ -1283,9 +1283,6 @@ html:has(.project-detail[data-project="liltnib"][open]) { background: #bfe6ff; }
   background: #a8deff;
   box-shadow: 0 0 0 3px #171b43, 0 0 0 5px #ffdb48, 0 24px 56px rgba(23, 27, 67, 0.24);
 }
-@media (max-width: 720px), (max-height: 480px) {
-  .project-detail[data-project="liltnib"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
-}
 html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
 .project-detail[data-project="tilo"] {
   --card-chip-bg: #1c1c1a;
@@ -1358,9 +1355,6 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
   background: #f6f5ef;
   box-shadow: 0 0 0 3px #191917, 0 0 0 5px #383834, 0 24px 56px rgba(25, 25, 23, 0.24);
 }
-@media (max-width: 720px), (max-height: 480px) {
-  .project-detail[data-project="tilo"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
-}
 .project-detail[data-project="picedit"] {
   --card-chip-bg: #1e1e1e;
   --card-ink: #f2f2f2;
@@ -1370,18 +1364,23 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
     #0a0a0a;
   color: #f2f2f2;
 }
-.project-detail:is([data-project="picedit"], [data-project="value"]) .detail-body header {
+.project-detail.has-featured-stack .detail-body header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 20px clamp(12px, 1.4vw, 20px);
   container-type: inline-size;
 }
-.project-detail:is([data-project="picedit"], [data-project="value"]) header :is(p, .detail-links) {
+.project-detail.has-featured-stack header > :is(p, .detail-links, .detail-status-pill) {
   grid-column: 1 / -1;
   margin: 0;
 }
-.project-detail:is([data-project="picedit"], [data-project="value"]) .detail-links .detail-status-pill { margin: 0; }
+.project-detail.has-featured-stack header .detail-status-pill { justify-self: start; margin: 0; }
+.project-detail.has-featured-stack .detail-body header img {
+  width: clamp(46px, 14cqw, 72px);
+  height: auto;
+  margin: 0;
+}
 .project-detail[data-project="picedit"] .detail-body header h3 {
   font-size: clamp(24px, 7.8cqw, 44px);
   margin: 4px 0 0;
@@ -1395,9 +1394,6 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
   display: block;
   border-radius: 14px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-  width: clamp(46px, 14cqw, 72px);
-  height: auto;
-  margin: 0;
   border: 1px solid #ffffff1f;
 }
 .project-detail[data-project="picedit"] .detail-body small {
@@ -1438,18 +1434,20 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
   z-index: 40;
   opacity: 0;
 }
-.project-detail[data-project="value"] .detail-body header h3 {
+.project-detail:is([data-project="value"], [data-project="tilo"], [data-project="liltnib"]) .detail-body header h3 {
+  width: fit-content;
   font-size: clamp(32px, 10cqw, 56px);
   margin: 4px 0 0;
 }
-.project-detail[data-project="value"] .detail-body small { display: block; font-size: clamp(10px, 2.6cqw, 12px); }
+.project-detail:is([data-project="value"], [data-project="tilo"], [data-project="liltnib"]) .detail-body small { display: block; font-size: clamp(10px, 2.6cqw, 12px); }
 .project-detail[data-project="value"] .detail-stack li::before { background: #ccc; }
 .project-detail[data-project="value"] .detail-points strong { color: white; }
 .detail-stack {
   padding: 22px 0 24px;
   margin: 0 0 26px;
-  border-block: 1px solid #ffffff21;
+  border-block: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 }
+.project-detail[data-project="tilo"] .detail-stack li::before { background: #c8e837; }
 .detail-stack .fan-card-tech { gap: 9px; margin-top: 14px; }
 .detail-stack .fan-card-tech li::before {
   content: '';

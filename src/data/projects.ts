@@ -185,7 +185,7 @@ export const projects: ProjectRecord[] = [
     isPhoneShot: true,
     details: {
       icon: '/projects/liltnib/icon-fg.png',
-      subtitle: 'Musical Drawing Studio · Draw Your Sound',
+      subtitle: 'Draw a line, hear a melody, then add another stroke to change the loop.',
       role: 'Solo personal project',
       status: 'Closed testing',
       store: '',
@@ -196,8 +196,16 @@ export const projects: ProjectRecord[] = [
       ],
       sections: [
         {
-          title: 'Draw a loop',
-          body: 'I wanted to make composing feel like doodling. Draw from left to right to place notes in time. Move up or down to change the pitch.',
+          title: 'Why I made LiltNib',
+          body: 'I watched my little brother play with an app that turned drawings into music. He’d start drawing, and just as he got into it, another ad would pop up. I loved the idea of making music with a doodle. I wanted him to have more time to actually play.',
+        },
+        {
+          title: 'Making room for play',
+          body: 'I wanted to see if I could support the app without constantly interrupting someone mid-doodle. LiltNib shows ads occasionally and offers an optional paid subscription.',
+        },
+        {
+          title: 'How a drawing becomes music',
+          body: 'Draw from left to right to place notes in time. Move up for higher notes and down for lower ones. When the loop starts over, add another line and listen to what changes.',
         },
         {
           title: 'Try it',
@@ -205,7 +213,7 @@ export const projects: ProjectRecord[] = [
         },
         {
           title: 'Behind the build',
-          body: 'I trace every grid cell a stroke crosses, even between pointer events. Fast gestures still trigger the notes they pass through. The Android app supports 24 voices and nine color palettes.',
+          body: 'LiltNib checks every grid cell a stroke crosses, even when you draw quickly. That way, a fast swipe still plays the notes in between. The Android app supports 24 voices and nine color palettes.',
         },
         {
           title: 'In this preview',

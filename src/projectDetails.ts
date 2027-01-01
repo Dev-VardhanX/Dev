@@ -118,7 +118,9 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
             : 'value-device';
 
   const dialog = document.createElement('dialog');
+  const featuredStack = isValue || isPicEdit || isTilo || isLilt;
   dialog.className = 'project-detail';
+  dialog.classList.toggle('has-featured-stack', featuredStack);
   dialog.dataset.project = project.id;
   dialog.setAttribute('aria-label', project.name);
   dialog.innerHTML = `
@@ -167,7 +169,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     pill.className = 'detail-status-pill';
     pill.textContent = details.status ?? 'On Google Play';
     const links = dialog.querySelector('.detail-links')!;
-    if (isValue || isPicEdit) links.append(pill);
+    if (featuredStack) links.append(pill);
     else links.before(pill);
   }
   dialog.querySelector('figcaption')!.textContent =
@@ -207,7 +209,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     item.textContent = name;
     tech.append(item);
   }
-  if (isValue || isPicEdit) {
+  if (featuredStack) {
     const section = document.createElement('section');
     section.className = 'detail-stack';
     section.append(stack, tech);
