@@ -167,7 +167,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     pill.className = 'detail-status-pill';
     pill.textContent = details.status ?? 'On Google Play';
     const links = dialog.querySelector('.detail-links')!;
-    if (isPicEdit) links.append(pill);
+    if (isValue || isPicEdit) links.append(pill);
     else links.before(pill);
   }
   dialog.querySelector('figcaption')!.textContent =
@@ -207,7 +207,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     item.textContent = name;
     tech.append(item);
   }
-  if (isPicEdit) {
+  if (isValue || isPicEdit) {
     const section = document.createElement('section');
     section.className = 'detail-stack';
     section.append(stack, tech);

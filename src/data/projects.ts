@@ -34,7 +34,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'value',
     name: 'VALUE',
-    description: 'Watch time pass in seven styles, or track laps to the hundredth of a second.',
+    description: 'My first app on Google Play. A free, monochrome timer and stopwatch.',
     tech: ['Kotlin', 'Jetpack Compose', 'Material 3', 'DataStore', 'Android Foreground Services', 'Exact Alarms', 'Python'],
     alt: 'VALUE counting down from five minutes inside a white ring',
     screenshot: '/projects/value/circle.png',
@@ -42,26 +42,41 @@ export const projects: ProjectRecord[] = [
     isPhoneShot: true,
     details: {
       icon: '/projects/value/icon.png',
-      subtitle: 'Minimalist Monochrome Timer & Stopwatch',
+      subtitle: 'A minimalist timer and stopwatch. My first Android app on Google Play.',
       role: 'Solo personal project',
+      status: 'Free',
       store: 'https://play.google.com/store/apps/details?id=com.devvardhan.value',
+      caption: 'Try the timer or stopwatch. This preview uses browser tones and sounds alarms only while the demo is open.',
       sideShots: ['/projects/value/hourglass.png', '/projects/value/laps.png'],
       sections: [
         {
-          title: 'A quieter clock',
-          body: 'I used motion to show how much time is left. Watch an hourglass empty, a wave recede or a grid fade one dot at a time.',
+          title: 'Why I built VALUE',
+          body: 'I’d built a few Android apps, including a weather app, but I’d never published one. I kept wondering why anyone would choose my weather app over the one already on their phone.',
         },
         {
-          title: 'Two clocks at once',
-          body: 'Start a timer, then switch to the stopwatch. Both keep running. Record up to 99 laps and compare your fastest and slowest splits.',
+          title: 'Starting small',
+          body: 'I picked something I use all the time. A timer should be easy to read and stay out of the way. I kept the interface black and white and put the personality into how time passes, from sand falling through an hourglass to the digits on a flip clock.',
         },
         {
-          title: 'Behind the build',
-          body: 'I separated timekeeping from animation. Every frame reads Android’s elapsed clock, so dropped frames don’t change the countdown. A foreground service handles lock-screen controls and an exact alarm signals the finish.',
+          title: 'What it offers',
+          body: 'VALUE works offline and is completely free. No ads, accounts, tracking or payments.',
+          points: [
+            { label: 'Timer', text: 'Choose from seven styles, go full screen and pick a custom alarm sound.' },
+            { label: 'Stopwatch', text: 'Choose from four styles and record up to 99 laps. Your fastest and slowest splits are highlighted.' },
+            { label: 'Both at once', text: 'Switch between the timer and stopwatch without interrupting either one.' },
+          ],
         },
         {
-          title: 'In this preview',
-          body: 'The Android app works offline without ads, accounts or tracking. The preview uses browser tones and only sounds alarms while the demo is open.',
+          title: 'My contribution',
+          body: 'I came up with the idea and designed how VALUE should look and feel. AI agents wrote the code under my direction. I tested the app and handled publishing it on Google Play.',
+        },
+        {
+          title: 'My first Play Store rejection',
+          body: 'I’d made the GitHub repository hosting my privacy policy private. The link I submitted with the app no longer worked, and Google Play rejected my first submission. I made the repository public again, resubmitted VALUE and got it published. That’s when I learned how much there is to shipping an app after the code is done.',
+        },
+        {
+          title: 'What’s next',
+          body: 'I’m considering home screen widgets so you can start a timer without opening the app.',
         },
       ],
     },
