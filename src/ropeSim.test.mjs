@@ -239,3 +239,42 @@ test('a gust travels across hanging sheets while the clip stays fixed', () => {
   assert.ok(Math.max(...edge) - Math.min(...edge) > .65);
   assert.ok(samples.some(t => Math.abs(windAngle(t, .3, 1, 1) - windAngle(t, 1.77, 1, 1)) > .4));
 });
+
+test('button return lifts the fallen braid continuously and settles without launch velocity', () => {
+  for (const width of [375, 1440]) {
+    const rope = setup(width);
+    rope.setBounds(-1500, 6000);
+    rope.leftAttached = rope.rightAttached = false;
+    rope.nodes.forEach((node, i) => {
+      node.y = 4800 + i;
+      node.x = width / 2 + i;
+    });
+    const lift = rope.beginReturn();
+    lift(0);
+    assert.equal(rope.nodes[0].y, 4800);
+    lift(.5);
+    assert.ok(rope.bothDetached);
+    assert.equal(rope.nodes[0].y, 2415);
+    assert.ok(rope.nodes[15].y > rope.nodes.at(-1).y);
+    lift(1);
+    assert.equal(rope.isDetached, false);
+    assert.equal(rope.nodes[0].x, 20);
+    assert.equal(rope.nodes.at(-1).x, width - 20);
+    for (let i = 0; i < 60; i++) {
+      rope.step(1 / 60);
+      assert.ok(rope.nodes.every(n => n.y > 0 && n.y < 100));
+    }
+  }
+});
+
+test('returning one end keeps the attached knot fixed', () => {
+  const rope = setup(900);
+  rope.leftAttached = false;
+  rope.nodes[0].y = 400;
+  const lift = rope.beginReturn();
+  for (const progress of [0, .2, .6, .9, 1]) {
+    lift(progress);
+    assert.equal(rope.nodes.at(-1).y, rope.rightHookY);
+    assert.equal(rope.nodes.at(-1).x, rope.rightHookX);
+  }
+});

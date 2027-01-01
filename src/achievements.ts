@@ -171,6 +171,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   let draggedCert = false;
   let pointerX = 0, pointerY = 0;
   const footer = document.getElementById('contact')!;
+  let returning: ((dt: number) => void) | undefined;
   let overlay = false;
   let overlayTop = 0;
 
@@ -204,7 +205,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     sheet.append(image);
     button.append(sheet);
     button.addEventListener('click', event => {
-      if (draggedCert && event.detail) return;
+      if (returning || (draggedCert && event.detail)) return;
       const caption = document.createElement('p');
       const title = document.createElement('strong');
       title.textContent = record.title;
@@ -212,7 +213,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       openPreview(index, sheet, caption);
     });
     button.addEventListener('pointerdown', e => {
-      if (reduced.matches || !e.isPrimary || e.button !== 0) return;
+      if (returning || reduced.matches || !e.isPrimary || e.button !== 0) return;
       if (!paperSim || certRopeDrag || ropeDragId !== null) return;
       button.setPointerCapture(e.pointerId);
       draggedCert = false;
@@ -362,7 +363,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     section.classList.toggle('is-rope-detached', isDet);
     const wasOverlay = overlay;
     updateView();
-    reattachBtn.hidden = !isDet;
+    reattachBtn.hidden = !isDet || !!returning;
+    if (returning) return;
     loose.update(rope, overlayTop + window.scrollY, anchors, ropeTs);
     if (wasOverlay && !overlay) draw(1 / 60);
   }
@@ -409,7 +411,10 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
       anchors[i].x = ropeSample.x;
       anchors[i].y = ropeSample.y;
       anchors[i].ropeAngle = ropeSample.angle;
-      loose.syncAnchor(anchors[i], i);
+      if (!returning) {
+        anchors[i].foldScale = undefined;
+        loose.syncAnchor(anchors[i], i);
+      }
       anchors[i].clearance = rope.floorY - ropeSample.y;
     }
   }
@@ -452,13 +457,14 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     last = now;
 
     if (paperSim) {
+      returning?.(dtSec);
       if (rope.isDragging) followPointer(dtSec);
       if (overlay || rope.isDragging || rope.isDetached) {
         const bounds = measureBounds();
         rope.setBounds(bounds.topY, bounds.floorY);
         onDetachStateChanged();
       }
-      if (!loose.active) rope.step(dtSec);
+      if (!returning && !loose.active) rope.step(dtSec);
       draw(dtSec);
 
       frame = requestAnimationFrame(tick);
@@ -480,9 +486,36 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   }
 
   reattachBtn.onclick = () => {
-    rope.reattachBoth();
+    if (returning || rope.isDragging || !rope.isDetached) return;
+    const lift = rope.beginReturn();
+    const angles = anchors.map(a => a.physicalAngle);
+    loose.clear();
+    const startY = window.scrollY;
+    const rect = section.getBoundingClientRect();
+    const travel = rect.top + (rect.height - window.innerHeight) / 2;
+    const distance = Math.max(Math.abs(travel), ...rope.nodes.map(n => Math.abs(n.y - PEG_PIVOT_Y)));
+    const duration = .72 + Math.min(.72, distance / 5200);
+    let elapsed = 0;
+    returning = dt => {
+      elapsed += dt;
+      const t = Math.min(1, elapsed / duration);
+      const progress = t * t * (3 - 2 * t);
+      lift(progress);
+      window.scrollTo({ top: startY + travel * progress, behavior: 'instant' });
+      for (const [i, angle] of angles.entries()) {
+        if (angle === undefined) continue;
+        anchors[i].foldScale = Math.max(0, 1 - t * 3);
+        if (!anchors[i].foldScale) anchors[i].flex = undefined;
+        // Unwind a tumbling sheet along the shortest arc, then release it
+        // early enough for the paper pendulum to swing under its own weight.
+        const u = Math.min(1, t / .74);
+        anchors[i].physicalAngle = u < 1
+          ? Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - u * u * (3 - 2 * u))
+          : undefined;
+      }
+      if (t === 1) returning = undefined;
+    };
     onDetachStateChanged();
-    section.scrollIntoView({ block: 'center', behavior: 'smooth' });
     sync();
   };
 
@@ -557,7 +590,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   };
 
   function beginRopeDrag(e: PointerEvent, explicitEnd?: RopeEnd) {
-    if (reduced.matches || !e.isPrimary || e.button !== 0 || !paperSim || certRopeDrag || ropeDragId !== null) return;
+    if (returning || reduced.matches || !e.isPrimary || e.button !== 0 || !paperSim || certRopeDrag || ropeDragId !== null) return;
     e.stopPropagation();
     e.preventDefault();
     const p = clientToRope(e.clientX, e.clientY);
@@ -576,6 +609,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   ropeDom.hitPath.addEventListener('pointerdown', e => beginRopeDrag(e));
 
   function handleHookActivate(side: RopeEnd) {
+    if (returning) return;
     if (side === 'left' && !rope.leftAttached) {
       rope.reattach('left');
       onDetachStateChanged();
@@ -667,6 +701,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   reduced.onchange = () => {
     viewport.scrollLeft = 0;
     if (reduced.matches) {
+      returning = undefined;
       release();
       rope.reattachBoth();
       onDetachStateChanged();

@@ -324,6 +324,29 @@ export class RopeSimulation {
     }
   }
 
+  // Guide a dropped line home without feeding a multi-screen displacement
+  // into Verlet velocity. Leave some sag for the solver to take up on landing.
+  public beginReturn() {
+    const start = this.nodes.map(n => ({ x: (n.x - this.leftHookX) / this.restSpan, y: n.y }));
+    return (progress: number) => {
+      const wave = Math.sin(Math.PI * progress);
+      const slack = Math.min(82, this.restSpan * .12) * wave;
+      for (let i = 0; i <= LAST; i++) {
+        const t = i / LAST;
+        const weight = i === LAST ? 0 : Math.sin(t * Math.PI);
+        const x = this.leftHookX + this.restSpan * (start[i].x + (t - start[i].x) * progress);
+        const hookY = this.leftHookY + (this.rightHookY - this.leftHookY) * t;
+        const sag = Math.min(42, this.restSpan * .042) * progress;
+        const y = start[i].y + (hookY - start[i].y) * progress + weight * (slack + sag);
+        this.pinNode(i, x, y);
+      }
+      if (progress >= 1) {
+        this.reattach('left');
+        this.reattach('right');
+      }
+    };
+  }
+
   public reattachBoth(): void {
     this.dragIndex = -1;
     this.resetNodes();

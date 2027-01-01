@@ -18,6 +18,7 @@ export interface PaperAnchor {
   clearance: number;
   physicalAngle?: number;
   flex?: PaperFlex;
+  foldScale?: number;
 }
 
 interface PaperBody {
@@ -357,12 +358,12 @@ export class PaperClothesline {
       a.pegAngle = b.currentTilt;
       b.anchorX = a.x - a.pegLength * Math.sin(a.pegAngle);
       b.anchorY = a.y + a.pegLength * Math.cos(a.pegAngle);
-      this.uploadBodyGeometry(b, i, a.flex);
+      this.uploadBodyGeometry(b, i, a.flex, a.foldScale);
     });
     this.renderer.render(this.scene, this.camera);
   }
 
-  private uploadBodyGeometry(b: PaperBody, index: number, flex?: PaperFlex): void {
+  private uploadBodyGeometry(b: PaperBody, index: number, flex?: PaperFlex, foldScale = 1): void {
     const pos = b.geo.attributes.position as THREE.BufferAttribute;
     const shadow = b.shadowGeo.attributes.position as THREE.BufferAttribute;
     const lift = b.shadowGeo.attributes.aLift as THREE.BufferAttribute;
@@ -375,7 +376,7 @@ export class PaperClothesline {
     for (let c = 0; c < NX; c++) {
       const u = 2 * c / COLS - 1;
       const x = u * b.w * .5;
-      const fold = flex?.foldAt(c / COLS) ?? 0;
+      const fold = (flex?.foldAt(c / COLS) ?? 0) * foldScale;
       let down = 0, z = 0;
       for (let r = 0; r < NY; r++) {
         if (r > 0) {
