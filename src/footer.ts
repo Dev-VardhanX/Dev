@@ -869,9 +869,6 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
       activePointerId = e.pointerId;
       dragClientX = e.clientX;
       dragClientY = e.clientY;
-      downClientX = e.clientX;
-      downClientY = e.clientY;
-      movedFar = false;
       stickerGrabOffX = e.clientX + window.scrollX - sticker.body.position.x;
       stickerGrabOffY = e.clientY + window.scrollY - sticker.body.position.y;
       sticker.moved = true;
@@ -959,7 +956,6 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
       holder.style.backgroundPosition = `${def.charmPos} center`;
       const h2Filter = getComputedStyle(h2).filter;
       if (h2Filter && h2Filter !== 'none') holder.style.filter = h2Filter;
-      if (def.kind === 'pencil') holder.title = 'Tap to draw or drag onto the skills board';
       holder.setAttribute('aria-label', def.label);
       holder.setAttribute('role', 'img');
 
@@ -1162,20 +1158,14 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
     }
   }
 
-  function clearDrag(drawOnBoard = false): void {
+  function clearDrag(): void {
     if (dragConstraint) {
       Matter.Composite.remove(world, dragConstraint);
       dragConstraint = null;
     }
     if (activeSticker) {
       if (activeSticker.kind === 'pencil' && pencilDraw) {
-        pencilDraw.onEnd(drawOnBoard);
-        if (drawOnBoard) {
-          // Park the charm at its heading so it won't cover the next stroke.
-          const { cx, cy } = measureHeadingCharm(activeSticker.sourceEl);
-          Matter.Body.setPosition(activeSticker.body, { x: cx, y: cy });
-          activeSticker.moved = false;
-        }
+        pencilDraw.onEnd();
         activeSticker.el.classList.remove('is-writing');
       }
       activeSticker.el.classList.remove('is-held');
@@ -1387,7 +1377,6 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
     if (activeSticker && e.pointerId === activePointerId) {
       dragClientX = e.clientX;
       dragClientY = e.clientY;
-      if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 7) movedFar = true;
       updateDragPoint();
       return;
     }
@@ -1402,9 +1391,7 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
 
   function onPointerEnd(e: PointerEvent): void {
     if (activeSticker && e.pointerId === activePointerId) {
-      const draw = e.type === 'pointerup' && activeSticker.kind === 'pencil'
-        && (!movedFar || activeSticker.el.classList.contains('is-writing'));
-      clearDrag(draw);
+      clearDrag();
       return;
     }
     if (!activeItem || e.pointerId !== activePointerId) return;

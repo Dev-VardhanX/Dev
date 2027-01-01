@@ -1,7 +1,7 @@
 export interface PencilDrawBridge {
   onPickUp(): void;
   onMove(tipClientX: number, tipClientY: number): boolean; // returns true while tip is actively writing inside the board
-  onEnd(drawOnBoard?: boolean): void;
+  onEnd(): void;
   activeColor(): string;
 }
 
@@ -97,28 +97,11 @@ export function mountSkillBoardDraw(boardEl: HTMLElement, listEl: HTMLElement): 
     redrawAll();
   });
 
-  let drawing = false;
-  let pointer: number | null = null;
-  const modeBtn = document.createElement('button');
-  modeBtn.type = 'button';
-  modeBtn.className = 'skill-draw-action skill-draw-mode';
-  modeBtn.addEventListener('click', () => setDrawing(!drawing));
-  tools.append(...swatches, undoBtn, clearBtn, modeBtn);
+  tools.append(...swatches, undoBtn, clearBtn);
   boardEl.append(tools);
 
   function syncTools(): void {
-    tools.hidden = !drawing && strokes.length === 0;
-    modeBtn.textContent = drawing ? 'Done' : 'Draw';
-    undoBtn.disabled = clearBtn.disabled = !strokes.length;
-  }
-
-  function setDrawing(enabled: boolean): void {
-    drawing = enabled;
-    pointer = null;
-    activeStroke = null;
-    canvas.classList.toggle('is-drawing', enabled);
-    boardEl.classList.toggle('is-pencil-ready', enabled);
-    syncTools();
+    tools.hidden = strokes.length === 0;
   }
 
   function layoutCanvas(): void {
@@ -241,32 +224,8 @@ export function mountSkillBoardDraw(boardEl: HTMLElement, listEl: HTMLElement): 
   layoutCanvas();
   new ResizeObserver(layoutCanvas).observe(boardEl);
 
-  // Each press starts at the new contact point. Hovering never lays down ink.
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!drawing || pointer !== null || e.button !== 0) return;
-    pointer = e.pointerId;
-    canvas.setPointerCapture(pointer);
-    bridge.onMove(e.clientX, e.clientY);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (pointer === e.pointerId) bridge.onMove(e.clientX, e.clientY);
-  });
-  function lift(e: PointerEvent): void {
-    if (pointer !== e.pointerId) return;
-    if (e.type === 'pointerup') bridge.onMove(e.clientX, e.clientY);
-    pointer = null;
-    activeStroke = null;
-  }
-  canvas.addEventListener('pointerup', lift);
-  canvas.addEventListener('pointercancel', lift);
-  canvas.addEventListener('lostpointercapture', lift);
-  document.addEventListener('keydown', (e) => {
-    if (drawing && e.key === 'Escape') setDrawing(false);
-  });
-
-  const bridge: PencilDrawBridge = {
+  return {
     onPickUp() {
-      setDrawing(false);
       layoutCanvas();
       boardEl.classList.add('is-pencil-ready');
     },
@@ -317,13 +276,13 @@ export function mountSkillBoardDraw(boardEl: HTMLElement, listEl: HTMLElement): 
       return true;
     },
 
-    onEnd(drawOnBoard = false) {
-      setDrawing(drawOnBoard);
+    onEnd() {
+      activeStroke = null;
+      boardEl.classList.remove('is-pencil-ready');
     },
 
     activeColor() {
       return currentColor;
     },
   };
-  return bridge;
 }
