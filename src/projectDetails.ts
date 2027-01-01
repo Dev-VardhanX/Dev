@@ -191,9 +191,8 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     if (section.title === 'Behind the build') technical.append(copy);
     else story.append(title, copy);
     if (section.points) {
-      const group = document.createElement('div');
-      group.className = 'detail-points';
       const list = document.createElement('ul');
+      list.className = 'detail-points';
       for (const point of section.points) {
         const item = document.createElement('li');
         const label = document.createElement('strong');
@@ -201,15 +200,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
         item.append(label, point.text);
         list.append(item);
       }
-      group.append(list);
-      if (section.showScreenshot) {
-        const shot = new Image();
-        shot.src = project.screenshot;
-        shot.alt = project.alt;
-        shot.loading = 'lazy';
-        group.append(shot);
-      }
-      story.append(group);
+      story.append(list);
     }
   }
   const stack = document.createElement('h4');

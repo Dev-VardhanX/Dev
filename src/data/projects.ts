@@ -14,7 +14,6 @@ export interface ProjectDetails {
     title: string;
     body: string;
     points?: { label: string; text: string }[];
-    showScreenshot?: boolean;
   }[];
 }
 
@@ -99,7 +98,6 @@ export const projects: ProjectRecord[] = [
         {
           title: 'What you can do',
           body: 'Every tool works offline and saves a new file, so your original stays untouched.',
-          showScreenshot: true,
           points: [
             { label: 'Free', text: 'Compress, resize, crop or convert photos, turn images into PDFs, and view or remove EXIF data.' },
             { label: 'Pro · one-time purchase', text: 'Remove backgrounds, add watermarks, adjust colors, mark up photos, stitch or split images, make collages and passport photos, and save presets.' },
