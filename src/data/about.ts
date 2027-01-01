@@ -45,7 +45,7 @@ export interface GitHubActivity {
 
 export const ABOUT_PROFILE: AboutProfile = {
   name: 'Dev Vardhan',
-  bio: 'I love the little details that make software feel alive. For this portfolio, I wanted to see how closely I could recreate the way paper flutters when you tug on a clothesline.',
+  bio: 'I like seeing how far I can take a simple idea. I started with a countdown timer and ended up drawing an hourglass that empties one grain at a time. That’s my favorite part of building apps.',
   education: [
     {
       degree: 'B.Tech. in Computer Science and Engineering (AI & ML)',

@@ -10,47 +10,56 @@ import { playPyazLensSplash } from './pyazlens/splash';
 import { playConnect4Intro } from './connect4/intro';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
-function shutterFrames(rect: DOMRect) {
-  const vw = Math.max(1, window.innerWidth);
-  const vh = Math.max(1, window.innerHeight);
-  const top = Math.max(0, rect.top);
-  const right = Math.max(0, vw - rect.right);
-  const bottom = Math.max(0, vh - rect.bottom);
-  const left = Math.max(0, rect.left);
-  return [
-    { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 28px)` },
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-  ];
-}
-
-function tileRevealFrames() {
-  return [
-    { clipPath: 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)', opacity: 0.4 },
-    { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', opacity: 1 },
-  ];
-}
-
-function squircleRevealFrames(rect: DOMRect) {
-  const vw = Math.max(1, window.innerWidth);
-  const vh = Math.max(1, window.innerHeight);
-  const size = Math.max(rect.width, rect.height, 44);
-  const cx = rect.x + rect.width / 2;
-  const cy = rect.y + rect.height / 2;
-  const top = Math.max(0, cy - size / 2);
-  const right = Math.max(0, vw - (cx + size / 2));
-  const bottom = Math.max(0, vh - (cy + size / 2));
-  const left = Math.max(0, cx - size / 2);
-  return [
-    { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 28%)`, opacity: 0.85 },
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
-  ];
-}
-
-function awningRevealFrames() {
-  return [
-    { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.75 },
-    { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 },
-  ];
+// Keep the real card visible under the themed surface while the two expand together.
+function cardTransition(dialog: HTMLDialogElement, card: HTMLElement, reduced: boolean, intro?: () => void) {
+  function move(returning: boolean) {
+    const box = card.getBoundingClientRect();
+    const w = dialog.clientWidth, h = dialog.clientHeight;
+    const dx = (w - box.left - box.right) / 2;
+    const dy = (h - box.top - box.bottom) / 2;
+    const duration = returning ? 410 : 540;
+    const timing: KeyframeAnimationOptions = {
+      duration, direction: returning ? 'reverse' : 'normal',
+      easing: returning ? 'cubic-bezier(.3,.05,.5,1)' : 'cubic-bezier(.3,0,.25,1)',
+    };
+    const frame = (scale: number, x: number, y: number, radius: number) => {
+      const left = box.left + x - box.width * (scale - 1) / 2;
+      const top = box.top + y - box.height * (scale - 1) / 2;
+      return 'inset(' + [top, w - left - box.width * scale, h - top - box.height * scale, left]
+        .map(n => n + 'px').join(' ') + ' round ' + radius + 'px)';
+    };
+    const lift = card.animate([
+      { scale: '1', translate: '0px 0px' },
+      { scale: '1.045', translate: '0px -9px', offset: .24 },
+      { scale: '1.22', translate: dx * .35 + 'px ' + (dy * .35 - 9) + 'px', offset: .58 },
+      { scale: '1', translate: '0px 0px' },
+    ], timing);
+    const surface = dialog.animate([
+      { clipPath: frame(1, 0, 0, 26), opacity: 0 },
+      { clipPath: frame(1.045, 0, -9, 30), opacity: 0, offset: .24 },
+      { clipPath: frame(1.3, dx * .35, dy * .35 - 9, 36), opacity: 1, offset: .58 },
+      { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+    ], { ...timing, fill: returning ? 'forwards' : 'none' });
+    return { lift, surface };
+  }
+  if (reduced) {
+    queueMicrotask(() => { if (dialog.open) intro?.(); });
+    return () => dialog.close();
+  }
+  const opening = move(false);
+  // Start the original splash at the end of the lift, as the theme fades in.
+  const launch = intro && window.setTimeout(() => { if (dialog.open) intro(); }, 125);
+  return () => {
+    window.clearTimeout(launch);
+    if (opening.surface.playState === 'finished') {
+      move(true).surface.onfinish = () => dialog.close();
+    } else {
+      opening.surface.onfinish = () => dialog.close();
+      opening.surface.effect?.updateTiming({ fill: 'backwards' });
+      opening.surface.reverse();
+      opening.lift.reverse();
+    }
+  };
 }
 
 function firstVisit(id: string) {
@@ -204,27 +213,6 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   const autoIntro = hasSplash && firstVisit(project.id);
   if (isValue) void document.fonts.load('500 22px Roboto', 'VALUE').catch(() => {});
 
-  const origin = card.querySelector('.fan-card-head img') ?? card;
-  const rect = origin.getBoundingClientRect();
-  const center = (rect.x + rect.width / 2) + 'px ' + (rect.y + rect.height / 2) + 'px';
-  const mask = isPicEdit
-    ? shutterFrames(card.getBoundingClientRect())
-    : isTilo
-      ? tileRevealFrames()
-      : isLilt
-        ? [
-            { clipPath: 'ellipse(0% 0% at ' + center + ')' },
-            { clipPath: 'ellipse(140% 130% at ' + center + ')' },
-          ]
-        : isSnap
-          ? squircleRevealFrames(rect)
-          : isUniKart
-            ? awningRevealFrames()
-            : [
-                { clipPath: 'circle(0px at ' + center + ')' },
-                { clipPath: 'circle(150vmax at ' + center + ')' },
-              ];
-
   let cancelSplash: (() => void) | undefined;
   let closing = false;
   function intro() {
@@ -322,24 +310,13 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     });
   }
 
-  const enter = dialog.animate(mask, {
-    duration: reduced ? 0 : isPicEdit ? 420 : isTilo ? 380 : isSnap || isUniKart ? 440 : 450,
-    easing: isPicEdit || isTilo || isSnap || isUniKart ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
-  });
-  if (autoIntro) enter.onfinish = intro;
+  const returnToCard = cardTransition(dialog, card, reduced, autoIntro ? intro : undefined);
 
   function close() {
     if (closing) return;
     closing = true;
     cancelSplash?.();
-    if (reduced) return dialog.close();
-    if (enter.playState === 'finished') {
-      dialog.animate(mask, { direction: 'reverse', duration: 300, easing: 'ease-in-out' })
-        .onfinish = () => dialog.close();
-    } else {
-      enter.onfinish = () => dialog.close();
-      enter.reverse();
-    }
+    returnToCard();
   }
   back.onclick = close;
   dialog.oncancel = (event) => { event.preventDefault(); close(); };
@@ -364,14 +341,6 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
   dialog.append(host);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const origin = card.querySelector('.fan-card-head img') ?? card;
-  const rect = origin.getBoundingClientRect();
-  const center = `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`;
-  const irisMask = [
-    { clipPath: `circle(0px at ${center})` },
-    { clipPath: `circle(155vmax at ${center})` },
-  ];
-
   let cancelSplash: (() => void) | undefined;
   let disposeShowcase: (() => void) | undefined;
   let closing = false;
@@ -393,12 +362,7 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
     if (closing) return;
     closing = true;
     cancelSplash?.();
-    if (reduced) {
-      dialog.close();
-      return;
-    }
-    dialog.animate(irisMask, { direction: 'reverse', duration: 320, easing: 'ease-in-out' })
-      .onfinish = () => dialog.close();
+    returnToCard();
   };
 
   document.body.append(dialog);
@@ -430,11 +394,7 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
     }
   });
 
-  const enter = dialog.animate(irisMask, {
-    duration: reduced ? 0 : 460,
-    easing: 'cubic-bezier(.22,1,.36,1)',
-  });
-  if (autoIntro) enter.onfinish = playIntro;
+  const returnToCard = cardTransition(dialog, card, reduced, autoIntro ? playIntro : undefined);
 
   dialog.oncancel = (event) => {
     event.preventDefault();
@@ -461,15 +421,6 @@ function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
   dialog.append(host);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const rect = card.getBoundingClientRect();
-  const revealFrames = [
-    {
-      clipPath: `inset(${Math.max(0, rect.top)}px ${Math.max(0, window.innerWidth - rect.right)}px ${Math.max(0, window.innerHeight - rect.bottom)}px ${Math.max(0, rect.left)}px round 26px)`,
-      opacity: 0.75,
-    },
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
-  ];
-
   let cancelIntro: (() => void) | undefined;
   let disposeShowcase: (() => void) | undefined;
   let closing = false;
@@ -497,12 +448,7 @@ function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
     if (closing) return;
     closing = true;
     cancelIntro?.();
-    if (reduced) {
-      dialog.close();
-      return;
-    }
-    dialog.animate(revealFrames, { direction: 'reverse', duration: 280, easing: 'ease-in-out' })
-      .onfinish = () => dialog.close();
+    returnToCard();
   };
 
   document.body.append(dialog);
@@ -519,11 +465,7 @@ function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
     }
   });
 
-  const enter = dialog.animate(revealFrames, {
-    duration: reduced ? 0 : 380,
-    easing: 'cubic-bezier(.22,1,.36,1)',
-  });
-  if (autoIntro) enter.onfinish = runIntro;
+  const returnToCard = cardTransition(dialog, card, reduced, autoIntro ? runIntro : undefined);
 
   dialog.oncancel = (event) => {
     event.preventDefault();

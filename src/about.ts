@@ -45,7 +45,7 @@ function buildProfileCard(): HTMLElement {
 
   const head = el('div', 'about-profile-head');
   const photo = el('img', 'about-photo');
-  photo.src = '/assets/avatar_original.png';
+  photo.src = '/assets/avatar_original.webp';
   photo.alt = '';
   photo.loading = 'lazy';
   photo.decoding = 'async';
@@ -87,7 +87,10 @@ function buildProfileCard(): HTMLElement {
 const loading = 'Loading activity…';
 
 function pending(card: HTMLElement, head: HTMLElement, message: string) {
-  card.append(head, el('p', 'about-card-sub', message));
+  card.classList.add('activity-pending');
+  const status = el('p', 'activity-message', message);
+  status.setAttribute('role', 'status');
+  card.append(head, status);
   return card;
 }
 
@@ -113,7 +116,7 @@ function mountStats<T extends { updatedAt: number }>(
       }
     } catch {
       if (!updatedAt) {
-        const fallback = build(undefined, 'Activity is temporarily unavailable. Visit my profile for updates.');
+        const fallback = build(undefined, 'Activity couldn’t load. You can still visit my profile.');
         card.replaceWith(fallback);
         card = fallback;
       }

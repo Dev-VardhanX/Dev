@@ -16,8 +16,16 @@ export function mountWall(wall: HTMLElement) {
   const undo = wall.querySelector<HTMLButtonElement>('.wall-undo')!;
   const instruction = wall.querySelector<HTMLElement>('.wall-instruction')!;
   const total = wall.querySelector<HTMLElement>('.wall-total')!;
+  const loading = board.querySelector<HTMLElement>('.wall-loading')!;
   const prompt = instruction.textContent;
   const error = wall.querySelector<HTMLElement>('.wall-error')!;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'wall-retry';
+  retry.textContent = 'Try again';
+  retry.hidden = true;
+  retry.onclick = () => void sync();
+  error.after(retry);
   let mine: SavedMark | undefined;
   let color = palette[0];
   let ready = false;
@@ -63,6 +71,7 @@ export function mountWall(wall: HTMLElement) {
   const nodes = new Map<number, HTMLElement>();
   function controls() {
     const locked = !ready || saving;
+    retry.disabled = !!request;
     board.disabled = locked || !!mine;
     board.setAttribute('aria-label', mine ? 'Your dot is on the board' : 'Place your dot');
     undo.disabled = locked || !mine;
@@ -110,6 +119,10 @@ export function mountWall(wall: HTMLElement) {
       });
       if (!response.ok) {
         if (response.status === 401) {
+          loading.hidden = true;
+          ready = false;
+          retry.hidden = true;
+          total.textContent = 'Cookies required';
           error.textContent = 'Enable cookies and reload to leave a mark.';
           error.hidden = false;
           return;
@@ -118,13 +131,17 @@ export function mountWall(wall: HTMLElement) {
       }
       const data: Snapshot = await response.json();
       if (controller.signal.aborted) return;
+      loading.hidden = true;
       render(data);
+      retry.hidden = true;
       error.hidden = true;
     } catch {
       if (controller.signal.aborted) return;
       ready = false;
+      loading.hidden = true;
+      retry.hidden = false;
       total.textContent = 'Reconnecting…';
-      error.textContent = writing ? 'Could not confirm the change. Checking the wall again.' : 'The wall is offline. Retrying shortly.';
+      error.textContent = writing ? 'Could not confirm the change. Checking the wall again.' : 'The wall is offline. We’ll retry automatically.';
       error.hidden = false;
     } finally {
       if (request === controller) {
@@ -172,6 +189,7 @@ export function mountWall(wall: HTMLElement) {
     refresh();
   }, { rootMargin: '200px' }).observe(wall);
   document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('online', refresh);
   window.addEventListener('pageshow', refresh);
   setInterval(refresh, 4000);
 }

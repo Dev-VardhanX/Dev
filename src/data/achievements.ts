@@ -1,5 +1,6 @@
 export interface AchievementRecord {
   title: string;
+  shortTitle?: string;
   issuer: string;
   date: string;
   outcome: string;
@@ -26,6 +27,7 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
   },
   {
     title: 'Programming, Data Structures and Algorithms Using Python',
+    shortTitle: 'NPTEL Python',
     issuer: 'NPTEL, IIT Madras',
     date: 'July–September 2026',
     outcome: 'Elite · 84% · Top 1%',

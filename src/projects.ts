@@ -380,7 +380,12 @@ export function mountProjects(section: HTMLElement): void {
   function followLink() {
     const id = new URLSearchParams(location.search).get('project');
     const index = projects.findIndex(p => p.id === id);
-    if (active && active.dataset.project !== id) active.close();
+    if (active && active.dataset.project !== id) {
+      if (index >= 0) active.addEventListener('close', followLink, { once: true });
+      // Follow the same animated exit as Escape, even on older mobile browsers.
+      if (active.dispatchEvent(new Event('cancel', { cancelable: true }))) active.close();
+      return;
+    }
     if (index < 0) return;
     requestAnimationFrame(() => {
       if (active || new URLSearchParams(location.search).get('project') !== id) return;

@@ -463,7 +463,7 @@ async function init(): Promise<void> {
 
   const [cfgRes, baseTex, irisLeftTex, irisRightTex, eyeMasksTex] = await Promise.all([
     fetch('/assets/eye_config.json').then((r) => r.json() as Promise<EyeConfigFile>),
-    loadTex('/assets/avatar_base.png', THREE.SRGBColorSpace, true),
+    loadTex('/assets/avatar_base.webp', THREE.SRGBColorSpace, true),
     loadTex('/assets/iris_left.png', THREE.SRGBColorSpace, false),
     loadTex('/assets/iris_right.png', THREE.SRGBColorSpace, false),
     loadTex('/assets/eye_masks.png', THREE.NoColorSpace, false),
@@ -512,7 +512,19 @@ async function init(): Promise<void> {
   });
 }
 
-init().catch((err) => console.error('Failed to initialize jiggly avatar:', err));
+// Wait for the first painted portrait and heading, never for remote activity feeds.
+const arrival = document.getElementById('arrival')!;
+const avatarReady = init().catch((err) => {
+  console.error('Failed to initialize jiggly avatar:', err);
+  portrait.style.background = 'url(/assets/avatar_original.webp) center bottom / contain no-repeat';
+});
+Promise.allSettled([avatarReady, document.fonts.load('650 48px Fredoka')]).then(() => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (performance.now() < 140 || performance.now() >= 4000) return arrival.remove();
+    arrival.classList.add('ready');
+    window.setTimeout(() => arrival.remove(), 420);
+  }));
+});
 
 let lastTime = performance.now();
 let fpsAccum = 0;

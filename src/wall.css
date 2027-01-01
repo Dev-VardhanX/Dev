@@ -144,4 +144,25 @@
   @keyframes mark-pop { from { scale: .4; } 65% { scale: 1.18; } }
 }
 
-.wall-error { font-weight: 700; color: #772342; }
+.wall-error { margin: 8px auto; max-width: 90%; font-weight: 500; }
+.wall .wall-retry {
+  padding: 11px 20px;
+  margin: 4px 0 15px;
+  border-radius: 24px;
+  box-shadow: 0 4px #6eadd9;
+  background: #fffdf8;
+  font: 600 1rem var(--font-ui);
+}
+.wall-retry:disabled { opacity: .65; }
+.wall:has(.wall-retry:not([hidden])) .wall-total { font-size: 20px; }
+.wall:has(.wall-retry:not([hidden])) .wall-note { display: none; }
+
+.wall-loading {
+  display: inline-block;
+  padding: 10px 18px;
+  color: #285279;
+  background: #edf8ff;
+  border-radius: 24px;
+  font: 500 16px/1.4 var(--font-ui);
+}
+.wall-loading[hidden] { display: none; }

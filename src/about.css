@@ -663,3 +663,24 @@
     transition: none;
   }
 }
+
+.about-card.activity-pending { align-self: start; justify-content: flex-start; }
+.activity-message {
+  margin: 12px 0 0;
+  background: #ffffff80;
+  padding: 16px;
+  border-radius: 16px;
+  font: 500 1rem/1.45 var(--font-ui);
+}
+
+@media (min-width: 960px) {
+  .about-bento:has(.about-card--leetcode.activity-pending):has(.about-card--github.activity-pending) {
+    grid-template-rows: auto 1fr;
+  }
+  .about-bento:has(.about-card--leetcode.activity-pending):has(.about-card--github.activity-pending) .about-card--profile {
+    grid-row: span 2;
+  }
+  .about-bento:has(.about-card--leetcode.activity-pending) .about-card--github.activity-pending {
+    grid-column: 2;
+  }
+}

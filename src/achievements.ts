@@ -226,6 +226,25 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     return item;
   });
 
+  // Stable mobile targets share the moving papers' preview and animation.
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'certificate-shortcuts';
+  shortcuts.setAttribute('role', 'group');
+  shortcuts.setAttribute('aria-label', 'View certificates');
+  let shortcut: HTMLButtonElement | undefined;
+  records.forEach((record, index) => {
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.textContent = record.shortTitle ?? record.title;
+    link.onclick = () => {
+      shortcut = link;
+      buttons[index].click();
+    };
+    shortcuts.append(link);
+  });
+  viewport.after(shortcuts);
+
   const loose = new LooseLine();
   const rope = new RopeSimulation();
   const ropeDom = buildRopeDom();
@@ -530,7 +549,8 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     if (selected) {
       selected.sheet.style.visibility = '';
       paperSim?.setPreview(null);
-      buttons[selected.index].focus({ preventScroll: true });
+      (shortcut ?? buttons[selected.index]).focus({ preventScroll: true });
+      shortcut = undefined;
       selected = null;
     }
     sync();
