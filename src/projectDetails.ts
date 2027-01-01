@@ -1,11 +1,18 @@
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-500.css';
+import { playValueSplash } from './valueSplash';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
   const dialog = document.createElement('dialog');
   dialog.className = 'project-detail';
-  dialog.setAttribute('aria-labelledby', 'detail-title');
+  dialog.dataset.project = project.id;
+  dialog.setAttribute('aria-label', project.name);
   dialog.innerHTML = `
-    <button class="detail-close" aria-label="Close project" autofocus>×</button>
+    <div class="detail-nav">
+      <button class="detail-close" autofocus>← Back to portfolio</button>
+      <button class="detail-replay">Replay splash ↻</button>
+    </div>
     <div class="detail-body">
       <header>
         <img alt="" width="56" height="56">
@@ -55,7 +62,10 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     image.loading = 'lazy';
     image.alt = shot.caption;
     image.src = shot.src;
-    strip.append(image);
+    if (shot.phone) image.className = 'phone-shot';
+    const slide = document.createElement('div');
+    slide.append(image);
+    strip.append(slide);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
@@ -85,29 +95,56 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     }
   };
 
+  const back = dialog.querySelector<HTMLButtonElement>('.detail-close')!;
+  const replay = dialog.querySelector<HTMLButtonElement>('.detail-replay')!;
+  const isValue = project.id === 'value';
+  replay.hidden = !isValue;
+  if (isValue) void document.fonts.load('500 22px Roboto', 'VALUE').catch(() => {});
+  const origin = card.querySelector('.fan-card-head img') ?? card;
+  const rect = origin.getBoundingClientRect();
+  const center = (rect.x + rect.width / 2) + 'px ' + (rect.y + rect.height / 2) + 'px';
+  const mask = [
+    { clipPath: 'circle(0px at ' + center + ')' },
+    { clipPath: 'circle(150vmax at ' + center + ')' },
+  ];
+  const body = dialog.querySelector<HTMLElement>('.detail-body')!;
+  let cancelSplash: (() => void) | undefined;
+  let closing = false;
+  function intro() {
+    if (closing || !dialog.open) return;
+    dialog.classList.add('launching');
+    body.inert = true;
+    cancelSplash = playValueSplash(dialog, reduced, () => {
+      cancelSplash = undefined;
+      dialog.classList.remove('launching');
+      body.inert = false;
+      back.focus({ preventScroll: true });
+    });
+  }
+  replay.onclick = intro;
+  if (isValue) dialog.classList.add('launching');
   document.body.append(dialog);
   dialog.showModal();
-  const from = card.getBoundingClientRect();
-  const to = dialog.getBoundingClientRect();
-  const dx = from.x + from.width / 2 - to.x - to.width / 2;
-  const dy = from.y + from.height / 2 - to.y - to.height / 2;
-  const motion = dialog.animate([
-    { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})`, opacity: 0.3 },
-    { transform: 'none', opacity: 1 },
-  ], { duration: reduced ? 0 : 360, easing: 'cubic-bezier(.2,.75,.2,1)' });
-  let closing = false;
+  const enter = dialog.animate(mask, { duration: reduced ? 0 : 450, easing: 'cubic-bezier(.5,0,.25,1)' });
+  if (isValue) enter.onfinish = intro;
+
   function close() {
     if (closing) return;
     closing = true;
-    if (reduced || !motion.currentTime) return dialog.close();
-    motion.playbackRate = -1.6;
-    motion.play();
-    motion.onfinish = () => dialog.close();
+    cancelSplash?.();
+    if (reduced) return dialog.close();
+    if (enter.playState === 'finished') {
+      dialog.animate(mask, { direction: 'reverse', duration: 320, easing: 'ease-in-out' })
+        .onfinish = () => dialog.close();
+    } else {
+      enter.onfinish = () => dialog.close();
+      enter.reverse();
+    }
   }
-  dialog.querySelector<HTMLButtonElement>('.detail-close')!.onclick = close;
+  back.onclick = close;
   dialog.oncancel = (event) => { event.preventDefault(); close(); };
-  dialog.onclick = (event) => { if (event.target === dialog) close(); };
   dialog.onclose = () => {
+    cancelSplash?.();
     dialog.remove();
     card.querySelector('button')?.focus({ preventScroll: true });
   };

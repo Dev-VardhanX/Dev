@@ -3,7 +3,7 @@ export interface ProjectDetails {
   subtitle: string;
   role: string;
   store: string;
-  gallery: { src: string; caption: string }[];
+  gallery: { src: string; caption: string; phone?: boolean }[];
   sections: { title: string; body: string }[];
 }
 
@@ -21,8 +21,8 @@ export interface ProjectRecord {
   details?: ProjectDetails;
 }
 
-const valueShot = (name: string, caption: string) => ({
-  src: `/projects/value/${name}.png`, caption,
+const valueShot = (name: string, caption: string, phone = false) => ({
+  src: `/projects/value/${name}.png`, caption, phone,
 });
 
 // Keep real approved projects at the front; sample cards fill out the 5-card fan for preview.
@@ -42,10 +42,10 @@ export const projects: ProjectRecord[] = [
       role: 'Solo personal project',
       store: 'https://play.google.com/store/apps/details?id=com.devvardhan.value',
       gallery: [
-        valueShot('circle', 'Circle countdown'),
-        valueShot('hourglass', 'Hourglass countdown'),
-        valueShot('laps', 'Stopwatch and lap splits'),
-        valueShot('setup', 'Setting a five-minute timer'),
+        valueShot('circle', 'Circle countdown', true),
+        valueShot('hourglass', 'Hourglass countdown', true),
+        valueShot('laps', 'Stopwatch and lap splits', true),
+        valueShot('setup', 'Setting a five-minute timer', true),
         valueShot('overview', 'VALUE at a glance'),
         valueShot('styles', 'Seven timer styles'),
         valueShot('controls', 'Duration controls'),
