@@ -5,6 +5,7 @@ import { playPicEditSplash } from './picedit/splash';
 import { playTiloIntro } from './tilo/intro';
 import { playLiltNibSplash } from './liltnib/splash';
 import { playSnapShopSplash } from './snapshop/splash';
+import { playUniKartIntro } from './unikart/intro';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
 function shutterFrames(rect: DOMRect) {
@@ -43,13 +44,21 @@ function squircleRevealFrames(rect: DOMRect) {
   ];
 }
 
+function awningRevealFrames() {
+  return [
+    { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.75 },
+    { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 },
+  ];
+}
+
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
   const isValue = project.id === 'value';
   const isPicEdit = project.id === 'picedit';
   const isTilo = project.id === 'tilo';
   const isLilt = project.id === 'liltnib';
   const isSnap = project.id === 'snapshop';
-  const hasSplash = isValue || isPicEdit || isTilo || isLilt || isSnap;
+  const isUniKart = project.id === 'unikart';
+  const hasSplash = isValue || isPicEdit || isTilo || isLilt || isSnap || isUniKart;
   const deviceClass = isPicEdit
     ? 'picedit-device'
     : isTilo
@@ -58,7 +67,9 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
         ? 'liltnib-device'
         : isSnap
           ? 'snapshop-device'
-          : 'value-device';
+          : isUniKart
+            ? 'unikart-device'
+            : 'value-device';
 
   const dialog = document.createElement('dialog');
   dialog.className = 'project-detail';
@@ -67,7 +78,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.innerHTML = `
     <div class="detail-nav">
       <button class="detail-close" autofocus>← Back to portfolio</button>
-      <button class="detail-replay">${isTilo || isLilt ? 'Replay intro ↻' : 'Replay splash ↻'}</button>
+      <button class="detail-replay">${isTilo || isLilt || isUniKart ? 'Replay intro ↻' : 'Replay splash ↻'}</button>
     </div>
     <div class="detail-body">
       <header>
@@ -154,10 +165,12 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
           ]
         : isSnap
           ? squircleRevealFrames(rect)
-          : [
-              { clipPath: 'circle(0px at ' + center + ')' },
-              { clipPath: 'circle(150vmax at ' + center + ')' },
-            ];
+          : isUniKart
+            ? awningRevealFrames()
+            : [
+                { clipPath: 'circle(0px at ' + center + ')' },
+                { clipPath: 'circle(150vmax at ' + center + ')' },
+              ];
 
   const body = dialog.querySelector<HTMLElement>('.detail-body')!;
   let cancelSplash: (() => void) | undefined;
@@ -175,7 +188,9 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
           ? playLiltNibSplash
           : isSnap
             ? playSnapShopSplash
-            : playValueSplash;
+            : isUniKart
+              ? playUniKartIntro
+              : playValueSplash;
     cancelSplash = play(dialog, reduced, () => {
       cancelSplash = undefined;
       dialog.classList.remove('launching');
@@ -216,6 +231,18 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     fa.onfinish = () => flash.remove();
   }
 
+  // Brief striped awning flash on UniKart storefront roll-down transition
+  if (isUniKart && !reduced) {
+    const flash = document.createElement('div');
+    flash.className = 'unikart-awning-flash';
+    dialog.append(flash);
+    const fa = flash.animate(
+      [{ opacity: 0.95, transform: 'translateY(-100%)' }, { opacity: 0, transform: 'translateY(0)' }],
+      { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }
+    );
+    fa.onfinish = () => flash.remove();
+  }
+
   let dispose: (() => void) | undefined;
   if (isValue) {
     void import('./value/phone').then(({ mountPhone }) => {
@@ -237,11 +264,15 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     void import('./snapshop/phone').then(({ mountSnapShopPhone }) => {
       if (dialog.open) dispose = mountSnapShopPhone(dialog.querySelector<HTMLElement>('.snapshop-device')!);
     });
+  } else if (isUniKart) {
+    void import('./unikart/phone').then(({ mountUniKartPhone }) => {
+      if (dialog.open) dispose = mountUniKartPhone(dialog.querySelector<HTMLElement>('.unikart-device')!);
+    });
   }
 
   const enter = dialog.animate(mask, {
-    duration: reduced ? 0 : isPicEdit ? 420 : isTilo ? 380 : isSnap ? 440 : 450,
-    easing: isPicEdit || isTilo || isSnap ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
+    duration: reduced ? 0 : isPicEdit ? 420 : isTilo ? 380 : isSnap || isUniKart ? 440 : 450,
+    easing: isPicEdit || isTilo || isSnap || isUniKart ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
   });
   if (hasSplash) enter.onfinish = intro;
 

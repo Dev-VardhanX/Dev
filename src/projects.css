@@ -203,6 +203,14 @@ html:has(.clay-arena .is-held) {
   --card-btn-shadow: #312e81;
 }
 
+.fan-card[data-palette='violet'] {
+  --card-surface: #ebe3ff;
+  --card-ink: #1a1038;
+  --card-art-bg: linear-gradient(160deg, #f8f4ff 0%, #d9c8ff 100%);
+  --card-btn-bg: #6650a4;
+  --card-btn-shadow: #3e2c72;
+}
+
 .fan-card-surface {
   position: relative;
   display: flex;
@@ -651,22 +659,26 @@ html:has(.clay-arena .is-held) {
 .fan-card[data-id="picedit"].is-front,
 .fan-card[data-id="tilo"].is-front,
 .fan-card[data-id="liltnib"].is-front,
-.fan-card[data-id="snapshop"].is-front { cursor: pointer; }
+.fan-card[data-id="snapshop"].is-front,
+.fan-card[data-id="unikart"].is-front { cursor: pointer; }
 .fan-card-head img { border-radius: 10px; }
 .fan-card-head img + h3 { margin-right: auto; }
 .fan-card-head img ~ .fan-card-badge { background: #e5fff0; color: #116447; font-size: 10px; }
 .fan-card-head img ~ .fan-card-badge[data-status="review"] { background: #fff3d6; color: #8c4b00; }
 .fan-card-head img ~ .fan-card-badge[data-status="testing"] { background: #1c1c1a; color: #e0fa63; }
 .fan-card-head img ~ .fan-card-badge[data-status="github"] { background: #eef0ff; color: #4338ca; box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.22); }
+.fan-card[data-id="unikart"] .fan-card-head img ~ .fan-card-badge[data-status="github"] { background: #0d0d2b; color: #eaddff; box-shadow: none; }
 .fan-card[data-id="liltnib"] .fan-card-head img ~ .fan-card-badge[data-status="testing"] { background: #171b43; color: #ffdb48; }
 .fan-card[data-id="liltnib"] .fan-card-head img { background: #ffe45c; }
 .fan-card[data-id="snapshop"] .fan-card-head img { background: #ffffff; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.16); }
+.fan-card[data-id="unikart"] .fan-card-head img { background: #ffffff; box-shadow: 0 2px 6px rgba(102, 80, 164, 0.18); }
 .fan-card button.fan-btn { border: 0; cursor: pointer; }
 .fan-card[data-id="value"] .fan-phone-frame,
 .fan-card[data-id="picedit"] .fan-phone-frame,
 .fan-card[data-id="tilo"] .fan-phone-frame,
 .fan-card[data-id="liltnib"] .fan-phone-frame,
-.fan-card[data-id="snapshop"] .fan-phone-frame {
+.fan-card[data-id="snapshop"] .fan-phone-frame,
+.fan-card[data-id="unikart"] .fan-phone-frame {
   position: absolute;
   aspect-ratio: 1080 / 2400;
   border: 2px solid #333640;
@@ -686,16 +698,22 @@ html:has(.clay-arena .is-held) {
   background: #eceef9;
   border-color: #3730a3;
 }
+.fan-card[data-id="unikart"] .fan-phone-frame {
+  background: #fffbfe;
+  border-color: #0d0d2b;
+}
 .fan-card[data-id="value"] .fan-phone-frame img,
 .fan-card[data-id="picedit"] .fan-phone-frame img,
 .fan-card[data-id="tilo"] .fan-phone-frame img,
 .fan-card[data-id="liltnib"] .fan-phone-frame img,
-.fan-card[data-id="snapshop"] .fan-phone-frame img { object-fit: contain; }
+.fan-card[data-id="snapshop"] .fan-phone-frame img,
+.fan-card[data-id="unikart"] .fan-phone-frame img { object-fit: contain; }
 .fan-card[data-id="value"] .fan-phone-frame:nth-child(2),
 .fan-card[data-id="picedit"] .fan-phone-frame:nth-child(2),
 .fan-card[data-id="tilo"] .fan-phone-frame:nth-child(2),
 .fan-card[data-id="liltnib"] .fan-phone-frame:nth-child(2),
-.fan-card[data-id="snapshop"] .fan-phone-frame:nth-child(2) {
+.fan-card[data-id="snapshop"] .fan-phone-frame:nth-child(2),
+.fan-card[data-id="unikart"] .fan-phone-frame:nth-child(2) {
   transform: translate(-100%, 6%) rotate(-11deg) scale(.87);
   z-index: 0;
 }
@@ -703,7 +721,8 @@ html:has(.clay-arena .is-held) {
 .fan-card[data-id="picedit"] .fan-phone-frame:nth-child(3),
 .fan-card[data-id="tilo"] .fan-phone-frame:nth-child(3),
 .fan-card[data-id="liltnib"] .fan-phone-frame:nth-child(3),
-.fan-card[data-id="snapshop"] .fan-phone-frame:nth-child(3) {
+.fan-card[data-id="snapshop"] .fan-phone-frame:nth-child(3),
+.fan-card[data-id="unikart"] .fan-phone-frame:nth-child(3) {
   transform: translate(100%, 6%) rotate(11deg) scale(.87);
   z-index: 0;
 }
@@ -798,7 +817,8 @@ html:has(.project-detail[open]) { background: black; overflow: hidden; }
 .picedit-device,
 .tilo-device,
 .liltnib-device,
-.snapshop-device {
+.snapshop-device,
+.unikart-device {
   position: relative;
   width: min(100%, 375px, (100dvh - 169px) * .45);
   aspect-ratio: 412/915;
@@ -807,6 +827,143 @@ html:has(.project-detail[open]) { background: black; overflow: hidden; }
   background: #000;
   box-shadow: 0 0 0 3px #222, 0 0 0 5px #666, 0 0 0 6px #171717;
   border-radius: 12% / 5.4%;
+}
+html:has(.project-detail[data-project="unikart"][open]) { background: #f8f5ff; }
+.project-detail[data-project="unikart"] {
+  --card-chip-bg: #eaddff;
+  --card-ink: #1a1038;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(193, 157, 231, 0.3) 0%, transparent 44%),
+    radial-gradient(circle at 12% 88%, rgba(102, 80, 164, 0.14) 0%, transparent 42%),
+    linear-gradient(170deg, #faf7ff 0%, #f3ecff 100%);
+  color: #1a1038;
+  color-scheme: light;
+}
+.project-detail[data-project="unikart"] .detail-nav button {
+  color: #1a1038;
+  font-weight: 600;
+}
+.project-detail[data-project="unikart"] .detail-nav button:hover {
+  background: #eaddff;
+  color: #21005d;
+}
+.project-detail[data-project="unikart"] .detail-body header img {
+  display: block;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 4px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(102, 80, 164, 0.2);
+}
+.project-detail[data-project="unikart"] .detail-body small {
+  color: #6650a4;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.project-detail[data-project="unikart"] .detail-body header h3 {
+  font-family: Roboto, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: #0d0d2b;
+}
+.project-detail[data-project="unikart"] .detail-body header p {
+  color: #49454f;
+}
+.project-detail[data-project="unikart"] .detail-body a {
+  background: #6650a4;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 16px;
+  padding: 13px 22px;
+  box-shadow: 0 6px 18px rgba(102, 80, 164, 0.3);
+}
+.project-detail[data-project="unikart"] .detail-body a:hover {
+  background: #533e90;
+}
+.project-detail[data-project="unikart"] .detail-body figcaption {
+  color: #5d5570;
+}
+.project-detail[data-project="unikart"] .detail-story h4 {
+  font-family: Roboto, sans-serif;
+  font-weight: 700;
+  color: #0d0d2b;
+}
+.project-detail[data-project="unikart"] .detail-story p {
+  color: #3f3b4a;
+}
+.project-detail[data-project="unikart"] .detail-story .fan-card-tech li {
+  background: #ffffff;
+  color: #21005d;
+  border: 1px solid rgba(102, 80, 164, 0.22);
+  box-shadow: 0 2px 8px rgba(102, 80, 164, 0.1);
+  font-weight: 600;
+}
+.project-detail[data-project="unikart"] .unikart-device {
+  background: #fffbfe;
+  box-shadow: 0 0 0 3px #0d0d2b, 0 0 0 5px #c19de7, 0 24px 54px rgba(13, 13, 43, 0.22);
+}
+.unikart-intro {
+  position: absolute;
+  inset: 0;
+  background: #f8f5ff;
+  display: grid;
+  place-items: center;
+  z-index: 32;
+  overflow: hidden;
+  user-select: none;
+}
+.uk-intro-awning {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background: repeating-linear-gradient(
+    90deg,
+    #0d0d2b 0px,
+    #0d0d2b 38px,
+    #6650a4 38px,
+    #6650a4 76px
+  );
+  border-bottom: 5px solid #c19de7;
+  box-shadow: 0 10px 26px rgba(13, 13, 43, 0.2);
+}
+.uk-intro-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.uk-intro-mark-wrap img {
+  width: 136px;
+  height: auto;
+  display: block;
+}
+.uk-intro-title {
+  margin: 4px 0 0;
+  font: 900 32px/1.1 Roboto, sans-serif;
+  color: #0d0d2b;
+  letter-spacing: 0.14em;
+}
+.uk-intro-sub {
+  margin: 0;
+  font: 700 12px/1.2 Roboto, sans-serif;
+  color: #6650a4;
+  letter-spacing: 0.18em;
+}
+.unikart-awning-flash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: repeating-linear-gradient(90deg, #0d0d2b 0 28px, #c19de7 28px 56px);
+  pointer-events: none;
+  z-index: 40;
+}
+@media (max-width: 720px), (max-height: 480px) {
+  .unikart-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
+  .project-detail[data-project="unikart"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 html:has(.project-detail[data-project="snapshop"][open]) { background: #eceef9; }
 .project-detail[data-project="snapshop"] {

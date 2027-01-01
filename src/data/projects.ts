@@ -19,7 +19,7 @@ export interface ProjectRecord {
   alt: string;
   demo?: string;
   screenshot: string;
-  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny' | 'indigo';
+  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny' | 'indigo' | 'violet';
   isPhoneShot?: boolean;
   isSample?: boolean;
   details?: ProjectDetails;
@@ -272,6 +272,59 @@ export const projects: ProjectRecord[] = [
         {
           title: 'Notes on this web preview',
           body: 'All nine screens, navigation, local persistence (wishlist, recently viewed, search history), Sort & Filter math, numeric price parsing, query generation, and MerchantUrlResolver run directly in the browser using TypeScript ports of the Kotlin classes. Because Gemini, SerpApi, and live keys stay out of this public portfolio, live network calls and CameraX/ML Kit inference are simulated with a curated local Indian e-commerce catalog, studio vector product art, and instant sample photo scanning (plus local image upload preview). Tapping View Deal displays the resolved direct merchant URL safely instead of placing orders.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'unikart',
+    name: 'UniKart',
+    description: 'A campus marketplace for students to buy, sell, rent, and exchange books, electronics, notes, and dorm essentials.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Firebase Auth', 'Cloud Firestore', 'Dagger Hilt', 'Cloudinary', 'Retrofit', 'OkHttp', 'Coil 3', 'Material 3'],
+    alt: 'UniKart showing its campus marketplace home feed, Explore filters, and midnight-navy sign-in screen',
+    screenshot: '/projects/unikart/shot-home.webp',
+    palette: 'violet',
+    isPhoneShot: true,
+    details: {
+      icon: '/projects/unikart/icon.webp',
+      subtitle: 'Campus Exchange Hub · Buy, Sell, Rent & Exchange',
+      role: 'Solo personal project',
+      status: 'GitHub',
+      store: 'https://github.com/Dev-VardhanX/UniKart-Campus-Exchange-Hub',
+      storeLabel: 'View on GitHub ↗',
+      caption: 'Try the app · Browse, filter by Sell/Rent/Exchange, post a listing, or sign out to view Login',
+      sideShots: [
+        '/projects/unikart/shot-explore.webp',
+        '/projects/unikart/shot-login.webp',
+      ],
+      sections: [
+        {
+          title: 'Overview',
+          body: 'UniKart is a native Android campus exchange app built for college students to buy, sell, rent, and barter academic gear and hostel essentials—covering Books, Electronics, Fashion, Furniture, Notes, Sports, Stationery, and Others.',
+        },
+        {
+          title: 'The idea',
+          body: 'Textbooks, scientific calculators, drafters, and lab coats are expensive to buy new for a single semester, yet general classifieds are noisy and poorly structured for short-term rentals or note swaps. UniKart models Sell, Rent, and Exchange inside one listing schema with direct student contact.',
+        },
+        {
+          title: 'Key features',
+          body: 'Listings support multi-mode tagging (Sell, Rent with duration, or Exchange for a target item). Home displays a 2-column feed with heart bookmarking and SOLD badges. Explore pairs real-time title/description search with an animated collapsible filter drawer (Type, 8 Categories, and ₹0–₹10,000 price slider). Item Details supports multi-photo horizontal scrolling, seller info, owner Edit/Delete/Mark as Sold actions, and one-tap WhatsApp pre-filled deep links. My Listings segments your posts into All, Available, and Sold, while Login/Register handle Email/Password and Google Sign-In.',
+        },
+        {
+          title: 'Design',
+          body: 'The authentication flow uses a bold midnight-navy header (#0D0D2B) with cobalt-blue CTAs (#0056FF) and cyan switches, while the marketplace switches into clean Material 3 light purple (#6650A4 / #EADDFF) with a lavender centered + FAB (#C19DE7) tucked over the bottom NavigationBar on Home.',
+        },
+        {
+          title: 'Behind the build',
+          body: 'Organized into Clean Architecture layers (data, domain use cases, presentation ViewModels) wired with Dagger Hilt. Firestore snapshots stream reactively through Kotlin callbackFlow, Cloudinary handles multi-image uploads via Retrofit multipart requests, and Credential Manager + Firebase Auth manage persistent sessions.',
+        },
+        {
+          title: 'My contribution',
+          body: 'Solo developer—I designed the logo and Compose UI, architected the Hilt DI and domain use cases, integrated Firebase Auth (Email + Google One-Tap), Cloud Firestore repositories, Cloudinary uploads, and WhatsApp deep-linking.',
+        },
+        {
+          title: 'Notes on this web preview',
+          body: 'UniKart has no separate splash screen on Android—MainActivity routes directly to Login or Home. This showcase plays a brief storefront awning intro built from UniKart’s transparent logo mark before dropping into a signed-in demo student account (tap Account → Logout to test Login/Register). All listing CRUD, SOLD toggling, favourites, animated Explore filtering, form validation, and WhatsApp URI generation run locally in the browser via localStorage; Firebase Auth, Firestore, and Cloudinary uploads are simulated locally so no real accounts or messages are touched.',
         },
       ],
     },
