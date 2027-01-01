@@ -200,8 +200,8 @@ export const projects: ProjectRecord[] = [
           body: 'I watched my little brother play with an app that turned drawings into music. He’d start drawing, and just as he got into it, another ad would pop up. I loved the idea of making music with a doodle. I wanted him to have more time to actually play.',
         },
         {
-          title: 'Making room for play',
-          body: 'I wanted to see if I could support the app without constantly interrupting someone mid-doodle. LiltNib shows ads occasionally and offers an optional paid subscription.',
+          title: 'A challenge I set myself',
+          body: 'Could I earn a little from the app without making my brother sit through an ad every few strokes? LiltNib was my first app with ads, so I was learning how to add them while figuring out how often to show them. I went with occasional ads and an optional paid subscription.',
         },
         {
           title: 'How a drawing becomes music',
