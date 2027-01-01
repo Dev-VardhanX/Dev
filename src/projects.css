@@ -219,6 +219,14 @@ html:has(.clay-arena .is-held) {
   --card-btn-shadow: #2f0e2e;
 }
 
+.fan-card[data-palette='neon'] {
+  --card-surface: #dbe8ff;
+  --card-ink: #10162d;
+  --card-art-bg: linear-gradient(160deg, #162040 0%, #090b11 100%);
+  --card-btn-bg: #e6005c;
+  --card-btn-shadow: #8c0038;
+}
+
 .fan-card-surface {
   position: relative;
   display: flex;
@@ -669,7 +677,8 @@ html:has(.clay-arena .is-held) {
 .fan-card[data-id="liltnib"].is-front,
 .fan-card[data-id="snapshop"].is-front,
 .fan-card[data-id="unikart"].is-front,
-.fan-card[data-id="pyazlens"].is-front { cursor: pointer; }
+.fan-card[data-id="pyazlens"].is-front,
+.fan-card[data-id="connect4"].is-front { cursor: pointer; }
 .fan-card-head img { border-radius: 10px; }
 .fan-card-head img + h3 { margin-right: auto; }
 .fan-card-head img ~ .fan-card-badge { background: #e5fff0; color: #116447; font-size: 10px; }
@@ -677,6 +686,7 @@ html:has(.clay-arena .is-held) {
 .fan-card-head img ~ .fan-card-badge[data-status="testing"] { background: #1c1c1a; color: #e0fa63; }
 .fan-card-head img ~ .fan-card-badge[data-status="github"] { background: #eef0ff; color: #4338ca; box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.22); }
 .fan-card-head img ~ .fan-card-badge[data-status="sih"] { background: #3b123a; color: #8ce45c; box-shadow: inset 0 0 0 1px rgba(115, 201, 67, 0.45); }
+.fan-card-head img ~ .fan-card-badge[data-status="game"] { background: #090b11; color: #00f0ff; box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.5); }
 .fan-card[data-id="unikart"] .fan-card-head img ~ .fan-card-badge[data-status="github"] { background: #0d0d2b; color: #eaddff; box-shadow: none; }
 .fan-card[data-id="liltnib"] .fan-card-head img ~ .fan-card-badge[data-status="testing"] { background: #171b43; color: #ffdb48; }
 .fan-card[data-id="liltnib"] .fan-card-head img { background: #ffe45c; }

@@ -132,6 +132,7 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
       else if (low.includes('testing')) status.dataset.status = 'testing';
       else if (low.includes('github') || low.includes('apk')) status.dataset.status = 'github';
       else if (low.includes('sih')) status.dataset.status = 'sih';
+      else if (low.includes('game')) status.dataset.status = 'game';
     }
     head.append(status);
   }

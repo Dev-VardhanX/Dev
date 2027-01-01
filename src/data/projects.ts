@@ -19,7 +19,7 @@ export interface ProjectRecord {
   alt: string;
   demo?: string;
   screenshot: string;
-  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny' | 'indigo' | 'violet' | 'plum';
+  palette: 'mint' | 'lavender' | 'pink' | 'gold' | 'sky' | 'coral' | 'lime' | 'sunny' | 'indigo' | 'violet' | 'plum' | 'neon';
   isPhoneShot?: boolean;
   isSample?: boolean;
   details?: ProjectDetails;
@@ -354,6 +354,30 @@ export const projects: ProjectRecord[] = [
         '/projects/pyazlens/shot-result.webp',
         '/projects/pyazlens/shot-stats.webp',
       ],
+      sections: [],
+    },
+  },
+  {
+    id: 'connect4',
+    name: 'Connect 4',
+    description: 'Real-time multiplayer neon Connect 4 with secret room codes, spectator mode, and rematch sync.',
+    tech: ['Socket.IO', 'Express 5', 'Web Audio API', 'Node.js', 'HTML5', 'CSS3', 'JavaScript'],
+    alt: 'Connect 4 Multiplayer active match on a dark neon glassmorphic 6×7 board',
+    screenshot: '/projects/connect4/shot-active.webp',
+    palette: 'neon',
+    isPhoneShot: false,
+    details: {
+      icon: '/projects/connect4/icon.svg',
+      subtitle: 'Realtime Neon Multiplayer Arena',
+      role: 'Solo web game',
+      status: 'Web Game',
+      store: 'https://connect-4-ut2k.onrender.com/',
+      storeLabel: 'Play Game ↗',
+      secondaryStore: {
+        url: 'https://github.com/Dev-VardhanX/Connect-4',
+        label: 'GitHub ↗',
+      },
+      sideShots: [],
       sections: [],
     },
   },

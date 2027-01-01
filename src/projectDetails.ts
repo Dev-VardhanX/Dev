@@ -7,6 +7,7 @@ import { playLiltNibSplash } from './liltnib/splash';
 import { playSnapShopSplash } from './snapshop/splash';
 import { playUniKartIntro } from './unikart/intro';
 import { playPyazLensSplash } from './pyazlens/splash';
+import { playConnect4Intro } from './connect4/intro';
 import type { ProjectDetails, ProjectRecord } from './data/projects';
 
 function shutterFrames(rect: DOMRect) {
@@ -55,6 +56,10 @@ function awningRevealFrames() {
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
   if (project.id === 'pyazlens') {
     openPyazLensShowcase(project, card);
+    return;
+  }
+  if (project.id === 'connect4') {
+    openConnect4Showcase(project, card);
     return;
   }
   const isValue = project.id === 'value';
@@ -391,6 +396,91 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
   };
   dialog.onclose = () => {
     cancelSplash?.();
+    disposeShowcase?.();
+    dialog.remove();
+    card.querySelector('button')?.focus({ preventScroll: true });
+  };
+}
+
+function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'project-detail launching';
+  dialog.dataset.project = project.id;
+  dialog.setAttribute('aria-label', `${project.name} showcase`);
+
+  const host = document.createElement('div');
+  host.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden;';
+  dialog.append(host);
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rect = card.getBoundingClientRect();
+  const revealFrames = [
+    {
+      clipPath: `inset(${Math.max(0, rect.top)}px ${Math.max(0, window.innerWidth - rect.right)}px ${Math.max(0, window.innerHeight - rect.bottom)}px ${Math.max(0, rect.left)}px round 26px)`,
+      opacity: 0.75,
+    },
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+  ];
+
+  let cancelIntro: (() => void) | undefined;
+  let disposeShowcase: (() => void) | undefined;
+  let closing = false;
+
+  const runIntro = () => {
+    if (closing || !dialog.open) return;
+    cancelIntro?.();
+    if (reduced) {
+      dialog.classList.remove('launching');
+      host.inert = false;
+      host.querySelector<HTMLButtonElement>('.c4-back')?.focus({ preventScroll: true });
+      return;
+    }
+    dialog.classList.add('launching');
+    host.inert = true;
+    cancelIntro = playConnect4Intro(dialog, reduced, () => {
+      cancelIntro = undefined;
+      dialog.classList.remove('launching');
+      host.inert = false;
+      host.querySelector<HTMLButtonElement>('.c4-back')?.focus({ preventScroll: true });
+    });
+  };
+
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    cancelIntro?.();
+    if (reduced) {
+      dialog.close();
+      return;
+    }
+    dialog.animate(revealFrames, { direction: 'reverse', duration: 280, easing: 'ease-in-out' })
+      .onfinish = () => dialog.close();
+  };
+
+  document.body.append(dialog);
+  dialog.showModal();
+
+  void import('./connect4/showcase').then(({ mountConnect4Showcase }) => {
+    if (dialog.open) {
+      disposeShowcase = mountConnect4Showcase(host, {
+        onClose: close,
+        onReplayIntro: runIntro,
+      });
+    }
+  });
+
+  const enter = dialog.animate(revealFrames, {
+    duration: reduced ? 0 : 380,
+    easing: 'cubic-bezier(.22,1,.36,1)',
+  });
+  enter.onfinish = runIntro;
+
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  dialog.onclose = () => {
+    cancelIntro?.();
     disposeShowcase?.();
     dialog.remove();
     card.querySelector('button')?.focus({ preventScroll: true });

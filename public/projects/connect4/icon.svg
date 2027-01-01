@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#192142"/>
+      <stop offset="100%" stop-color="#090b11"/>
+    </radialGradient>
+    <radialGradient id="red" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ff5c8a"/>
+      <stop offset="70%" stop-color="#e60047"/>
+      <stop offset="100%" stop-color="#990026"/>
+    </radialGradient>
+    <radialGradient id="yel" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffe570"/>
+      <stop offset="70%" stop-color="#f2b705"/>
+      <stop offset="100%" stop-color="#996d00"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#00f0ff" stroke-width="3.5" stroke-opacity="0.72"/>
+  <rect x="18" y="24" width="92" height="80" rx="14" fill="#10162c" stroke="#2c3a6e" stroke-width="3"/>
+  <!-- 3x2 stylized slots showing a diagonal connect glow -->
+  <circle cx="38" cy="48" r="11" fill="#090b11" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+  <circle cx="64" cy="48" r="11" fill="url(#yel)"/>
+  <circle cx="90" cy="48" r="11" fill="url(#red)"/>
+  <circle cx="38" cy="80" r="11" fill="url(#red)"/>
+  <circle cx="64" cy="80" r="11" fill="url(#red)"/>
+  <circle cx="90" cy="80" r="11" fill="url(#yel)"/>
+</svg>
