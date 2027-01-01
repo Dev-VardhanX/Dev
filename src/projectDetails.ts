@@ -150,8 +150,15 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     </div>`;
   dialog.querySelector('header img')!.setAttribute('src', details.icon);
   dialog.querySelector('small')!.textContent = details.role;
-  dialog.querySelector('h3')!.textContent = project.name;
-  dialog.querySelector('p')!.textContent = details.subtitle;
+  dialog.querySelector('h3')!.textContent = details.title ?? project.name;
+  const subtitle = dialog.querySelector('p')!;
+  subtitle.textContent = details.subtitle;
+  if (details.showTechLine) {
+    const line = document.createElement('div');
+    line.className = 'detail-tech-line';
+    line.textContent = project.tech.join(' · ');
+    subtitle.after(line);
+  }
   const storeLink = dialog.querySelector('header a') as HTMLAnchorElement | null;
   if (storeLink && details.store) {
     storeLink.href = details.store;
@@ -183,6 +190,27 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     copy.textContent = section.body;
     if (section.title === 'Behind the build') technical.append(copy);
     else story.append(title, copy);
+    if (section.points) {
+      const group = document.createElement('div');
+      group.className = 'detail-points';
+      const list = document.createElement('ul');
+      for (const point of section.points) {
+        const item = document.createElement('li');
+        const label = document.createElement('strong');
+        label.textContent = point.label;
+        item.append(label, point.text);
+        list.append(item);
+      }
+      group.append(list);
+      if (section.showScreenshot) {
+        const shot = new Image();
+        shot.src = project.screenshot;
+        shot.alt = project.alt;
+        shot.loading = 'lazy';
+        group.append(shot);
+      }
+      story.append(group);
+    }
   }
   const stack = document.createElement('h4');
   stack.textContent = 'Tech stack';
@@ -194,7 +222,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     tech.append(item);
   }
   technical.append(stack, tech);
-  story.append(technical);
+  if (!details.showTechLine || technical.querySelector('p')) story.append(technical);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const back = dialog.querySelector<HTMLButtonElement>('.detail-close')!;

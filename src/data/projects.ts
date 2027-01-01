@@ -1,6 +1,8 @@
 export interface ProjectDetails {
   icon: string;
+  title?: string;
   subtitle: string;
+  showTechLine?: boolean;
   role: string;
   store: string;
   status?: string;
@@ -8,7 +10,12 @@ export interface ProjectDetails {
   secondaryStore?: { url: string; label: string };
   caption?: string;
   sideShots: string[];
-  sections: { title: string; body: string }[];
+  sections: {
+    title: string;
+    body: string;
+    points?: { label: string; text: string }[];
+    showScreenshot?: boolean;
+  }[];
 }
 
 export interface ProjectRecord {
@@ -64,40 +71,58 @@ export const projects: ProjectRecord[] = [
   {
     id: 'picedit',
     name: 'PicEdit',
-    description: 'Crop, compress and clean up photos with 14 offline tools.',
-    tech: ['Kotlin', 'Jetpack Compose', 'ONNX Runtime', 'Material 3', 'Navigation Compose', 'DataStore', 'ExifInterface', 'Coil', 'Google Play Billing', 'U-2-Net (u2netp)'],
+    description: 'Edit photos offline on Android. No ads, no account, no uploads.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Play Billing', 'Google Play Console'],
     alt: 'PicEdit showing its Print-Shop home poster grid and offline photo tools',
     screenshot: '/projects/picedit/shot-home.png',
     palette: 'coral',
     isPhoneShot: true,
     details: {
       icon: '/projects/picedit/icon.webp',
-      subtitle: 'Offline Image Toolkit · 14 Tools, Zero Uploads',
+      title: 'PicEdit: Photo Toolkit',
+      subtitle: 'An offline Android photo toolkit. No ads, no account, and your photos never leave your phone.',
+      showTechLine: true,
       role: 'Solo personal project',
       status: 'Under review',
       store: 'https://play.google.com/store/apps/details?id=com.devvardhan.imagetoolkit',
-      storeLabel: 'Google Play (under review) ↗',
-      caption: 'Try the app · Open any tool, swap themes, or upload a photo',
+      storeLabel: 'Google Play ↗',
+      caption: 'Try a tool with a photo from your device. Edits stay in this browser. Pro is simulated, and background removal uses a sample photo.',
       sideShots: [
         '/projects/picedit/shot-prosheet.png',
         '/projects/picedit/shot-adjust.png',
       ],
       sections: [
         {
-          title: 'A smaller file, a private photo',
-          body: 'I built PicEdit for jobs like fitting a photo under an upload limit or removing GPS coordinates before sharing it. The Android app works offline.',
+          title: 'Why I made PicEdit',
+          body: 'When a form asks for a smaller photo, I don’t want to send it to another website or sit through ads. I wanted one app where I could resize a photo, make a PDF or remove location data right on my phone.',
         },
         {
-          title: 'Try it',
-          body: 'Choose a target file size, turn several photos into one PDF or arrange passport photos on a print sheet.',
+          title: 'What you can do',
+          body: 'Every tool works offline and saves a new file, so your original stays untouched.',
+          showScreenshot: true,
+          points: [
+            { label: 'Free', text: 'Compress, resize, crop or convert photos, turn images into PDFs, and view or remove EXIF data.' },
+            { label: 'Pro · one-time purchase', text: 'Remove backgrounds, add watermarks, adjust colors, mark up photos, stitch or split images, make collages and passport photos, and save presets.' },
+          ],
         },
         {
-          title: 'Behind the build',
-          body: 'I kept the crop, resize and color calculations in Kotlin modules that I could test separately. The Android app runs U-2-Net on the device for background removal and requests no internet permission.',
+          title: 'What I built',
+          body: 'I designed PicEdit and used AI coding agents to help implement it. I chose how each tool should work, tested it on real devices and shipped the updates.',
+          points: [
+            { label: 'Privacy', text: 'The Android app doesn’t request internet access. Photo processing happens on the device.' },
+            { label: 'Lossless cleanup', text: 'PicEdit removes EXIF and GPS data from JPEG, PNG and WebP files without re-encoding the image. It checks each output to make sure the data is gone.' },
+            { label: 'Background removal', text: 'I chose a 4.4 MB model over a 170 MB one to keep the download small and run everything offline.' },
+            { label: 'Play Billing', text: 'I used Google Play’s test cards to check purchases, refunds and restoring the one-time Pro unlock.' },
+            { label: 'Releases', text: 'I ran a closed test with at least 12 testers and shipped signed, R8-optimized builds from 1.0.0 through 1.0.2.' },
+          ],
         },
         {
-          title: 'In this preview',
-          body: 'Photo edits run in your browser. Pro unlock is simulated, and background removal uses a sample sneaker.',
+          title: 'The WhatsApp photos that broke the tool',
+          body: 'Testers sent me photos from WhatsApp that the EXIF cleaner couldn’t handle. The parser expected a JPEG to store the image in one pass, but these files used several. Once the parser could handle multi-scan JPEGs, I tested the fix with synthetic files and shipped it in version 1.0.2.',
+        },
+        {
+          title: 'What I learned',
+          body: 'Now I test with photos people actually share between phones. Closed testing taught me to check Play policies and billing early. For every new tool, I ask whether it can work without sending a photo anywhere.',
         },
       ],
     },
