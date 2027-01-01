@@ -24,6 +24,14 @@ export function mountSkills(section: HTMLElement): PencilDrawBridge {
     const tiles = skills[category].map(([label, icon, color], index) => {
       const tile = document.createElement('li');
       tile.style.animationDelay = index * 35 + 'ms';
+      if (typeof icon === 'string') {
+        const image = document.createElement('img');
+        image.src = icon;
+        image.alt = '';
+        image.draggable = false;
+        tile.append(image, label);
+        return tile;
+      }
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', '0 0 24 24');
       svg.setAttribute('aria-hidden', 'true');

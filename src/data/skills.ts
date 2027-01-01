@@ -1,12 +1,15 @@
 import {
-  siKotlin, siJetpackcompose, siMaterialdesign, siOpenjdk, siC,
+  siKotlin, siJetpackcompose, siMaterialdesign, siC,
   siPython, siNumpy, siPandas,
   siReact, siTypescript, siVite,
   siGit, siGithub, siSupabase, siFirebase, siCloudinary,
   type SimpleIcon,
 } from 'simple-icons';
 
-type Skill = [label: string, icon: Pick<SimpleIcon, 'path' | 'hex'>, color?: string];
+// https://github.com/devicons/devicon/blob/master/icons/java/java-original.svg
+import javaLogo from '../java.svg';
+
+type Skill = [label: string, icon: Pick<SimpleIcon, 'path' | 'hex'> | string, color?: string];
 
 // Layers, local storage and HTTP requests for tools without brand icons.
 const layers = { hex: 'CE7419', path: 'M12 1 24 7 12 13 0 7ZM0 12l3-1.5 9 4.5 9-4.5 3 1.5-12 6ZM0 17l3-1.5 9 4.5 9-4.5 3 1.5-12 6Z' };
@@ -22,7 +25,7 @@ export const skills: Record<string, Skill[]> = {
     ['Room', database], ['Retrofit', requests],
   ],
   languages: [
-    ['Kotlin', siKotlin], ['Java', siOpenjdk, '#cb4c28'],
+    ['Kotlin', siKotlin], ['Java', javaLogo],
     ['Python', siPython], ['C', siC, '#2865bc'],
   ],
   ai: [

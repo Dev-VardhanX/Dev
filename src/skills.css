@@ -286,7 +286,7 @@
   background: radial-gradient(circle at 35% 25%, #fffc, transparent 40%), var(--pin);
   box-shadow: inset -.3cqw -.45cqw .7cqw #6c1b3845, .25cqw .5cqw .5cqw #53240c50;
 }
-#skills-list svg { width: 10cqw; filter: drop-shadow(0 .35cqw .1cqw #3332592b); }
+#skills-list :is(svg, img) { width: 10cqw; filter: drop-shadow(0 .35cqw .1cqw #3332592b); }
 
 #skills-list.has-note {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -346,7 +346,7 @@
   #skills-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 30cqw); padding-inline: 4cqw; column-gap: 3cqw; }
   #skills-list li { font-size: clamp(11px, 3.9cqw, 15px); }
   .board-star { right: -1%; }
-  #skills-list svg { width: 11cqw; }
+  #skills-list :is(svg, img) { width: 11cqw; }
   #skills-list li::before { width: 5cqw; }
 }
 
