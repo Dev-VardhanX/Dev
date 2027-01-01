@@ -44,7 +44,7 @@ export function mountPyazLensShowcase(
           ).join('')}
         </div>
         <div class="pl-tb-right">
-          <button type="button" class="pl-tb-replay">Replay splash ↻</button>
+          <button type="button" class="pl-tb-replay">Replay intro ↻</button>
         </div>
       </div>
       <div class="pl-stage" role="tabpanel"></div>

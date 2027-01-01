@@ -19,7 +19,7 @@ html:has(.clay-arena .is-held) {
 .showcase-track {
   --card-count: 5;
   --stage-height: min(100svh, 760px);
-  --snap-step: 45svh;
+  --snap-step: clamp(155px, 26svh, 265px);
   position: relative;
   height: calc(var(--stage-height) + (var(--card-count) - 1) * var(--snap-step));
 }
@@ -595,7 +595,7 @@ html:has(.clay-arena .is-held) {
 @media (max-width: 720px) {
   .showcase-track {
     --stage-height: min(100svh, 690px);
-    --snap-step: 40svh;
+    --snap-step: clamp(125px, 23svh, 200px);
   }
 
   .showcase-star {
@@ -603,7 +603,7 @@ html:has(.clay-arena .is-held) {
   }
 
   .showcase-fan {
-    height: clamp(410px, 108vw, 458px);
+    height: clamp(397px, 108vw, 442px);
   }
 
   .fan-card {
@@ -756,6 +756,8 @@ html:has(.clay-arena .is-held) {
   z-index: 0;
 }
 
+/* Keep the sticky deck in position behind the opening and closing mask. */
+html body:has(.project-detail[open]) { overflow: clip; }
 html:has(.project-detail[open]) { background: black; overflow: hidden; }
 .project-detail {
   --card-chip-bg: #191919;
@@ -991,7 +993,6 @@ html:has(.project-detail[data-project="unikart"][open]) { background: #f8f5ff; }
   z-index: 40;
 }
 @media (max-width: 720px), (max-height: 480px) {
-  .unikart-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
   .project-detail[data-project="unikart"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 html:has(.project-detail[data-project="snapshop"][open]) { background: #eceef9; }
@@ -1205,7 +1206,6 @@ html:has(.project-detail[data-project="snapshop"][open]) { background: #eceef9; 
   border-color: #10b981;
 }
 @media (max-width: 720px), (max-height: 480px) {
-  .snapshop-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
   .project-detail[data-project="snapshop"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 html:has(.project-detail[data-project="liltnib"][open]) { background: #bfe6ff; }
@@ -1284,7 +1284,6 @@ html:has(.project-detail[data-project="liltnib"][open]) { background: #bfe6ff; }
   box-shadow: 0 0 0 3px #171b43, 0 0 0 5px #ffdb48, 0 24px 56px rgba(23, 27, 67, 0.24);
 }
 @media (max-width: 720px), (max-height: 480px) {
-  .liltnib-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
   .project-detail[data-project="liltnib"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
@@ -1360,7 +1359,6 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
   box-shadow: 0 0 0 3px #191917, 0 0 0 5px #383834, 0 24px 56px rgba(25, 25, 23, 0.24);
 }
 @media (max-width: 720px), (max-height: 480px) {
-  .tilo-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
   .project-detail[data-project="tilo"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 .project-detail[data-project="picedit"] {
@@ -1421,7 +1419,6 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
   opacity: 0;
 }
 @media (max-width: 720px), (max-height: 480px) {
-  .picedit-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
   .project-detail[data-project="picedit"] .detail-body header img { width: 44px; height: 44px; margin-bottom: 8px; }
 }
 .detail-body figcaption { margin-top: 19px; font-size: 13px; color: #aaa; text-align: center; }
@@ -1439,11 +1436,78 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
   .detail-body header h3 { margin: 6px 0; }
   .detail-body header p { margin-bottom: 12px; }
   .detail-body figure { position: static; width: 100%; order: -1; }
-  .value-device { width: min(100%, 356px, max(250px, (100dvh - 142px) * .45)); }
 
 }
 @media (max-width: 360px) {
   .fan-card[data-id="value"] .fan-card-head { gap: 5px; padding: 0; }
   .fan-card-head img ~ .fan-card-badge { padding-inline: 6px; font-size: 9px; }
   .fan-card[data-id="value"] .fan-card-tech li { font-size: 11px; padding-inline: 6px; }
+}
+
+.detail-jump { display: none; }
+.detail-nav button, .c4-nav button { min-height: 44px; white-space: nowrap; }
+.detail-nav .detail-close, .c4-nav .c4-back { margin-right: auto; }
+.detail-nav, .c4-nav { gap: 6px; }
+.detail-body .detail-status-pill {
+  display: inline-block;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: 600 12px/1.2 Roboto, sans-serif;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.detail-story details, .c4-info-card details { border-block: 1px solid color-mix(in srgb, currentColor 23%, transparent); }
+.detail-story summary, .c4-info-card summary {
+  cursor: pointer;
+  padding-block: 16px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.detail-story details[open] { padding-bottom: 24px; }
+.detail-story details p { margin: 6px 0 18px; }
+@media (min-width: 721px) and (max-width: 1120px) {
+  .fan-card-surface { padding: 12px; gap: 10px; }
+  .fan-card.is-front .fan-card-surface { padding-bottom: 12px; }
+  .fan-card .fan-card-desc { font-size: 13.5px; }
+}
+@media (max-width: 1120px) {
+  .fan-card .fan-card-head { gap: 6px; padding-inline: 0; }
+  .fan-card .fan-card-head img { width: 26px; height: 26px; }
+  .fan-card .fan-card-title { font-size: 20px; }
+  .fan-card .fan-card-badge { padding-inline: 7px; letter-spacing: .02em; }
+  .fan-card .fan-card-tech { flex-wrap: nowrap; gap: 4px; }
+  .fan-card .fan-card-tech li { font-size: 11px; padding: 4px 6px; white-space: nowrap; }
+  .fan-card .fan-card-tech li:nth-child(n+3) { display: none; }
+  .fan-card .fan-card-details { gap: 8px; }
+  .fan-card .fan-btn { min-height: 40px; }
+}
+@media (max-width: 720px), (max-height: 480px) {
+  .detail-body { padding-inline: 16px; }
+  .detail-nav .detail-jump { display: block; }
+  .detail-nav .detail-close { margin-right: 0; }
+  .detail-nav { gap: 2px; }
+  .detail-nav button { font-size: 13px; padding-inline: 5px; }
+  .detail-body figure > [class$="-device"] { width: min(100%, 390px); }
+  .detail-body figure { flex-shrink: 0; }
+}
+@media (max-width: 420px) {
+  .detail-nav, .project-detail .c4-nav { padding-inline: 6px; gap: 2px; }
+  .detail-nav button, .project-detail .c4-nav button { padding: 8px 7px; font-size: 12px; }
+  .detail-nav button { padding-inline: 4px; }
+  .showcase-controls button[data-action] { width: 42px; height: 42px; }
+}
+@media (max-height: 670px) {
+  .showcase-fan { height: min(390px, 100svh - 210px); }
+  .fan-card .fan-card-art { max-height: clamp(94px, 100svh - 442px, 155px); }
+  .showcase-wordmark { margin-bottom: .24em; }
+  .showcase-controls { margin-top: 12px; }
+}
+@media (max-height: 535px) {
+  .showcase-track { --stage-height: 535px; }
+  .showcase-stage { top: min(0px, 100svh - 535px); }
+  .showcase-fan { height: 325px; }
+}
+
+@media (max-width: 360px) {
+  .detail-nav button { font-size: 11.5px; padding-inline: 2px; }
 }

@@ -53,14 +53,41 @@ function awningRevealFrames() {
   ];
 }
 
+function firstVisit(id: string) {
+  const key = 'portfolio.intro.' + id;
+  try {
+    if (localStorage.getItem(key)) return false;
+    localStorage.setItem(key, 'seen');
+  } catch { /* Storage may be blocked. */ }
+  return true;
+}
+
+function addCopyLink(replay: HTMLButtonElement) {
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.className = replay.classList.contains('c4-nav-btn') ? 'c4-nav-btn' :
+    replay.classList.contains('pl-tb-replay') ? 'pl-tb-copy' : 'detail-copy';
+  copy.textContent = 'Copy link';
+  copy.setAttribute('aria-live', 'polite');
+  copy.onclick = async () => {
+    const url = location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      copy.textContent = 'Copied!';
+      setTimeout(() => { copy.textContent = 'Copy link'; }, 1800);
+    } catch {
+      window.prompt('Copy project link', url);
+    }
+  };
+  replay.before(copy);
+}
+
 export function openProject(project: ProjectRecord, details: ProjectDetails, card: HTMLElement) {
   if (project.id === 'pyazlens') {
-    openPyazLensShowcase(project, card);
-    return;
+    return openPyazLensShowcase(project, card);
   }
   if (project.id === 'connect4') {
-    openConnect4Showcase(project, card);
-    return;
+    return openConnect4Showcase(project, card);
   }
   const isValue = project.id === 'value';
   const isPicEdit = project.id === 'picedit';
@@ -87,8 +114,9 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   dialog.setAttribute('aria-label', project.name);
   dialog.innerHTML = `
     <div class="detail-nav">
-      <button class="detail-close" autofocus>← Back to portfolio</button>
-      <button class="detail-replay">${isTilo || isLilt || isUniKart ? 'Replay intro ↻' : 'Replay splash ↻'}</button>
+      <button class="detail-close" autofocus>← Portfolio</button>
+      <button class="detail-jump">Details ↓</button>
+      <button class="detail-replay">Replay intro ↻</button>
     </div>
     <div class="detail-body">
       <header>
@@ -125,24 +153,27 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     secondaryLink.href = details.secondaryStore.url;
     secondaryLink.textContent = details.secondaryStore.label;
   }
-  if (isSnap && details.status) {
-    const header = dialog.querySelector('header')!;
-    const p = header.querySelector('p')!;
+  if (details.store) {
     const pill = document.createElement('span');
     pill.className = 'detail-status-pill';
-    pill.textContent = `${details.status} · Not on Google Play`;
-    header.insertBefore(pill, p);
+    pill.textContent = details.status ?? 'On Google Play';
+    dialog.querySelector('.detail-links')!.before(pill);
   }
   dialog.querySelector('figcaption')!.textContent =
     details.caption ?? 'Try the app · Swipe to change modes';
 
   const story = dialog.querySelector('.detail-story')!;
+  const technical = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Behind the build';
+  technical.append(summary);
   for (const section of details.sections) {
     const title = document.createElement('h4');
     title.textContent = section.title;
     const copy = document.createElement('p');
     copy.textContent = section.body;
-    story.append(title, copy);
+    if (section.title === 'Behind the build') technical.append(copy);
+    else story.append(title, copy);
   }
   const stack = document.createElement('h4');
   stack.textContent = 'Tech stack';
@@ -153,12 +184,24 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     item.textContent = name;
     tech.append(item);
   }
-  story.append(stack, tech);
+  technical.append(stack, tech);
+  story.append(technical);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const back = dialog.querySelector<HTMLButtonElement>('.detail-close')!;
   const replay = dialog.querySelector<HTMLButtonElement>('.detail-replay')!;
+  addCopyLink(replay);
+  const jump = dialog.querySelector<HTMLButtonElement>('.detail-jump')!;
+  const scroller = dialog.querySelector<HTMLElement>('.detail-body')!;
+  const header = scroller.querySelector('header')!;
+  const atStory = () => header.getBoundingClientRect().top < scroller.getBoundingClientRect().top + 80;
+  scroller.onscroll = () => { jump.textContent = atStory() ? 'Demo ↑' : 'Details ↓'; };
+  jump.onclick = () => {
+    const top = atStory() ? 0 : scroller.scrollTop + header.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12;
+    scroller.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+  };
   replay.hidden = !hasSplash;
+  const autoIntro = hasSplash && firstVisit(project.id);
   if (isValue) void document.fonts.load('500 22px Roboto', 'VALUE').catch(() => {});
 
   const origin = card.querySelector('.fan-card-head img') ?? card;
@@ -182,14 +225,13 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
                 { clipPath: 'circle(150vmax at ' + center + ')' },
               ];
 
-  const body = dialog.querySelector<HTMLElement>('.detail-body')!;
   let cancelSplash: (() => void) | undefined;
   let closing = false;
   function intro() {
     if (closing || !dialog.open) return;
     cancelSplash?.();
     dialog.classList.add('launching');
-    body.inert = true;
+    scroller.inert = true;
     const play = isPicEdit
       ? playPicEditSplash
       : isTilo
@@ -204,17 +246,17 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     cancelSplash = play(dialog, reduced, () => {
       cancelSplash = undefined;
       dialog.classList.remove('launching');
-      body.inert = false;
+      scroller.inert = false;
       back.focus({ preventScroll: true });
     });
   }
   replay.onclick = intro;
-  if (hasSplash) dialog.classList.add('launching');
+  if (autoIntro) dialog.classList.add('launching');
   document.body.append(dialog);
   dialog.showModal();
 
   // Brief coral aperture rim flash on PicEdit shutter transition
-  if (isPicEdit && !reduced) {
+  if (isPicEdit && autoIntro && !reduced) {
     const flash = document.createElement('div');
     flash.className = 'picedit-shutter-flash';
     dialog.append(flash);
@@ -226,7 +268,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   }
 
   // Brief indigo/mint corner-bracket flash on SnapShop viewfinder transition
-  if (isSnap && !reduced) {
+  if (isSnap && autoIntro && !reduced) {
     const flash = document.createElement('div');
     flash.className = 'snapshop-scanner-flash';
     dialog.append(flash);
@@ -242,7 +284,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
   }
 
   // Brief striped awning flash on UniKart storefront roll-down transition
-  if (isUniKart && !reduced) {
+  if (isUniKart && autoIntro && !reduced) {
     const flash = document.createElement('div');
     flash.className = 'unikart-awning-flash';
     dialog.append(flash);
@@ -284,7 +326,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     duration: reduced ? 0 : isPicEdit ? 420 : isTilo ? 380 : isSnap || isUniKart ? 440 : 450,
     easing: isPicEdit || isTilo || isSnap || isUniKart ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.5,0,.25,1)',
   });
-  if (hasSplash) enter.onfinish = intro;
+  if (autoIntro) enter.onfinish = intro;
 
   function close() {
     if (closing) return;
@@ -307,11 +349,13 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     dialog.remove();
     card.querySelector('button')?.focus({ preventScroll: true });
   };
+  return dialog;
 }
 
 function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
   const dialog = document.createElement('dialog');
-  dialog.className = 'project-detail launching';
+  const autoIntro = firstVisit(project.id);
+  dialog.className = autoIntro ? 'project-detail launching' : 'project-detail';
   dialog.dataset.project = project.id;
   dialog.setAttribute('aria-label', `${project.name} flagship showcase`);
 
@@ -360,7 +404,7 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
   document.body.append(dialog);
   dialog.showModal();
 
-  if (!reduced) {
+  if (autoIntro && !reduced) {
     const flash = document.createElement('div');
     flash.className = 'pyazlens-iris-flash';
     dialog.append(flash);
@@ -381,6 +425,8 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
         onClose: close,
         onReplaySplash: playIntro,
       });
+      addCopyLink(host.querySelector<HTMLButtonElement>('.pl-tb-replay')!);
+      if (!autoIntro) host.querySelector<HTMLButtonElement>('.pl-tb-back')?.focus({ preventScroll: true });
     }
   });
 
@@ -388,7 +434,7 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
     duration: reduced ? 0 : 460,
     easing: 'cubic-bezier(.22,1,.36,1)',
   });
-  enter.onfinish = playIntro;
+  if (autoIntro) enter.onfinish = playIntro;
 
   dialog.oncancel = (event) => {
     event.preventDefault();
@@ -400,11 +446,13 @@ function openPyazLensShowcase(project: ProjectRecord, card: HTMLElement) {
     dialog.remove();
     card.querySelector('button')?.focus({ preventScroll: true });
   };
+  return dialog;
 }
 
 function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
   const dialog = document.createElement('dialog');
-  dialog.className = 'project-detail launching';
+  const autoIntro = firstVisit(project.id);
+  dialog.className = autoIntro ? 'project-detail launching' : 'project-detail';
   dialog.dataset.project = project.id;
   dialog.setAttribute('aria-label', `${project.name} showcase`);
 
@@ -466,6 +514,8 @@ function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
         onClose: close,
         onReplayIntro: runIntro,
       });
+      addCopyLink(host.querySelector<HTMLButtonElement>('.c4-replay')!);
+      if (!autoIntro) host.querySelector<HTMLButtonElement>('.c4-back')?.focus({ preventScroll: true });
     }
   });
 
@@ -473,7 +523,7 @@ function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
     duration: reduced ? 0 : 380,
     easing: 'cubic-bezier(.22,1,.36,1)',
   });
-  enter.onfinish = runIntro;
+  if (autoIntro) enter.onfinish = runIntro;
 
   dialog.oncancel = (event) => {
     event.preventDefault();
@@ -485,4 +535,5 @@ function openConnect4Showcase(project: ProjectRecord, card: HTMLElement) {
     dialog.remove();
     card.querySelector('button')?.focus({ preventScroll: true });
   };
+  return dialog;
 }

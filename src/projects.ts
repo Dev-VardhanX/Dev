@@ -131,7 +131,7 @@ function buildCardElement(project: ProjectRecord): HTMLElement {
       if (low.includes('review')) status.dataset.status = 'review';
       else if (low.includes('testing')) status.dataset.status = 'testing';
       else if (low.includes('github') || low.includes('apk')) status.dataset.status = 'github';
-      else if (low.includes('sih')) status.dataset.status = 'sih';
+      else if (low.includes('team')) status.dataset.status = 'sih';
       else if (low.includes('game')) status.dataset.status = 'game';
     }
     head.append(status);
@@ -235,7 +235,7 @@ export function mountProjects(section: HTMLElement): void {
   const hoverAmounts = new Array<number>(count).fill(0);
   let current = 0;
   let frontClassIdx = -1;
-  let historyProjectId = '';
+  let active: HTMLDialogElement | undefined;
   let pos = 0;
   let targetPos = 0;
   let frame = 0;
@@ -292,7 +292,7 @@ export function mountProjects(section: HTMLElement): void {
         e.preventDefault();
         goTo(index);
       } else if (project.details) {
-        openProject(project, project.details, card);
+        showProject(index, true);
       }
     });
     fan.append(card);
@@ -354,13 +354,39 @@ export function mountProjects(section: HTMLElement): void {
     });
   }
 
-  function syncHistory(activeIndex: number): void {
-    if (dragging) return;
-    const project = projects[modIndex(activeIndex, count)];
-    if (project.id !== historyProjectId) {
-      historyProjectId = project.id;
-      history.replaceState({ ...history.state, project: project.id }, '');
+  function showProject(index: number, push: boolean) {
+    const project = projects[index];
+    if (active || !project.details) return;
+    if (push) {
+      const url = new URL(location.href);
+      url.searchParams.set('project', project.id);
+      url.hash = '';
+      history.pushState({ ...history.state, fromDeck: true }, '', url);
     }
+    const detail = openProject(project, project.details, cards[index]);
+    active = detail;
+    detail.addEventListener('close', () => {
+      active = undefined;
+      const url = new URL(location.href);
+      if (url.searchParams.get('project') !== project.id) return;
+      if (history.state?.fromDeck) history.back();
+      else {
+        url.searchParams.delete('project');
+        history.replaceState(history.state, '', url);
+      }
+    }, { once: true });
+  }
+
+  function followLink() {
+    const id = new URLSearchParams(location.search).get('project');
+    const index = projects.findIndex(p => p.id === id);
+    if (active && active.dataset.project !== id) active.close();
+    if (index < 0) return;
+    requestAnimationFrame(() => {
+      if (active || new URLSearchParams(location.search).get('project') !== id) return;
+      scrollToUnwrapped(index, index, true);
+      showProject(index, false);
+    });
   }
 
   function renderFan(): void {
@@ -379,6 +405,7 @@ export function mountProjects(section: HTMLElement): void {
       card.style.zIndex = String(pose.z);
       card.style.opacity = pose.opacity.toFixed(3);
       card.style.setProperty('--fan-dim', finalDim.toFixed(3));
+      card.inert = pose.opacity <= 0.08;
       card.style.pointerEvents = pose.opacity > 0.08 ? 'auto' : 'none';
     }
   }
@@ -405,7 +432,6 @@ export function mountProjects(section: HTMLElement): void {
       hoverAmounts.fill(0);
       syncCounter(Math.round(pos));
       syncFrontClasses(Math.round(pos));
-      syncHistory(Math.round(pos));
       renderFan();
       return;
     }
@@ -447,10 +473,6 @@ export function mountProjects(section: HTMLElement): void {
     const isWhipping = dragging && (Math.abs(dragVelocity) > 1.8 || Math.abs(delta) > 0.35);
     syncFrontClasses(isWhipping ? -1 : rounded);
 
-    if (!dragging && !stillMoving) {
-      syncHistory(rounded);
-    }
-
     renderFan();
 
     if (stillMoving || programmatic !== null) {
@@ -482,11 +504,11 @@ export function mountProjects(section: HTMLElement): void {
 
     if (reduced.matches) {
       programmatic = null;
+      if (instant) stage.scrollIntoView({ block: 'center', behavior: 'instant' });
       pos = destIdx;
       targetPos = destIdx;
       syncCounter(destIdx);
       syncFrontClasses(destIdx);
-      syncHistory(destIdx);
       renderFan();
       return;
     }
@@ -500,9 +522,8 @@ export function mountProjects(section: HTMLElement): void {
       programmatic = null;
       pos = destIdx;
       targetPos = destIdx;
-      window.scrollTo({ top: destY, behavior: 'auto' });
+      window.scrollTo({ top: destY, behavior: 'instant' });
       syncFrontClasses(destIdx);
-      syncHistory(destIdx);
       renderFan();
       return;
     }
@@ -661,24 +682,10 @@ export function mountProjects(section: HTMLElement): void {
   controls.hidden = count <= 1;
   picker.hidden = count <= 1;
 
-  // Initial sync from ?project= or current scroll position
-  const initialParam = history.state?.project ?? new URLSearchParams(location.search).get('project');
-  const paramIdx = initialParam ? projects.findIndex((p) => p.id === initialParam) : -1;
-  if (paramIdx > 0 && new URLSearchParams(location.search).has('project')) {
-    pos = paramIdx;
-    targetPos = paramIdx;
-    syncCounter(paramIdx);
-    syncFrontClasses(paramIdx);
-    syncHistory(paramIdx);
-    renderFan();
-    requestAnimationFrame(() => scrollToUnwrapped(paramIdx, paramIdx, true));
-  } else {
-    const startPos = reduced.matches ? 0 : readScrollProgress();
-    pos = startPos;
-    targetPos = startPos;
-    syncCounter(Math.round(startPos));
-    syncFrontClasses(Math.round(startPos));
-    syncHistory(Math.round(startPos));
-    renderFan();
-  }
+  pos = targetPos = readScrollProgress();
+  syncCounter(Math.round(pos));
+  syncFrontClasses(Math.round(pos));
+  renderFan();
+  window.addEventListener('popstate', followLink);
+  followLink();
 }

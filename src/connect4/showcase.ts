@@ -67,7 +67,7 @@ export function mountConnect4Showcase(
       </div>
 
       <div class="c4-nav" role="navigation" aria-label="Connect 4 showcase controls">
-        <button type="button" class="c4-nav-btn c4-back" autofocus>← Back to portfolio</button>
+        <button type="button" class="c4-nav-btn c4-back" autofocus>← Portfolio</button>
         <button type="button" class="c4-nav-btn c4-replay">Replay intro ↻</button>
       </div>
 
@@ -134,12 +134,8 @@ export function mountConnect4Showcase(
           <article class="c4-info-card">
             <h3>About the Game</h3>
             <p>
-              Connect 4 Multiplayer brings the classic two-player disc-dropping duel into the browser with real-time rooms.
-              One player hosts a secret room code as <strong>Red</strong> and shares it with a friend who joins as <strong>Yellow</strong>.
-              Any additional visitor entering the same code automatically watches in <strong>Spectator Mode</strong> without disturbing the match.
-            </p>
-            <p>
-              After a win or draw, both players must opt in via the rematch modal before the server resets the grid—and if one player leaves, the other is promoted back to Host automatically.
+              Share a room code with a friend to start a match. Anyone else joining can watch.
+              A rematch starts when both players agree.
             </p>
           </article>
 
@@ -159,19 +155,19 @@ export function mountConnect4Showcase(
           </article>
 
           <article class="c4-info-card">
-            <h3>Behind the Build</h3>
-            <ul class="c4-build-list">
-              <li><strong>Authoritative server (<code>server.js</code>):</strong> Turn ownership, column bounds, row gravity, 4-direction win checks, and draw detection all run on Node/Socket.IO.</li>
-              <li><strong>Anti-spam input locking:</strong> Client locks board clicks during row-scaled drop animations (<code>350–600 ms</code>) with a <code>1.5 s</code> safety recovery timeout.</li>
-              <li><strong>Socket event buffering:</strong> Events arriving while the tutorial modal is open queue inside <code>socketEventBuffer</code> and replay once closed.</li>
-              <li><strong>O(1) DOM cache &amp; GPU cleanup:</strong> Pre-caches <code>cellElements[6][7]</code> and strips <code>.drop-r*</code> classes after landing.</li>
-              <li><strong>Hybrid SoundManager:</strong> Caches custom MP3 stings (start, win, lose, draw, invalid) alongside Web Audio API synthesized drop sweeps and bounce thuds.</li>
-            </ul>
+            <details>
+              <summary>Behind the build</summary>
+              <ul class="c4-build-list">
+                <li>The server checks turns, places each disc and looks for a win in four directions.</li>
+                <li>I lock input while a disc falls and queue incoming moves while the tutorial is open.</li>
+                <li>Socket.IO keeps players and spectators on the same board.</li>
+              </ul>
+            </details>
           </article>
 
           <article class="c4-info-card">
             <h3>Technologies &amp; Role</h3>
-            <p class="c4-role-note"><strong>My Contribution:</strong> Solo developer — designed the neon glassmorphic UI, implemented the authoritative Express + Socket.IO server, client state sync, audio engine, and Render deployment.</p>
+            <p class="c4-role-note">I designed the game, built the Express and Socket.IO server, and handled sound, synchronization and deployment.</p>
             <ul class="c4-tech-list">
               <li>JavaScript</li>
               <li>Node.js</li>
