@@ -7,6 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test:cf": "node --test server/worker.test.mjs",
+    "cf:local": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local --test-scheduled",
+    "cf:deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "npm run build && npm run cf:deploy",
     "start": "node server/start.mjs",
     "test": "node --test server/profiles.test.mjs server/wall.test.mjs src/ropeSim.test.mjs src/valueSplash.test.mjs src/value/clock.test.mjs src/picedit/splash.test.mjs src/picedit/math.test.mjs src/tilo/themes.test.mjs src/liltnib/music.test.mjs src/snapshop/catalog.test.mjs src/unikart/logic.test.mjs src/pyazlens/logic.test.mjs"
   },
@@ -25,7 +29,8 @@
     "@types/matter-js": "^0.20.2",
     "@types/three": "^0.175.0",
     "typescript": "^5.8.2",
-    "vite": "^6.2.6"
+    "vite": "^6.2.6",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=24"

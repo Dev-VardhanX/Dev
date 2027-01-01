@@ -100,6 +100,7 @@ export function mountWall(wall: HTMLElement) {
     ready = true;
   }
 
+  let version: string | null = null;
   async function sync(change?: Mark | null, keyboard = false) {
     const writing = change !== undefined;
     if (saving || (!writing && request)) return;
@@ -113,10 +114,14 @@ export function mountWall(wall: HTMLElement) {
     try {
       const response = await fetch(change === null ? '/api/marks/' + mine!.id : '/api/marks', {
         method: !writing ? 'GET' : change ? 'POST' : 'DELETE',
-        headers: { 'X-Mark-Wall': '1', 'Content-Type': 'application/json' },
+        headers: {
+          'X-Mark-Wall': '1', 'Content-Type': 'application/json',
+          ...(!writing && ready && version ? { 'X-Wall-Version': version } : {}),
+        },
         body: change ? JSON.stringify(change) : undefined,
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
       });
+      if (response.status === 204 || controller.signal.aborted) return;
       if (!response.ok) {
         if (response.status === 401) {
           loading.hidden = true;
@@ -132,6 +137,7 @@ export function mountWall(wall: HTMLElement) {
       const data: Snapshot = await response.json();
       if (controller.signal.aborted) return;
       loading.hidden = true;
+      version = response.headers.get('X-Wall-Version');
       render(data);
       retry.hidden = true;
       error.hidden = true;

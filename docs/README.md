@@ -1,5 +1,7 @@
 # Dev Vardhan’s portfolio
 
+[Deploy to Cloudflare for free](cloudflare.md) · [Mark wall behavior](mark-wall.md)
+
 Based on the idea draft dated 31 December 2026.
 
 Dev Vardhan is an Android developer. The portfolio should feel like a playful trip through a blue sky. Visitors meet Dev Vardhan through an interactive portrait, scroll past clouds to explore his experience, skills and projects, then leave a colored dot on a shared whiteboard.

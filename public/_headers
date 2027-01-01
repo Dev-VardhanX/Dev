@@ -1,0 +1,6 @@
+/assets/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/projects/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/certificates/*
+  Cache-Control: public, max-age=86400, must-revalidate

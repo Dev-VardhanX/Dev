@@ -1,8 +1,12 @@
 # Running the shared mark wall
 
-Use Node.js 24 or later. From the project root, run `npm ci` and `npm run dev` for local development. Vite serves the portfolio and the same API used in production. Visit `/#mark-wall` on the local site.
+Use Node.js 24 or later. From the project root, run `npm ci` and `npm run dev` for local development with Express and SQLite, or `npm run cf:local` to test the Cloudflare Worker with local D1. Visit `/#mark-wall` on the local site.
 
-## Production
+## Cloudflare production
+
+See [Cloudflare setup](cloudflare.md). D1 holds both marks and profile snapshots. When the wall is visible, the browser sends its last version with each poll. If the wall and the visitor's ownership are unchanged, the Worker returns HTTP 204 after an indexed lookup. A change returns a full snapshot.
+
+## Optional Node server
 
 Run `npm run build` and then `npm start`. The Node process serves both `dist/` and `/api/marks`. A static-only host cannot run the API.
 
