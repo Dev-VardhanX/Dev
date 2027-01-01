@@ -1,4 +1,7 @@
 :root {
+  --bg-center: #d8f3ff;
+  --bg-mid: #a9dfff;
+  --bg-edge: #81c8fa;
   --section-sky:
     url('/twinkles.svg') center / min(100%, 1540px) auto no-repeat,
     radial-gradient(ellipse 70% 50% at 50% 50%, #dbf4ffab, transparent),
@@ -328,6 +331,15 @@ h1 {
   width: 100%;
   height: 100%;
 }
+
+.portrait:not(.interactive)::before {
+  content: '';
+  position: absolute;
+  inset: 16% 2% 0;
+  background: url('/assets/avatar_original.webp') center bottom / contain no-repeat;
+}
+
+.portrait:not(.interactive) ~ .cue { opacity: 0; }
 
 #stage {
   touch-action: pan-y pinch-zoom;

@@ -512,24 +512,28 @@ async function init(): Promise<void> {
   });
 }
 
-// Wait for the first painted portrait and heading, never for remote activity feeds.
+// The bar measures time to reveal, independent of downloads and remote feeds.
+// CSS also dismisses the overlay if the main bundle itself arrives late.
 const arrival = document.getElementById('arrival')!;
-// Count time already spent showing the star while the main bundle loaded.
-const timeoutAnimation = arrival.getAnimations()[0];
+const bar = arrival.querySelector('.fill')!.getAnimations()[0];
+arrival.addEventListener('animationend', (event) => {
+  if (event.target === arrival) arrival.remove();
+});
+if (getComputedStyle(arrival).visibility === 'hidden') arrival.remove();
+
 const minimumIntro = new Promise<void>((resolve) => {
-  const elapsed = Number(timeoutAnimation?.currentTime ?? 0);
+  const elapsed = Number(bar?.currentTime ?? 0);
   window.setTimeout(resolve, Math.max(0, 1200 - elapsed));
 });
 const avatarReady = init().catch((err) => {
   console.error('Failed to initialize jiggly avatar:', err);
-  portrait.style.background = 'url(/assets/avatar_original.webp) center bottom / contain no-repeat';
 });
 Promise.allSettled([minimumIntro, avatarReady, document.fonts.load('650 48px Fredoka')]).then(() => {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (Number(timeoutAnimation?.currentTime) >= 4000) return arrival.remove();
-    arrival.classList.add('ready');
-    window.setTimeout(() => arrival.remove(), 420);
-  }));
+  if (!arrival.isConnected || !bar || bar.playState === 'finished') return;
+  const remaining = Number(bar.effect!.getComputedTiming().endTime) - Number(bar.currentTime);
+  if (remaining <= 180) return; // Already close to the CSS deadline.
+  bar.updatePlaybackRate(remaining / 180);
+  bar.finished.then(() => arrival.classList.add('ready'));
 });
 
 let lastTime = performance.now();
@@ -570,6 +574,7 @@ function animate(now: number): void {
   syncEyeUniforms(dt);
 
   renderer.render(scene, camera);
+  if (avatarMesh && !portrait.classList.contains('interactive')) portrait.classList.add('interactive');
   if (debugOverlay?.visible) drawEyeDebugMarkers();
   debugOverlay?.updateStats(smoothFps, softMesh.maxDisplacement, softMesh.foldedTriangles, softMesh.minEdgeRatio);
 
