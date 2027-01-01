@@ -105,11 +105,11 @@ export function mountConnect4Showcase(
                 <h2 class="c4-title">CONNECT <span class="c4-neon-red">4</span></h2>
               </div>
             </div>
-            <p class="c4-tagline">Realtime Neon Multiplayer Arena</p>
+            <p class="c4-tagline">Grab a friend and turn up the volume.</p>
             <p class="c4-desc">
-              A server-authoritative multiplayer Connect 4 built with Express and Socket.IO.
-              Host a private 5-character room, invite a friend to play live, or drop in as a spectator—wrapped
-              in glassmorphic neon visuals and hybrid Web Audio sound effects.
+              I wanted to make a game that would get a laugh out of both players, even the one losing.
+              That’s where the sound effects come in. I’d tell you what to listen for,
+              but it’s funnier if you hear it for yourself.
             </p>
 
             <div class="c4-cta-row">
@@ -123,16 +123,16 @@ export function mountConnect4Showcase(
 
             <div class="c4-spec-row">
               <span>6×7 Board</span>
-              <span>Socket.IO Rooms</span>
+              <span>Private Rooms</span>
               <span>Spectator Mode</span>
-              <span>Rematch Sync</span>
+              <span>Rematches</span>
             </div>
           </aside>
         </section>
 
         <section class="c4-info-grid">
           <article class="c4-info-card">
-            <h3>About the Game</h3>
+            <h3>Play together</h3>
             <p>
               Share a room code with a friend to start a match. Anyone else joining can watch.
               A rematch starts when both players agree.
@@ -159,15 +159,15 @@ export function mountConnect4Showcase(
               <summary>Behind the build</summary>
               <ul class="c4-build-list">
                 <li>The server checks turns, places each disc and looks for a win in four directions.</li>
-                <li>I lock input while a disc falls and queue incoming moves while the tutorial is open.</li>
+                <li>The game pauses input while a disc falls and queues moves while the tutorial is open.</li>
                 <li>Socket.IO keeps players and spectators on the same board.</li>
               </ul>
             </details>
           </article>
 
           <article class="c4-info-card">
-            <h3>Technologies &amp; Role</h3>
-            <p class="c4-role-note">I designed the game, built the Express and Socket.IO server, and handled sound, synchronization and deployment.</p>
+            <h3>Tech stack</h3>
+            <p class="c4-role-note">I came up with the creative direction and picked the music and sound effects. AI wrote the code.</p>
             <ul class="c4-tech-list">
               <li>JavaScript</li>
               <li>Node.js</li>

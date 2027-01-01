@@ -347,7 +347,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'connect4',
     name: 'Connect 4',
-    description: 'Challenge a friend to four in a row or watch a live match.',
+    description: 'Challenge a friend to four in a row. Play with the sound on.',
     tech: ['Socket.IO', 'Express 5', 'Web Audio API', 'Node.js', 'HTML5', 'CSS3', 'JavaScript'],
     alt: 'Connect 4 Multiplayer active match on a dark neon glassmorphic 6×7 board',
     screenshot: '/projects/connect4/shot-active.webp',
@@ -355,7 +355,7 @@ export const projects: ProjectRecord[] = [
     isPhoneShot: false,
     details: {
       icon: '/projects/connect4/icon.svg',
-      subtitle: 'Realtime Neon Multiplayer Arena',
+      subtitle: 'Grab a friend and turn up the volume.',
       role: 'Solo web game',
       status: 'Web game',
       store: 'https://connect-4-ut2k.onrender.com/',

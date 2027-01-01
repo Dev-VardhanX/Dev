@@ -18,40 +18,25 @@ export function renderPortalTab(host: HTMLElement): void {
               View Android &amp; Project Repo ${plIcons.external}
             </a>
           </div>
-          <p class="pl-portal-note">
-            <strong>Architecture note:</strong> The portal runs vanilla HTML/CSS/JS with Firebase Anonymous Auth
-            and forwards requests through a server-side Vercel rewrite (<code>/api/backend/*</code>), keeping backend host details off the client.
-          </p>
-        </div>
-        <div class="pl-portal-metrics">
-          <div><strong>Single Role</strong><span>Web scanner flow (no multi-role admin/buyer split)</span></div>
-          <div><strong>Vercel Proxy</strong><span>Server-side rewrite forwarding to FastAPI</span></div>
-          <div><strong>Shared Engine</strong><span>Reuses exact /analyze grading &amp; Insights math</span></div>
         </div>
       </section>
 
-      <section class="pl-portal-shots">
-        <figure class="pl-shot-card pl-shot-wide">
-          <div class="pl-browser-bar"><span></span><span></span><span></span><small>pyazlens.vercel.app</small></div>
-          <img src="/projects/pyazlens/portal-hero.webp" alt="Live screenshot of the PyazLens Web Portal hero section" loading="lazy">
-          <figcaption>Landing hero &amp; 3-step “How It Works” overview (captured from the live Vercel deployment).</figcaption>
-        </figure>
-        <figure class="pl-shot-card pl-shot-phone">
-          <div class="pl-mobile-cap">Mobile Web</div>
-          <img src="/projects/pyazlens/portal-mobile.webp" alt="Mobile responsive view of the PyazLens Web Portal" loading="lazy">
-          <figcaption>Responsive 390×844 layout for mobile browsers.</figcaption>
-        </figure>
+      <section class="pl-portal-shots" aria-label="Web portal screenshots">
+        ${[
+          ['hero', 'Home', 'PyazLens landing page and the three steps of an inspection'],
+          ['scanner', 'Insights', 'Batch quality chart and defect counts before the first upload'],
+          ['mobile', 'Mobile', 'PyazLens landing page on a phone'],
+        ].map(([id, title, alt]) => `
+          <a class="pl-shot-card pl-shot-${id}" href="/projects/pyazlens/portal-${id}.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size ${title} screenshot in a new tab">
+            <span class="pl-browser-bar">${title} ${plIcons.external}</span>
+            <img src="/projects/pyazlens/portal-${id}.webp" alt="${alt}" width="${id === 'mobile' ? 390 : 1080}" height="${id === 'mobile' ? 844 : 675}">
+          </a>
+        `).join('')}
       </section>
 
-      <section class="pl-surface-card pl-portal-lower">
-        <figure class="pl-shot-card pl-shot-insights">
-          <div class="pl-browser-bar"><span></span><span></span><span></span><small>pyazlens.vercel.app · Insights</small></div>
-          <img src="/projects/pyazlens/portal-scanner.webp" alt="Live screenshot of PyazLens Web Portal Insights dashboard" loading="lazy">
-          <figcaption>Insights dashboard mirroring the Android quality distribution donut &amp; defect counts (empty state prior to uploading a batch).</figcaption>
-        </figure>
-
+      <details class="pl-surface-card pl-architecture">
+        <summary>Compare the Android app and web portal</summary>
         <div class="pl-compare-box">
-          <h4>Android App vs. Web Portal</h4>
           <table class="pl-compare-table">
             <thead>
               <tr><th>Capability</th><th>Android (Mine)</th><th>Web Portal (Khushi)</th></tr>
@@ -66,7 +51,8 @@ export function renderPortalTab(host: HTMLElement): void {
             </tbody>
           </table>
         </div>
-      </section>
+        <p class="pl-lead-dark">The portal uses HTML, CSS and JavaScript. Vercel forwards API requests to the same FastAPI backend as the Android app.</p>
+      </details>
     </div>
   `;
 }
