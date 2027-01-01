@@ -118,9 +118,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
             : 'value-device';
 
   const dialog = document.createElement('dialog');
-  const featuredStack = isValue || isPicEdit || isTilo || isLilt || isSnap;
-  dialog.className = 'project-detail';
-  dialog.classList.toggle('has-featured-stack', featuredStack);
+  dialog.className = 'project-detail has-featured-stack';
   dialog.dataset.project = project.id;
   dialog.setAttribute('aria-label', project.name);
   dialog.innerHTML = `
@@ -164,13 +162,12 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     secondaryLink.href = details.secondaryStore.url;
     secondaryLink.textContent = details.secondaryStore.label;
   }
-  if (details.store && !isSnap) {
+  if (details.store && !isSnap && !isUniKart) {
     const pill = document.createElement('span');
     pill.className = 'detail-status-pill';
     pill.textContent = details.status ?? 'On Google Play';
     const links = dialog.querySelector('.detail-links')!;
-    if (featuredStack) links.append(pill);
-    else links.before(pill);
+    links.append(pill);
   }
   dialog.querySelector('figcaption')!.textContent =
     details.caption ?? 'Try the app · Swipe to change modes';
@@ -209,14 +206,10 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     item.textContent = name;
     tech.append(item);
   }
-  if (featuredStack) {
-    const section = document.createElement('section');
-    section.className = 'detail-stack';
-    section.append(stack, tech);
-    story.prepend(section);
-  } else {
-    technical.append(stack, tech);
-  }
+  const stackSection = document.createElement('section');
+  stackSection.className = 'detail-stack';
+  stackSection.append(stack, tech);
+  story.prepend(stackSection);
   if (technical.childElementCount > 1) story.append(technical);
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -226,7 +226,7 @@ export const projects: ProjectRecord[] = [
     id: 'snapshop',
     name: 'SnapShop',
     description: 'Search with one photo and compare prices across Indian stores.',
-    tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Gemini 1.5 Flash', 'SerpApi', 'CameraX', 'ML Kit Image Labeling', 'Retrofit', 'OkHttp', 'Coil', 'Navigation Compose', 'Material 3'],
+    tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Gemini Flash', 'SerpApi', 'CameraX', 'ML Kit Image Labeling', 'Retrofit', 'OkHttp', 'Coil', 'Navigation Compose', 'Material 3'],
     alt: 'SnapShop showing its claymorphic home screen, product search grid, and product details',
     screenshot: '/projects/snapshop/shot-home.webp',
     palette: 'indigo',
@@ -282,8 +282,8 @@ export const projects: ProjectRecord[] = [
     isPhoneShot: true,
     details: {
       icon: '/projects/unikart/icon.webp',
-      subtitle: 'Campus Exchange Hub · Buy, Sell, Rent & Exchange',
-      role: 'Solo personal project',
+      subtitle: 'A campus marketplace where students can buy, sell, rent or swap everyday college essentials.',
+      role: 'First hackathon · Year one',
       status: 'GitHub',
       store: 'https://github.com/Dev-VardhanX/UniKart-Campus-Exchange-Hub',
       storeLabel: 'View on GitHub ↗',
@@ -294,16 +294,20 @@ export const projects: ProjectRecord[] = [
       ],
       sections: [
         {
-          title: 'A marketplace for campus',
-          body: 'Students can sell a textbook, rent a calculator or trade lab gear. I made it possible to offer the same item in more than one way.',
+          title: 'It started in our group chat',
+          body: 'In my first year of college, we had a big group chat for our batch. Every so often, someone would post a message asking if anyone wanted to buy their old calculator. Our college didn’t have a dedicated place for that, so when my first hackathon came around, I decided to build one.',
         },
         {
-          title: 'Try it',
-          body: 'Filter by rent or exchange, post a listing and mark it sold. You can also sign out to explore the login flow.',
+          title: 'What if you needed it a week later?',
+          body: 'By the time you needed a calculator, that message could be buried under a week of conversation. With UniKart, you could browse listings, filter by sale, rental or exchange, and see what was still available. Students could even offer the same item for both sale and rent.',
+        },
+        {
+          title: 'Where it ended up',
+          body: 'I never got to launch UniKart on campus. It’s still the project I remember from my first hackathon, and you can explore the demo here or check out the code on GitHub.',
         },
         {
           title: 'Behind the build',
-          body: 'I separated listing rules from the Compose screens with Kotlin use cases and Hilt. Firebase handles accounts and listing data, and Cloudinary stores photos.',
+          body: 'The listing rules live in Kotlin use cases, separate from the Compose screens. Firebase handles accounts and listing data, and Cloudinary stores photos.',
         },
         {
           title: 'In this preview',

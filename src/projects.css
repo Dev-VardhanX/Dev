@@ -1447,6 +1447,7 @@ html:has(.project-detail[data-project="tilo"][open]) { background: #f6f5ef; }
   margin: 0 0 26px;
   border-block: 1px solid color-mix(in srgb, currentColor 16%, transparent);
 }
+.project-detail[data-project="unikart"] .detail-stack li::before { background: #6650a4; }
 .project-detail[data-project="snapshop"] .detail-stack li::before { background: #6366f1; }
 .project-detail[data-project="tilo"] .detail-stack li::before { background: #c8e837; }
 .detail-stack .fan-card-tech { gap: 9px; margin-top: 14px; }
