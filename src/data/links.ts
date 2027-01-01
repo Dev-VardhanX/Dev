@@ -6,12 +6,12 @@ export interface FooterLinkConfig {
   id: 'github' | 'linkedin' | 'email' | 'resume';
   label: string;
   shape: FooterShapeKind;
-  href: string;
+  href?: string;
   external: boolean;
   ariaLabel: string;
 }
 
-// Replace the resume placeholder when the PDF is available.
+// Add an href to Resume when the PDF is available.
 export const FOOTER_LINKS: readonly FooterLinkConfig[] = [
   {
     id: 'github',
@@ -41,8 +41,7 @@ export const FOOTER_LINKS: readonly FooterLinkConfig[] = [
     id: 'resume',
     label: 'Resume',
     shape: 'pill',
-    href: 'https://example.com/resume.pdf',
-    external: true,
-    ariaLabel: 'View resume (placeholder link)',
+    external: false,
+    ariaLabel: 'Resume (coming soon)',
   },
 ] as const;

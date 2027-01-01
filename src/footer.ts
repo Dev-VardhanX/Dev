@@ -1247,15 +1247,20 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
       Matter.Body.setAngle(spec.body, baseAngle + spin);
       Matter.Composite.add(world, spec.body);
 
-      const el = document.createElement('a');
-      el.className = `clay-shape clay-link clay-shape--${config.shape}${spec.polyBox ? ' clay-shape--poly' : ''}`;
+      const el = document.createElement(config.href ? 'a' : 'div');
+      el.className = `clay-shape ${config.href ? 'clay-link' : 'clay-toy'} clay-shape--${config.shape}${spec.polyBox ? ' clay-shape--poly' : ''}`;
       el.dataset.id = config.id;
-      el.href = config.href;
       el.draggable = false;
       el.setAttribute('aria-label', config.ariaLabel);
-      if (config.external) {
-        el.target = '_blank';
-        el.rel = 'noopener noreferrer';
+      if (el instanceof HTMLAnchorElement && config.href) {
+        el.href = config.href;
+        if (config.external) {
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        }
+      } else {
+        el.setAttribute('role', 'img');
+        el.title = config.ariaLabel;
       }
 
       el.innerHTML = spec.polyBox
@@ -1273,7 +1278,7 @@ export function mountFooter(footer: HTMLElement, line?: LooseLine, pencilDraw?: 
 
       const item: ShapeItem = {
         id: config.id,
-        isLink: true,
+        isLink: !!config.href,
         body: spec.body,
         el,
         contentEl,
