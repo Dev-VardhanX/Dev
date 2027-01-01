@@ -361,6 +361,7 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
   function onDetachStateChanged() {
     const isDet = rope.isDetached;
     section.classList.toggle('is-rope-detached', isDet);
+    section.classList.toggle('is-rope-returning', !!returning);
     const wasOverlay = overlay;
     updateView();
     reattachBtn.hidden = !isDet || !!returning;
@@ -495,12 +496,22 @@ export function mountAchievements(section: HTMLElement, records: AchievementReco
     const travel = rect.top + (rect.height - window.innerHeight) / 2;
     const distance = Math.max(Math.abs(travel), ...rope.nodes.map(n => Math.abs(n.y - PEG_PIVOT_Y)));
     const duration = .72 + Math.min(.72, distance / 5200);
+    // If the visitor scrolled away from the fallen line, take up the
+    // offscreen distance first. Then keep the braid in view as we scroll.
+    const rowTop = viewport.getBoundingClientRect().top;
+    const center = anchors.reduce((sum, a) => sum + a.y, 0) / anchors.length;
+    const below = rowTop + center - window.innerHeight * .72;
+    const catchUp = travel < 0 && anchors.every(a => rowTop + a.y > window.innerHeight)
+      ? Math.min(.95, below / Math.max(1, center - PEG_PIVOT_Y))
+      : 0;
     let elapsed = 0;
     returning = dt => {
       elapsed += dt;
       const t = Math.min(1, elapsed / duration);
       const progress = t * t * (3 - 2 * t);
-      lift(progress);
+      const lead = Math.min(1, t / .29);
+      const liftProgress = progress + catchUp * (lead * lead * (3 - 2 * lead) - progress);
+      lift(liftProgress);
       window.scrollTo({ top: startY + travel * progress, behavior: 'instant' });
       for (const [i, angle] of angles.entries()) {
         if (angle === undefined) continue;

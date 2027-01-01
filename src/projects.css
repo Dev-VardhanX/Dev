@@ -3,8 +3,8 @@ html:has(.showcase-track) {
   scroll-snap-type: y proximity;
 }
 
-/* Let edge dragging cross card snap points in either direction. */
-html:has(.clay-arena .is-held) {
+/* Let continuous movement cross card snap points without jumping between cards. */
+html:has(.clay-arena .is-held, .achievements.is-rope-returning) {
   scroll-snap-type: none;
 }
 
