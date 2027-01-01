@@ -118,7 +118,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
             : 'value-device';
 
   const dialog = document.createElement('dialog');
-  const featuredStack = isValue || isPicEdit || isTilo || isLilt;
+  const featuredStack = isValue || isPicEdit || isTilo || isLilt || isSnap;
   dialog.className = 'project-detail';
   dialog.classList.toggle('has-featured-stack', featuredStack);
   dialog.dataset.project = project.id;
@@ -164,7 +164,7 @@ export function openProject(project: ProjectRecord, details: ProjectDetails, car
     secondaryLink.href = details.secondaryStore.url;
     secondaryLink.textContent = details.secondaryStore.label;
   }
-  if (details.store) {
+  if (details.store && !isSnap) {
     const pill = document.createElement('span');
     pill.className = 'detail-status-pill';
     pill.textContent = details.status ?? 'On Google Play';

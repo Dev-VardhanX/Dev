@@ -225,7 +225,7 @@ export const projects: ProjectRecord[] = [
   {
     id: 'snapshop',
     name: 'SnapShop',
-    description: 'Compare prices across Indian stores using a photo or a search.',
+    description: 'Search with one photo and compare prices across Indian stores.',
     tech: ['Kotlin', 'Jetpack Compose', 'Room', 'Gemini 1.5 Flash', 'SerpApi', 'CameraX', 'ML Kit Image Labeling', 'Retrofit', 'OkHttp', 'Coil', 'Navigation Compose', 'Material 3'],
     alt: 'SnapShop showing its claymorphic home screen, product search grid, and product details',
     screenshot: '/projects/snapshop/shot-home.webp',
@@ -233,8 +233,8 @@ export const projects: ProjectRecord[] = [
     isPhoneShot: true,
     details: {
       icon: '/projects/snapshop/icon.webp',
-      subtitle: 'Visual Shopping & Smart Price Comparison',
-      role: 'Solo personal project',
+      subtitle: 'Take a photo of a product and see what different stores charge for it.',
+      role: 'Third-semester project',
       status: 'APK download',
       store: 'https://github.com/Dev-VardhanX/SnapShop/releases/download/v1.0.0/SnapShop.apk',
       storeLabel: 'Download APK (v1.0.0) ↗',
@@ -249,8 +249,16 @@ export const projects: ProjectRecord[] = [
       ],
       sections: [
         {
-          title: 'From a photo to a price',
-          body: 'I built SnapShop to compare listings across Indian retailers. Start with a photo or a few keywords, narrow the results by price and save items to a wishlist.',
+          title: 'Why I built SnapShop',
+          body: 'In my third semester, we had to build a project for college. I wanted to make something I’d still use after I handed it in.',
+        },
+        {
+          title: 'One photo, one search',
+          body: 'Say you spot a pair of shoes you like, but all you have is a picture. To compare prices, you end up searching for the same photo in one shopping app after another. I built SnapShop to bring those results together so you can compare prices side by side, filter by budget and save your favorites.',
+        },
+        {
+          title: 'Where to get it',
+          body: 'You can download the Android app from GitHub Releases or browse the source code on GitHub. I’d like to make a few more improvements before I decide whether to publish it on Google Play.',
         },
         {
           title: 'In this preview',
@@ -258,7 +266,7 @@ export const projects: ProjectRecord[] = [
         },
         {
           title: 'Behind the build',
-          body: 'On Android, CameraX and ML Kit handle image capture and labeling. I combined Gemini and SerpApi for search and used Room to store recent items, searches and favorites.',
+          body: 'CameraX captures the photo and ML Kit labels what’s in it. Gemini and SerpApi help find matching listings. Room keeps recent searches and favorites on your phone.',
         },
       ],
     },
